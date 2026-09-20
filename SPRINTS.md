@@ -8,10 +8,24 @@ Conventions:
 - Done tasks carry the commit hash as evidence.
 - A sprint is not a project phase. Phases are not defined yet.
 
-## Current sprint: Sprint 0, Setup
+## Current sprint: Sprint 1, Modules and access model
+
+Goal: module map, the Visitors module sheet first, the access model (groups by modules matrix), and answers to open questions 1 to 6.
+Started: 2026-09-20
+
+Tasks: to be defined at sprint planning.
+
+## Planned sprints
+
+- Sprint 2 and later: TBD (schema, implementation). Defined after Sprint 1.
+
+## Sprint log
+
+### Sprint 0, Setup
 
 Goal: infrastructure and hand-off, without application code.
 Started: 2026-09-19
+Closed: 2026-09-20
 
 - [x] Create the Claude project with the context file as instructions
 - [x] Create the local folder and the private GitHub repo with the initial commit (`c64d6a6`)
@@ -21,14 +35,10 @@ Started: 2026-09-19
 - [x] Add `.env.example` (`f27d52b`); `.env.local` created locally and not committed
 - [x] Deny Claude Code reading `.env` files (`e632f6c`)
 - [x] Create `BACKLOG.md` and `SPRINTS.md` (`f3b358a`)
-- [ ] Update the Claude project instructions (paths and identifiers are no longer "to be defined")
-- [x] Create the `docs/` skeleton (`docs/README.md`, `docs/modules/_template.md`), in English (commit hash to be added at the next update)
+- [x] Update the Claude project instructions (paths and identifiers are no longer "to be defined") (no commit; verified 2026-09-20)
+- [x] Create the `docs/` skeleton (`docs/README.md`, `docs/modules/_template.md`), in English (`8b653cb`)
 
-## Planned sprints
-
-- Sprint 1, Modules and access model. Goal: module map, the Visitors module sheet, the access model (groups by modules matrix) and answers to open questions 1 to 6. Tasks: to be defined at sprint planning.
-- Sprint 2 and later: TBD (schema, implementation). Defined after Sprint 1.
-
-## Sprint log
-
-No closed sprints yet.
+Retro:
+- Worked: checking the current documentation before giving tool-specific instructions (it changed the API key naming, the region choice and the legacy key procedure); guarded commit blocks with numeric checks; deny rule tested functionally, not just written.
+- Change: several claims about tool behavior were wrong or unverified and had to be corrected (`git check-ignore` does not report tracked files, `Measure-Object -Line` skips blank lines). Verify semantics before asserting them; prefer `--no-index` and `.Count`.
+- Change: too many decisions in one message slowed some steps. One decision table per message.
