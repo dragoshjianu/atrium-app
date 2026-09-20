@@ -1,0 +1,73 @@
+# ATRIUM: Backlog
+
+Last updated: 2026-09-20
+
+How to read this file:
+- Decided items are approved by the owner. Proposed items are recommendations awaiting the owner's decision. Open items are unanswered questions.
+- An idea moves from TODO / Ideas to Backlog only when the owner decides it is useful and feasible. Nothing is promoted automatically.
+- Constraint: pricing is deferred. Do not propose tiers, prices or plan limits until the owner asks.
+
+## Backlog (approved, not yet scheduled)
+
+In intended order of execution.
+
+1. Install the `supabase` skill from the already downloaded supabase/agent-skills archive, before the first migration.
+2. Add `CLAUDE.md` to the repo, run `supabase init` and link the local project to `atrium-dev`, before the first migration.
+3. Write the custom skills `supabase-schema-review` and group-based RLS, after open questions 3 to 5 are answered and the first migrations are tested.
+4. Scaffold the Next.js app after the schema is approved.
+5. Rotate all API keys at the end of the project (owner's rule: no immediate rotation after an accidental exposure).
+
+## TODO / Ideas (not decided)
+
+Claude adds ideas here as they come up. Format:
+`- [IDEA-NNN] description | module: <module or general> | source: <date, session> | status: proposed / approved (moved to Backlog) / deferred / rejected (reason)`
+Rejected ideas stay listed so they are not proposed again.
+
+- [IDEA-001] Evaluate an OS-level sandbox and/or a PreToolUse hook for Claude Code on Windows before any secret key is stored on disk | module: general | source: 2026-09-20, session 1 | status: proposed
+- [IDEA-002] Move the Supabase project to a paid plan before the first real data (the Free plan pauses inactive projects and offers no downloadable backups) | module: general | source: 2026-09-20, session 1 | status: proposed
+- [IDEA-003] Check whether the project already uses Supabase JWT signing keys instead of the shared JWT secret | module: general | source: 2026-09-20, session 1 | status: proposed
+
+## Open questions
+
+Questions 1 to 6 come from the project context.
+
+1. What does each module do exactly, which tables does it own and what does it depend on? Can Visitors run without Compliance?
+2. What can each group do in each module?
+3. A host who is site-responsible for several sites: host at all of them, or at only one?
+4. Can the same person belong to different subgroups on different sites (for example reception at A and host at B)?
+5. Can a visit at site A have a host from site B of the same client?
+6. Policy for sensitive personal data (identity documents): encrypted, partial or hashed?
+7. Environments: are dev, staging and prod separate Supabase projects, and when are they created?
+8. UI language: the default locale and the supported languages (i18n) are not decided.
+9. The five working hypotheses in the project instructions are still unconfirmed and must be validated.
+
+## Technical notes
+
+Tags: Fact = verified from documentation or a test. Proposed = recommendation, not decided.
+
+### Infrastructure
+
+- Fact: Supabase project `atrium-dev`, ref `hgjotebwbnjimaeclkme`, region Central EU (Frankfurt, eu-central-1), compute t3.nano, in the owner's personal organization (Free plan).
+- Fact: Data API is enabled. The event trigger `ensure_rls` (function `rls_auto_enable`) is enabled: it turns on RLS for tables created in `public`, without creating policies.
+- Fact: "Automatically expose new tables" was left unchecked at project creation. Its effect is not yet verified. Verify on the first migration: a table without explicit grants must return error 42501 from the Data API.
+- Fact: only publishable and secret API keys are in use. The legacy `anon` and `service_role` keys were disabled on 2026-09-20 (the documentation says this is reversible). Connection test after disabling: real key HTTP 200, fake key HTTP 401.
+- Fact: the Free plan pauses inactive projects after one week, allows 2 active projects and offers no downloadable backups.
+
+### Environment variables
+
+- Fact: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are the names used in the official Supabase Next.js guides. `.env.local` holds only these two values.
+- Proposed: the secret key is named `SUPABASE_SECRET_KEY`, is never prefixed with `NEXT_PUBLIC_`, and is added only when server code needs it. Do not use `SERVICE_ROLE` names (deprecated key).
+- Fact: some Supabase starter templates read `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`. When copying template code, check the variable name.
+- Rule: every new variable is added to `.env.example` in the same commit as the code that uses it.
+
+### Claude Code
+
+- Fact: `.claude/settings.json` denies `Read(.env)` and `Read(.env.*)` and carves out `Read(!.env.example)`. Verified: the Read tool refused `.env.local` and read `.env.example`.
+- Fact: PowerShell `Get-Content` on `.env.local` was also blocked, but the message referred to allowed working directories, so the deny rule as the cause is not proven. OS-level sandbox availability on Windows is not verified.
+- Fact: 19 skills are installed in `.claude/skills/`: 18 from Jeffallan/claude-skills (main) and `supabase-postgres-best-practices` from supabase/agent-skills (main), copied on 2026-09-19 and not pinned to a version. The `supabase` skill is downloaded but not installed. `architecture-designer` includes an ADR template in `references/adr-template.md`.
+
+### Product and platform
+
+- Fact: with the new keys, public Realtime connections are limited to 24 hours unless authenticated as a user. Proposed rule: Realtime only for authenticated users (live screens for reception and security).
+- Fact: Edge Functions are not in the decided stack. If introduced, API keys must be authorized in code, because `verify_jwt` alone does not authenticate them.
+- Proposed: when scaffolding with `create-next-app`, check that `.gitignore` and `.env.example` are preserved or merged, not overwritten.
