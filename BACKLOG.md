@@ -27,6 +27,9 @@ Rejected ideas stay listed so they are not proposed again.
 - [IDEA-002] Move the Supabase project to a paid plan before the first real data (the Free plan pauses inactive projects and offers no downloadable backups) | module: general | source: 2026-09-20, session 1 | status: proposed
 - [IDEA-003] Check whether the project already uses Supabase JWT signing keys instead of the shared JWT secret | module: general | source: 2026-09-20, session 1 | status: proposed
 - [IDEA-004] Integration with the client's directory, to be clarified later | module: general | source: 2026-09-20, session 1 | status: proposed
+- [IDEA-005] Muster exception (paid add-on for the client, pricing undefined): at the automatic check-out time everyone appears departed; add an option so that participants whose visit window ends after the cut-off are not checked out automatically and stay on the on-site list, for muster. Requested by the owner as a later add-on | module: visitors | source: 2026-09-20, docs/modules/visitors.md | status: proposed
+- [IDEA-006] ID card reader (paid add-on for the client, pricing undefined): read the identity document with a reader instead of typing the number manually, which removes typing errors. Until then the number is typed manually. Requested by the owner | module: visitors | source: 2026-09-20, docs/modules/visitors.md | status: proposed
+- [IDEA-007] Audit log of platform_admins support access: record when and why a platform admin accessed client data for support. Proposed by Claude, not requested by the owner; the contractual side stays the owner's decision | module: general | source: 2026-09-20, docs/modules/visitors.md (Proposed) | status: proposed
 
 ## Open questions
 
