@@ -51,11 +51,11 @@ Assignment rules
 | Group | Visitors | Permanent Contractors | Workforce | HSE | Security Management | Compliance | Emergency Response | Site Governance |
 |---|---|---|---|---|---|---|---|---|
 | platform_admins | Support (all data, contractual) | Support | Support | Support | Support | Support | Support | Support |
-| client-admins | Config + client-wide read | TBD | TBD | TBD | Manage blacklist | TBD | TBD | TBD |
-| site-responsibles | Manage (own site) | TBD | TBD | TBD | Notified only, no edit | TBD | TBD | TBD |
+| client-admins | Config + client-wide read | TBD | TBD | Configure inductions/certifications | Manage blacklist | Configure NDA text/version | TBD | TBD |
+| site-responsibles | Manage (own site) | TBD | TBD | See status, no edit | Notified only, no edit | See status, no edit | TBD | TBD |
 | hosts | Own visits | TBD | - | - | - | - | - | - |
-| reception | Manage (office zone) | TBD | - | - | - | - | TBD | - |
-| security | Manage (gate) | TBD | - | - | - | - | TBD | - |
+| reception | Manage (office zone) | TBD | - | Present induction gate | - | Present NDA gate | TBD | - |
+| security | Manage (gate) | TBD | - | Present induction gate | - | Present NDA gate | TBD | - |
 
 ## Links
 

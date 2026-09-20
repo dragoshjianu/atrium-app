@@ -15,7 +15,7 @@ Started: 2026-09-20
 
 - [x] Visitors module sheet in `docs/modules/visitors.md` (`811eb54`)
 - [x] `docs/access-model.md`: groups, assignment rules and the groups by modules matrix; answers project open questions 3 and 4; decides whether clients, sites and assignments are an always-on platform core or part of Site Governance (`676ec7d`)
-- [ ] Module sheets for the modules that attach to Visitors: Security Management, Compliance, HSE (in this order); they define the check-in gates, `visitor_compliance_records`/`visitor_hse_records` and the blacklist (Security Management done, `c63990e`; Compliance done, `1debfb6`)
+- [x] Module sheets for the modules that attach to Visitors: Security Management, Compliance, HSE (in this order); they define the check-in gates, `visitor_compliance_records`/`visitor_hse_records` and the blacklist (Security Management `c63990e`, Compliance `1debfb6`, HSE `e71c399`)
 - [ ] Module sheets for Permanent Contractors and Emergency Response (closes the contractor items of the Visitors sheet)
 - [ ] Module sheets for Workforce and Site Governance
 - [ ] Module map: dependencies and which module runs without which (written last, as a synthesis of the sheets)
