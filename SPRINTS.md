@@ -20,9 +20,9 @@ Started: 2026-09-19
 - [x] Create the Supabase project `atrium-dev` (eu-central-1); configure Data API, automatic RLS and API keys; disable legacy keys (no commit, dashboard work; verified by connection test, 2026-09-20)
 - [x] Add `.env.example` (`f27d52b`); `.env.local` created locally and not committed
 - [x] Deny Claude Code reading `.env` files (`e632f6c`)
-- [ ] Create `BACKLOG.md` and `SPRINTS.md`
+- [x] Create `BACKLOG.md` and `SPRINTS.md` (`f3b358a`)
 - [ ] Update the Claude project instructions (paths and identifiers are no longer "to be defined")
-- [ ] Create the `docs/` skeleton (`docs/README.md`, `docs/modules/_template.md`), in English
+- [x] Create the `docs/` skeleton (`docs/README.md`, `docs/modules/_template.md`), in English (commit hash to be added at the next update)
 
 ## Planned sprints
 

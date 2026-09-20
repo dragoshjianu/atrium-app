@@ -26,6 +26,7 @@ Rejected ideas stay listed so they are not proposed again.
 - [IDEA-001] Evaluate an OS-level sandbox and/or a PreToolUse hook for Claude Code on Windows before any secret key is stored on disk | module: general | source: 2026-09-20, session 1 | status: proposed
 - [IDEA-002] Move the Supabase project to a paid plan before the first real data (the Free plan pauses inactive projects and offers no downloadable backups) | module: general | source: 2026-09-20, session 1 | status: proposed
 - [IDEA-003] Check whether the project already uses Supabase JWT signing keys instead of the shared JWT secret | module: general | source: 2026-09-20, session 1 | status: proposed
+- [IDEA-004] Integration with the client's directory, to be clarified later | module: general | source: 2026-09-20, session 1 | status: proposed
 
 ## Open questions
 
