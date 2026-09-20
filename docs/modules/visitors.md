@@ -1,0 +1,132 @@
+# Module: Visitors
+
+Status: draft
+Last updated: 2026-09-20
+
+## Purpose
+
+Manages external people who visit a site for a short time for a business reason: who they are, who they visit, when, and whether they are on site now. It runs on its own. Other modules attach gates to check-in and are not required for it to work.
+
+## Decided
+
+Only items approved by the owner on 2026-09-20.
+
+Scope and dependencies
+
+- A visitor is a person from outside the company who is on a site for a short time for a business purpose. `visitors` holds personal data only.
+- Visitors runs on its own. Compliance, HSE and Security attach gates at check-in (NDA, induction, blacklist). Dependencies go one way, towards Visitors.
+- NDA, inductions and certifications live in `visitor_qualifications`, owned by HSE/Compliance, including the NDA acceptance. The blacklist is owned by Security, in its own table with a FK to the visitor.
+- Not stored in `visitors` for now: photo, special evacuation needs, emergency contact, job title.
+- platform_admins have access to all data, strictly for support. GDPR and confidentiality are covered in the service contract and its annexes.
+
+Visits
+
+- A visit has one host, one site, one purpose and one time window, with several participants (`visits`).
+- Check-in, check-out and invitations live in `visit_participants`, together with vehicle plate, badge and arrival time.
+- The host of a visit must be assigned as host on the visit's site. This closes project open question 5. How the database enforces it is left to the schema session.
+- `visit_types` are configured by client-admins, with a zone (office or gate) and required fields. Email is required for specific office visit types (interview candidate, auditor, client, service provider, etc.).
+
+Visitor data
+
+- Visitors are unique per client. Email is optional in the database and unique per client when filled.
+- `visitors` also holds preferred language, GDPR consent (version, date, `accepted_via`), `anonymized_at` and `delete_after`.
+- The visitor accepts the NDA and the GDPR notice before the visit or at walk-in. The GDPR notice is recorded as consent in `visitors`. The NDA acceptance is recorded in `visitor_qualifications`.
+- A visitor who has been to site A has their data reused at site B: the host enters the email, and a server-side lookup on the exact email fills in only name, company, phone and language.
+- Visitor data is visible through visits at the user's own site only. Only client-admins see the whole client.
+
+Identity documents
+
+- `visitor_identity_documents` is linked to the visitor. Fields: type (`id_card`, `drivers_license`, `passport`) and number (series and number, spaces removed and upper-cased automatically on save). No country, expiry or verification data.
+- Unique on (client, type, number).
+- The number is typed manually: by the visitor on the tablet at reception, by the security agent at the gate (write only).
+- The number is never displayed in any interface and nobody reads it. Matching is done on the server at entry (an existing visitor is reused, nothing is shown). Client-admins can search by number and receive the visitor and their visits, not the stored number. platform_admins reach the number only directly in the database, for support.
+- The number is kept 1 year by default, configurable per client. A site can only shorten it. After deletion the row keeps the type and the number becomes empty. The person and the visits remain.
+
+Gate and reception
+
+- Security is an access point for vehicles, usually the courtyard entrance: couriers, hauliers and contractors entering by car. It does walk-in only, with check-in and check-out done by the agent. These visitors have no QR and do not accept by email.
+- Gate visits have a mandatory host (for example whoever receives the parcel at the warehouse).
+- The agent enters name, company, vehicle plate, host, optional phone and the driver's document number. The driver reads the GDPR notice on the post screen and ticks it. `accepted_via` records visitor or agent.
+- Reception handles office-zone visits. In office buildings security may be merged with reception. Reception can also register gate-type visits, at all sites.
+
+Check-out and reminders
+
+- At reception, check-out is done on the self check-in tablet (the visitor scans the QR on the single-use sticky badge and is marked departed), or later by email, or automatically at a set time (for example 22:00). Reception must tell the visitor verbally to check out when leaving.
+- The automatic check-out time is set per site, with a client-level default. At that time everyone appears departed. `checkout_method` is informational (statistics) and does not change the status.
+- Reminder emails: one 15 minutes before the end of the visit or working hours, and a second one 30 minutes after it.
+
+Known limits and later add-ons (paid, pricing undefined)
+
+- Muster: at the automatic check-out time everyone appears departed, including multi-day or night visitors. An exception for participants whose visit window ends after the cut-off is a later paid add-on for the client.
+- ID card reader add-on. Until then the number is typed manually.
+
+Tables
+
+- Visitors owns five tables: `visitors`, `visitor_identity_documents`, `visits`, `visit_participants`, `visit_types`.
+- The permission matrix in "Groups and permissions" is approved.
+
+## Proposed (unconfirmed)
+
+- Visitor access to pre-registration and check-in by link uses a time-limited token tied to the visitor's `visit_participants` row.
+- The email requirement per visit type is checked on the server, not only in the form.
+- Whoever receives a parcel at the gate needs an account in `hosts` at that site, including warehouse staff.
+- `badge_code` is an unguessable, single-use token. Gate visitors do not use the self check-in tablet; the agent records their check-out.
+- The one-year retention of the document number is counted from the last time the number was entered, not from the first visit.
+- On a document match where the name differs, the system flags the case for review and does not link automatically.
+- Tablet hygiene: the number field is masked, never echoed back after saving, and the screen is cleared between visitors.
+- The second reminder is not sent if the participant is already marked departed, including by the automatic check-out.
+- A separate role for an escort from another site. Not built now.
+- An audit log of platform_admins support access.
+- Occasional contractors remain in Visitors. Permanent contractors belong to the Permanent Contractors module. Without that module, all contractors are handled as occasional visitors.
+
+## Open questions
+
+1. Where do clients, sites, assignments, hosts and site settings (automatic check-out time, working hours, retention) live: an always-on platform core, or Site Governance? Recommendation so far: platform core, with Site Governance for site rules and policies. If they live in Site Governance, Visitors no longer runs alone.
+2. Project open question 3: a host who is site-responsible for several sites, host at all of them or at one?
+3. Project open question 4: can the same person be in different subgroups on different sites?
+4. Legal review before the first client: the 1-year retention of the document number and its purpose (evidence in disputes), the roles (client as controller, ATRIUM as processor), and rules on national identity numbers (the number field must not accept a CNP).
+5. Protection of the stored number: application-level encryption or not. To be checked in the current Supabase documentation at the schema session. Project open question 6 is answered for Visitors (full number, never displayed, 1 year) pending items 4 and 5.
+6. `delete_after` for visitors has no value yet, and it is not defined who triggers anonymization.
+7. Retention of phone and vehicle plate.
+8. Contractors, for the Permanent Contractors sheet: how the gate recognises a permanent contractor (plate list, search by name), one single on-site list across modules for muster (Emergency Response), and how an occasional contractor becomes permanent without duplicated data.
+9. Default visit types per zone (office, gate) and the required fields of each.
+10. Languages of the GDPR notice at the gate (project open question 8, i18n).
+
+## Groups and permissions
+
+| Group | Can do | Cannot do |
+|---|---|---|
+| platform_admins | Access to all data, strictly for support. Limits are contractual. | See the document number in any interface. Reaches it only directly in the database, for support. |
+| client-admins | Global module settings: visit types, required fields, message templates, default automatic check-out time and working hours, number retention. Read all visits of the client. Anonymize or delete a visitor, export. Search by document number and receive the visitor and their visits, without the number. | Modify visits on behalf of hosts. See other clients. See the stored number. |
+| site-responsibles | Manage visits at their sites (create, edit, cancel, check-in, check-out). Read visitors who have visits at their sites. Override per site the automatic check-out time, working hours and number retention, only by shortening. | Change client-level defaults. See visitors or visits of other sites. |
+| reception | Office-zone visits: pre-registration, walk-in, check-in, badge, check-out for a visitor who forgot. See today's and tomorrow's visits and who is on site, including gate visitors. Register gate-type visits at all sites. | Enter the document (the visitor does). Read the number. See old history. Export. Anonymize. |
+| security | Gate-type visits: walk-in, check-in and check-out by the agent. Enter name, company, plate, mandatory host (from the site's hosts), optional phone and the driver's document number (write only). The driver ticks the GDPR notice on the post screen, with `accepted_via`. See the full on-site list (name, company, host, times), without contact data. | Read the number after saving. See email or phone of office visitors. Create office-zone visits. Export. |
+| hosts | Create and pre-register visits where they are host. Edit and cancel their own visits. Receive notifications, including at gate check-in. Autofill by exact email (name, company, phone, language only). | See other hosts' visits. See visitors with no visit to them. Read documents. |
+
+Visitor (no account): at reception, enters their own document on the tablet, accepts the GDPR notice and scans the badge QR for check-out. Access by link uses a time-limited token tied to their `visit_participants` row (see Proposed). Can do nothing outside their own visit.
+
+## Owned tables
+
+| Table | Purpose | Key relations |
+|---|---|---|
+| `visitors` | External person, unique per client | client |
+| `visitor_identity_documents` | Identity documents of a person, used for recognition. The number is never displayed. | visitor, client |
+| `visits` | The visit: one host, one site, one purpose, one time window | client, site, host (assigned as host on that site), `visit_types` |
+| `visit_participants` | Presence of each person at a visit: invitation status, check-in, check-out, `checkout_method`, vehicle plate, `badge_code`, who did the check-in | visit, visitor |
+| `visit_types` | Configured by client-admins: name, zone (office or gate), required fields | client |
+
+Owned by other modules: `visitor_qualifications` (HSE/Compliance), the blacklist (Security).
+
+## Dependencies
+
+Visitors depends on no other module and can run without any of them. Compliance, HSE and Security attach to it through gates at check-in and are not required. Emergency Response and Permanent Contractors are expected to depend on it (see Open questions, items 1 and 8).
+
+## Main flows
+
+Not written yet. Candidate flows to detail: pre-registered office visit, office walk-in, gate walk-in, check-out (tablet, email, automatic).
+
+## Links
+
+- docs/README.md
+- docs/access-model.md (planned, Sprint 1)
+- BACKLOG.md, TODO / Ideas: entries to be added for the muster exception and the ID card reader add-ons
