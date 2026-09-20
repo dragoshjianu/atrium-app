@@ -37,8 +37,8 @@ Questions 1 to 6 come from the project context.
 
 1. What does each module do exactly, which tables does it own and what does it depend on? Can Visitors run without Compliance?
 2. What can each group do in each module?
-3. A host who is site-responsible for several sites: host at all of them, or at only one?
-4. Can the same person belong to different subgroups on different sites (for example reception at A and host at B)?
+3. A host who is site-responsible for several sites: host at all of them, or at only one? -- Closed 2026-09-20: void, a site-responsible is now capped to a single site (docs/access-model.md).
+4. Can the same person belong to different subgroups on different sites (for example reception at A and host at B)? -- Closed 2026-09-20: no, every individual account (site-responsible, host) is tied to exactly one site (docs/access-model.md).
 5. Can a visit at site A have a host from site B of the same client?
 6. Policy for sensitive personal data (identity documents): encrypted, partial or hashed?
 7. Environments: are dev, staging and prod separate Supabase projects, and when are they created?

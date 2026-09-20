@@ -82,8 +82,8 @@ Tables
 ## Open questions
 
 1. Where do clients, sites, assignments, hosts and site settings (automatic check-out time, working hours, retention) live: an always-on platform core, or Site Governance? Recommendation so far: platform core, with Site Governance for site rules and policies. If they live in Site Governance, Visitors no longer runs alone.
-2. Project open question 3: a host who is site-responsible for several sites, host at all of them or at one?
-3. Project open question 4: can the same person be in different subgroups on different sites?
+2. Project open question 3: a host who is site-responsible for several sites, host at all of them or at one? -- Closed 2026-09-20: void, see docs/access-model.md.
+3. Project open question 4: can the same person be in different subgroups on different sites? -- Closed 2026-09-20: no, see docs/access-model.md.
 4. Legal review before the first client: the 1-year retention of the document number and its purpose (evidence in disputes), the roles (client as controller, ATRIUM as processor), and rules on national identity numbers (the number field must not accept a CNP).
 5. Protection of the stored number: application-level encryption or not. To be checked in the current Supabase documentation at the schema session. Project open question 6 is answered for Visitors (full number, never displayed, 1 year) pending items 4 and 5.
 6. `delete_after` for visitors has no value yet, and it is not defined who triggers anonymization.

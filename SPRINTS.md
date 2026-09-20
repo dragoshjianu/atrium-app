@@ -14,8 +14,8 @@ Goal: module map, the Visitors module sheet first, the access model (groups by m
 Started: 2026-09-20
 
 - [x] Visitors module sheet in `docs/modules/visitors.md` (`811eb54`)
-- [ ] `docs/access-model.md`: groups, assignment rules and the groups by modules matrix; answers project open questions 3 and 4; decides whether clients, sites and assignments are an always-on platform core or part of Site Governance
-- [ ] Module sheets for the modules that attach to Visitors: Security, Compliance, HSE (in this order); they define the check-in gates, `visitor_qualifications` and the blacklist
+- [x] `docs/access-model.md`: groups, assignment rules and the groups by modules matrix; answers project open questions 3 and 4; decides whether clients, sites and assignments are an always-on platform core or part of Site Governance (`676ec7d`)
+- [ ] Module sheets for the modules that attach to Visitors: Security Management, Compliance, HSE (in this order); they define the check-in gates, `visitor_qualifications` and the blacklist
 - [ ] Module sheets for Permanent Contractors and Emergency Response (closes the contractor items of the Visitors sheet)
 - [ ] Module sheets for Workforce and Site Governance
 - [ ] Module map: dependencies and which module runs without which (written last, as a synthesis of the sheets)
