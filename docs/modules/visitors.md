@@ -15,7 +15,7 @@ Scope and dependencies
 
 - A visitor is a person from outside the company who is on a site for a short time for a business purpose. `visitors` holds personal data only.
 - Visitors runs on its own. Compliance, HSE and Security Management attach gates at check-in (NDA, induction, blacklist). Dependencies go one way, towards Visitors.
-- NDA, inductions and certifications live in `visitor_qualifications`, owned by HSE/Compliance, including the NDA acceptance. The blacklist is owned by Security Management, in its own table with a FK to the visitor.
+- NDA acceptance lives in `visitor_compliance_records` (Compliance); inductions and certifications live in `visitor_hse_records` (HSE). The blacklist is owned by Security Management, in its own table with a FK to the visitor.
 - Not stored in `visitors` for now: photo, special evacuation needs, emergency contact, job title.
 - platform_admins have access to all data, strictly for support. GDPR and confidentiality are covered in the service contract and its annexes.
 
@@ -30,7 +30,7 @@ Visitor data
 
 - Visitors are unique per client. Email is optional in the database and unique per client when filled.
 - `visitors` also holds preferred language, GDPR consent (version, date, `accepted_via`), `anonymized_at` and `delete_after`.
-- The visitor accepts the NDA and the GDPR notice before the visit or at walk-in. The GDPR notice is recorded as consent in `visitors`. The NDA acceptance is recorded in `visitor_qualifications`.
+- The visitor accepts the NDA and the GDPR notice before the visit or at walk-in. The GDPR notice is recorded as consent in `visitors`. The NDA acceptance is recorded in `visitor_compliance_records`.
 - A visitor who has been to site A has their data reused at site B: the host enters the email, and a server-side lookup on the exact email fills in only name, company, phone and language.
 - Visitor data is visible through visits at the user's own site only. Only client-admins see the whole client.
 
@@ -115,7 +115,7 @@ Visitor (no account): at reception, enters their own document on the tablet, acc
 | `visit_participants` | Presence of each person at a visit: invitation status, check-in, check-out, `checkout_method`, vehicle plate, `badge_code`, who did the check-in | visit, visitor |
 | `visit_types` | Configured by client-admins: name, zone (office or gate), required fields | client |
 
-Owned by other modules: `visitor_qualifications` (HSE/Compliance), the blacklist (Security Management).
+Owned by other modules: `visitor_compliance_records` (Compliance), `visitor_hse_records` (HSE), the blacklist (Security Management).
 
 ## Dependencies
 
