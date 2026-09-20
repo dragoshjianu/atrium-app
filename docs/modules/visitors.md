@@ -14,8 +14,8 @@ Only items approved by the owner on 2026-09-20.
 Scope and dependencies
 
 - A visitor is a person from outside the company who is on a site for a short time for a business purpose. `visitors` holds personal data only.
-- Visitors runs on its own. Compliance, HSE and Security attach gates at check-in (NDA, induction, blacklist). Dependencies go one way, towards Visitors.
-- NDA, inductions and certifications live in `visitor_qualifications`, owned by HSE/Compliance, including the NDA acceptance. The blacklist is owned by Security, in its own table with a FK to the visitor.
+- Visitors runs on its own. Compliance, HSE and Security Management attach gates at check-in (NDA, induction, blacklist). Dependencies go one way, towards Visitors.
+- NDA, inductions and certifications live in `visitor_qualifications`, owned by HSE/Compliance, including the NDA acceptance. The blacklist is owned by Security Management, in its own table with a FK to the visitor.
 - Not stored in `visitors` for now: photo, special evacuation needs, emergency contact, job title.
 - platform_admins have access to all data, strictly for support. GDPR and confidentiality are covered in the service contract and its annexes.
 
@@ -115,11 +115,11 @@ Visitor (no account): at reception, enters their own document on the tablet, acc
 | `visit_participants` | Presence of each person at a visit: invitation status, check-in, check-out, `checkout_method`, vehicle plate, `badge_code`, who did the check-in | visit, visitor |
 | `visit_types` | Configured by client-admins: name, zone (office or gate), required fields | client |
 
-Owned by other modules: `visitor_qualifications` (HSE/Compliance), the blacklist (Security).
+Owned by other modules: `visitor_qualifications` (HSE/Compliance), the blacklist (Security Management).
 
 ## Dependencies
 
-Visitors depends on no other module and can run without any of them. Compliance, HSE and Security attach to it through gates at check-in and are not required. Emergency Response and Permanent Contractors are expected to depend on it (see Open questions, items 1 and 8).
+Visitors depends on no other module and can run without any of them. Compliance, HSE and Security Management attach to it through gates at check-in and are not required. Emergency Response and Permanent Contractors are expected to depend on it (see Open questions, items 1 and 8).
 
 ## Main flows
 
