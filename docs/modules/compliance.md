@@ -14,7 +14,7 @@ Only items approved by the owner on 2026-09-20.
 - NDA acceptance is a hard gate at check-in: a visitor cannot check in without accepting the NDA.
 - The NDA text and version are configured by `client-admins`, at client level. No site-level override; there is no business reason for a different NDA per site of the same client.
 - When the NDA version changes, previously accepted visitors are not grandfathered. At their next check-in, if they have not accepted the current version, they must accept it again before check-in proceeds.
-- `visitor_compliance_records` replaces the shared `visitor_qualifications` table from the Visitors sheet for NDA acceptance, and is owned by Compliance alone. HSE gets its own equivalent, `visitor_hse_records`, when its sheet is written.
+- `visitor_compliance_records` replaces the shared `visitor_qualifications` table from the Visitors sheet for NDA acceptance, and is owned by Compliance alone. HSE's equivalent, `visitor_hse_records`, is defined in docs/modules/hse.md.
 - Each acceptance record ties a visitor to a specific NDA version and timestamp, so re-acceptance history is preserved rather than overwritten.
 
 ## Proposed (unconfirmed)
