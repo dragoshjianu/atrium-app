@@ -77,7 +77,7 @@ Tables
 - The second reminder is not sent if the participant is already marked departed, including by the automatic check-out.
 - A separate role for an escort from another site. Not built now.
 - An audit log of platform_admins support access.
-- Occasional contractors remain in Visitors. Permanent contractors belong to the Permanent Contractors module. Without that module, all contractors are handled as occasional visitors.
+- Occasional contractors remain in Visitors. Permanent contractors are not visitors: they belong to the Permanent Contractors module and stay outside Visitors (see docs/modules/permanent-contractors.md).
 
 ## Open questions
 
@@ -88,7 +88,7 @@ Tables
 5. Protection of the stored number: application-level encryption or not. To be checked in the current Supabase documentation at the schema session. Project open question 6 is answered for Visitors (full number, never displayed, 1 year) pending items 4 and 5.
 6. `delete_after` for visitors has no value yet, and it is not defined who triggers anonymization.
 7. Retention of phone and vehicle plate.
-8. Contractors, for the Permanent Contractors sheet: how the gate recognises a permanent contractor (plate list, search by name), one single on-site list across modules for muster (Emergency Response), and how an occasional contractor becomes permanent without duplicated data.
+8. Contractors: permanent contractors are outside Visitors and have no gate or check-in (docs/modules/permanent-contractors.md). Still open: one single on-site list across modules for muster (Emergency Response, Workforce). How a person who was a visitor becomes a permanent contractor is only proposed in the Permanent Contractors sheet.
 9. Default visit types per zone (office, gate) and the required fields of each.
 10. Languages of the GDPR notice at the gate (project open question 8, i18n).
 
@@ -119,7 +119,7 @@ Owned by other modules: `visitor_compliance_records` (Compliance), `visitor_hse_
 
 ## Dependencies
 
-Visitors depends on no other module and can run without any of them. Compliance, HSE and Security Management attach to it through gates at check-in and are not required. Emergency Response and Permanent Contractors are expected to depend on it (see Open questions, items 1 and 8).
+Visitors depends on no other module and can run without any of them. Compliance, HSE and Security Management attach to it through gates at check-in and are not required. Emergency Response is expected to depend on it (see Open questions, items 1 and 8). Permanent Contractors does not depend on Visitors (see docs/modules/permanent-contractors.md).
 
 ## Main flows
 

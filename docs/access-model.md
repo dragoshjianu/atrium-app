@@ -51,11 +51,11 @@ Assignment rules
 | Group | Visitors | Permanent Contractors | Workforce | HSE | Security Management | Compliance | Emergency Response | Site Governance |
 |---|---|---|---|---|---|---|---|---|
 | platform_admins | Support (all data, contractual) | Support | Support | Support | Support | Support | Support | Support |
-| client-admins | Config + client-wide read | TBD | TBD | Configure inductions/certifications | Manage blacklist | Configure NDA text/version | TBD | TBD |
-| site-responsibles | Manage (own site) | TBD | TBD | See status, no edit | Notified only, no edit | See status, no edit | TBD | TBD |
-| hosts | Own visits | TBD | - | - | - | - | - | - |
-| reception | Manage (office zone) | TBD | - | Present induction gate | - | Present NDA gate | TBD | - |
-| security | Manage (gate) | TBD | - | Present induction gate | - | Present NDA gate | TBD | - |
+| client-admins | Config + client-wide read | Manage contractors, all sites (incl. delete inactive) | TBD | Configure inductions/certifications; manage certification catalog, HSE address list, warning period; enter/edit contractor certifications, all sites | Manage blacklist | Configure NDA text/version | TBD | TBD |
+| site-responsibles | Manage (own site) | Manage contractors, own site (no delete) | TBD | See status, no edit (visitors); enter/edit contractor certifications, own site | Notified only, no edit | See status, no edit | TBD | TBD |
+| hosts | Own visits | - | - | - | - | - | - | - |
+| reception | Manage (office zone) | - | - | Present induction gate | - | Present NDA gate | TBD | - |
+| security | Manage (gate) | - | - | Present induction gate | - | Present NDA gate | TBD | - |
 
 ## Links
 
