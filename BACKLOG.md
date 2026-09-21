@@ -1,6 +1,6 @@
 # ATRIUM: Backlog
 
-Last updated: 2026-09-20
+Last updated: 2026-09-21
 
 How to read this file:
 - Decided items are approved by the owner. Proposed items are recommendations awaiting the owner's decision. Open items are unanswered questions.
@@ -30,6 +30,7 @@ Rejected ideas stay listed so they are not proposed again.
 - [IDEA-005] Muster exception (paid add-on for the client, pricing undefined): at the automatic check-out time everyone appears departed; add an option so that participants whose visit window ends after the cut-off are not checked out automatically and stay on the on-site list, for muster. Requested by the owner as a later add-on | module: visitors | source: 2026-09-20, docs/modules/visitors.md | status: proposed
 - [IDEA-006] ID card reader (paid add-on for the client, pricing undefined): read the identity document with a reader instead of typing the number manually, which removes typing errors. Until then the number is typed manually. Requested by the owner | module: visitors | source: 2026-09-20, docs/modules/visitors.md | status: proposed
 - [IDEA-007] Audit log of platform_admins support access: record when and why a platform admin accessed client data for support. Proposed by Claude, not requested by the owner; the contractual side stays the owner's decision | module: general | source: 2026-09-20, docs/modules/visitors.md (Proposed) | status: proposed
+- [IDEA-008] Certificate scan for contractor certifications: optionally attach a scan of the certificate to a contractor certification (private storage, retention rules, and a legal basis for people who have no account). Deliberately left out of the first version: contractor certifications store metadata and an optional free-text reference only | module: hse | source: 2026-09-20, docs/modules/hse.md | status: proposed
 
 ## Open questions
 

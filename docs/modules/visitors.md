@@ -129,4 +129,4 @@ Not written yet. Candidate flows to detail: pre-registered office visit, office 
 
 - docs/README.md
 - docs/access-model.md
-- BACKLOG.md, TODO / Ideas: entries to be added for the muster exception and the ID card reader add-ons
+- BACKLOG.md, TODO / Ideas: IDEA-005 (muster exception) and IDEA-006 (ID card reader)
