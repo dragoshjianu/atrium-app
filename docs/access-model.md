@@ -1,7 +1,7 @@
 # Access model
 
 Status: draft
-Last updated: 2026-09-20
+Last updated: 2026-09-21
 
 ## Purpose
 
@@ -17,6 +17,7 @@ Platform core vs. modules
 - Site-level behavioral settings (automatic check-out time, working hours, document retention, and similar) are owned by the module that uses them, not by the core and not by Site Governance. Each such setting follows the pattern already set in Visitors: a client-level default, with a site-level override that can only shorten it, never lengthen it.
 - Site Governance is a module like the others: site policy/profile content broader than one operational module (exact scope to be defined in its own sheet, later in Sprint 1). It does not own the core entities above, and no other module depends on it to function.
 - The module named "Security" is renamed to Security Management, to avoid clashing with the `security` group below.
+- Every module is optional. Visitors is the only module active by default; all the others are activated per client.
 
 Groups
 
@@ -37,7 +38,7 @@ Assignment rules
 
 ## Proposed (unconfirmed)
 
-- Groups x modules matrix (below): only the Visitors row is filled in, from the approved Visitors sheet. The rest is TBD, completed as each module's own sheet is written (Security Management, Compliance, HSE next; then Permanent Contractors, Emergency Response; then Workforce, Site Governance), so no permission is guessed ahead of its module's design.
+- Groups x modules matrix (below): the Visitors, Permanent Contractors, HSE, Security Management and Compliance columns are filled in, from the approved module sheets. The rest is TBD, completed as each module's own sheet is written (Emergency Response next; then Workforce, Site Governance), so no permission is guessed ahead of its module's design.
 - `site_members` as a single-row-per-person table (`user_id`, `site_id`, `is_responsible`, `is_host`), separate from `reception`/`security`, which are their own account per site rather than rows in this table. To be confirmed at the schema session.
 
 ## Open questions
@@ -45,6 +46,8 @@ Assignment rules
 1. Site Governance's exact scope (which site-profile/policy content it owns) is deferred to its own sheet, last in Sprint 1.
 2. Audit granularity for `reception`/`security`: actions are attributed to the shared site account, not to a named staff member. If finer tracking is wanted later (for example an optional free-text "operator" field), it is a candidate for BACKLOG, not a blocker here.
 3. How `client-admins` is scoped in Supabase auth/RLS relative to `platform_admins` and site-level accounts is left to the schema session.
+4. Can Visitors be deactivated for a client, or is it only active by default? Permanent Contractors and the contractor part of HSE work without Visitors, so a client could use only those modules. This also settles how module dependencies are enforced when activating or deactivating modules (see docs/modules/hse.md, Dependencies).
+5. How the core audit log treats entries that contain personal data of people whose records are deleted or anonymized (raised by docs/modules/permanent-contractors.md, open question 2).
 
 ## Groups x modules (skeleton)
 

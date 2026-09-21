@@ -1,7 +1,7 @@
 # Module: Visitors
 
 Status: draft
-Last updated: 2026-09-20
+Last updated: 2026-09-21
 
 ## Purpose
 
@@ -128,5 +128,5 @@ Not written yet. Candidate flows to detail: pre-registered office visit, office 
 ## Links
 
 - docs/README.md
-- docs/access-model.md (planned, Sprint 1)
+- docs/access-model.md
 - BACKLOG.md, TODO / Ideas: entries to be added for the muster exception and the ID card reader add-ons
