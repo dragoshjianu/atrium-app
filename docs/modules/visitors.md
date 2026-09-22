@@ -57,7 +57,7 @@ Check-out and reminders
 
 Known limits and later add-ons (paid, pricing undefined)
 
-- Muster: at the automatic check-out time everyone appears departed, including multi-day or night visitors. An exception for participants whose visit window ends after the cut-off is a later paid add-on for the client.
+- Muster: at the automatic check-out time everyone appears departed, including multi-day or night visitors. An exception for participants whose visit window ends after the cut-off is a later paid add-on for the client. For muster purposes specifically, this is narrowed without changing Visitors' own status: see docs/modules/emergency-response.md.
 - ID card reader add-on. Until then the number is typed manually.
 
 Tables
@@ -81,14 +81,14 @@ Tables
 
 ## Open questions
 
-1. Where do clients, sites, assignments, hosts and site settings (automatic check-out time, working hours, retention) live: an always-on platform core, or Site Governance? Recommendation so far: platform core, with Site Governance for site rules and policies. If they live in Site Governance, Visitors no longer runs alone.
+1. Where do clients, sites, assignments, hosts and site settings (automatic check-out time, working hours, retention) live: an always-on platform core, or Site Governance? -- Closed 2026-09-20: platform core, see docs/access-model.md, Decided.
 2. Project open question 3: a host who is site-responsible for several sites, host at all of them or at one? -- Closed 2026-09-20: void, see docs/access-model.md.
 3. Project open question 4: can the same person be in different subgroups on different sites? -- Closed 2026-09-20: no, see docs/access-model.md.
 4. Legal review before the first client: the 1-year retention of the document number and its purpose (evidence in disputes), the roles (client as controller, ATRIUM as processor), and rules on national identity numbers (the number field must not accept a CNP).
 5. Protection of the stored number: application-level encryption or not. To be checked in the current Supabase documentation at the schema session. Project open question 6 is answered for Visitors (full number, never displayed, 1 year) pending items 4 and 5.
 6. `delete_after` for visitors has no value yet, and it is not defined who triggers anonymization.
 7. Retention of phone and vehicle plate.
-8. Contractors: permanent contractors are outside Visitors and have no gate or check-in (docs/modules/permanent-contractors.md). Still open: one single on-site list across modules for muster (Emergency Response, Workforce). How a person who was a visitor becomes a permanent contractor is only proposed in the Permanent Contractors sheet.
+8. Contractors: permanent contractors are outside Visitors and have no gate or check-in (docs/modules/permanent-contractors.md). Muster -- Closed 2026-09-21: Emergency Response owns an instantaneous on-site snapshot built from active modules' registries at the moment of declaration, not a shared always-on list; see docs/modules/emergency-response.md. How a person who was a visitor becomes a permanent contractor is only proposed in the Permanent Contractors sheet.
 9. Default visit types per zone (office, gate) and the required fields of each.
 10. Languages of the GDPR notice at the gate (project open question 8, i18n).
 
@@ -119,7 +119,7 @@ Owned by other modules: `visitor_compliance_records` (Compliance), `visitor_hse_
 
 ## Dependencies
 
-Visitors depends on no other module and can run without any of them. Compliance, HSE and Security Management attach to it through gates at check-in and are not required. Emergency Response is expected to depend on it (see Open questions, items 1 and 8). Permanent Contractors does not depend on Visitors (see docs/modules/permanent-contractors.md).
+Visitors depends on no other module and can run without any of them. Compliance, HSE and Security Management attach to it through gates at check-in and are not required. Emergency Response does not depend on it either: it only reads a snapshot from Visitors when Visitors is active (see docs/modules/emergency-response.md). Permanent Contractors does not depend on Visitors (see docs/modules/permanent-contractors.md).
 
 ## Main flows
 

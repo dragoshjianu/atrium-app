@@ -1,7 +1,7 @@
 # Permanent Contractors
 
 Status: draft
-Last updated: 2026-09-20
+Last updated: 2026-09-21
 
 ## Purpose
 
@@ -35,7 +35,7 @@ Only items approved by the owner on 2026-09-20.
 1. Retention period for inactive contractors, deletion versus anonymization, and who configures the period (client level with site override, as in Visitors, or otherwise).
 2. How the core audit log treats entries about deleted or anonymized contractors, so that deleting a record also removes the personal data. docs/access-model.md lists the audit log as a core item but does not cover this.
 3. Two contractors with the same name and the same employing company are hard to tell apart in the register; no extra identifier is proposed for now.
-4. Muster: how permanent contractors appear on the on-site list together with employees. To be settled with the Emergency Response and Workforce sheets.
+4. Muster -- Closed 2026-09-21: contractors active at a site feed Emergency Response's on-site snapshot at declaration; no change to this module's own no-check-in scope. See docs/modules/emergency-response.md. Employees' contribution is still open, pending Workforce.
 5. The manual step: HSE receives the expiry alert but cannot edit data in ATRIUM, so a client-admin or a site-responsible enters the change. Revisit if this proves impractical.
 6. When the retention job deletes or anonymizes a contractor, what happens to that contractor's records in `contractor_hse_records`, which HSE owns and which reference the contractor: are they deleted or anonymized together with the contractor, and which module triggers it.
 7. Legal review before the first client: contractor names and employing companies kept for people who have no account and no channel to be informed or to object; the retention period; the certification data held by HSE.
@@ -61,7 +61,7 @@ Table names are working names, to be confirmed in the schema session.
 
 ## Dependencies
 
-Runs on its own on top of the always-on core (clients, sites, users, audit log). It does not depend on Visitors, Security Management or Compliance. The relationship with HSE is soft in both directions (see Decided). How contractors appear in muster is open (Emergency Response, Workforce).
+Runs on its own on top of the always-on core (clients, sites, users, audit log). It does not depend on Visitors, Security Management or Compliance. The relationship with HSE is soft in both directions (see Decided). How contractors appear in muster is resolved via Emergency Response (see docs/modules/emergency-response.md); Emergency Response does not depend on this module either.
 
 ## Main flows
 
