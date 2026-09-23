@@ -5,7 +5,7 @@ Last updated: 2026-09-21
 
 ## Purpose
 
-HSE keeps safety induction and certification requirements for people who need site access, and the gates that check them. For this sprint, its concrete roles are the induction/certification gates for Visitors and the certification records of permanent contractors (see Decided); broader HSE tracking for Workforce is out of scope until that module defines its own needs.
+HSE keeps safety induction and certification requirements for people who need site access, and the gates that check them. For this sprint, its concrete roles are the induction/certification gates for Visitors and the certification records of permanent contractors (see Decided); HSE tracking for employees is out of scope for now (see docs/modules/workforce.md).
 
 ## Decided
 
@@ -30,11 +30,11 @@ Only items approved by the owner on 2026-09-20.
 
 - The induction acceptance flow uses the same touchpoints already decided for the NDA/GDPR notice in Visitors (tablet, email pre-registration), not a separate flow.
 - Which specific certifications exist and which visit types require them is left to be configured per client; no default catalog is proposed now.
-- HSE's broader remit for Workforce (training matrices, recurring refreshers) is deferred entirely to that module's own sheet. Its remit for Permanent Contractors is defined in Decided above.
+- HSE's remit for employees (training matrices, recurring refreshers) is out of scope for now: docs/modules/workforce.md (Decided, 2026-09-23) defers it. Its remit for Permanent Contractors is defined in Decided above.
 
 ## Open questions
 
-1. What HSE owns beyond induction/certification and the permanent contractors' records, once Workforce is scoped, is undecided.
+1. What HSE owns beyond induction/certification and the permanent contractors' records is undecided, including whether and when it covers employees.
 2. Whether an expiring visitor certification should trigger a proactive reminder (email) before it lapses, similar to Visitors' check-out reminders, or only block passively at check-in, is open.
 3. How the certifications a visit type requires are defined for visitors is not specified in this sheet; whether the new certification type catalog also serves visitors is open.
 4. The default value of the warning period before expiry (the setting itself is decided; no value has been proposed yet).

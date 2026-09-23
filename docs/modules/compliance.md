@@ -21,11 +21,11 @@ Only items approved by the owner on 2026-09-20.
 
 - The NDA acceptance flow (where it appears in the check-in sequence, tablet vs. email pre-registration) follows the same touchpoints already decided for the GDPR notice in Visitors, not a separate flow.
 - No time-based re-acceptance (for example "re-accept every 12 months" regardless of version) is modeled now; only a version change triggers re-acceptance.
-- Compliance's broader remit (insurance certificates, licenses, vendor attestations for Permanent Contractors and Workforce) is deferred entirely to those modules' own sheets.
+- Compliance's broader remit (insurance certificates, licenses, vendor attestations for Permanent Contractors and Workforce) is deferred entirely to those modules' own sheets. docs/modules/workforce.md (Decided, 2026-09-23) keeps compliance tracking for employees out of scope for now.
 
 ## Open questions
 
-1. What Compliance owns beyond NDA, once Permanent Contractors and Workforce are scoped, is undecided.
+1. What Compliance owns beyond NDA is undecided; neither Permanent Contractors nor Workforce assigns anything to Compliance so far.
 2. Whether an NDA version change should notify already-accepted visitors proactively by email, or wait passively until their next visit, is open.
 3. Legal review before the first client: is a check-in-time click-through NDA acceptance enforceable the same way as a signed document? Same review bucket as the identity-document and blacklist-reason items already flagged.
 

@@ -1,7 +1,7 @@
 # Access model
 
 Status: draft
-Last updated: 2026-09-21
+Last updated: 2026-09-23
 
 ## Purpose
 
@@ -38,7 +38,7 @@ Assignment rules
 
 ## Proposed (unconfirmed)
 
-- Groups x modules matrix (below): the Visitors, Permanent Contractors, HSE, Security Management, Compliance and Emergency Response columns are filled in, from the approved module sheets. The rest is TBD, completed as each module's own sheet is written (Workforce next, then Site Governance), so no permission is guessed ahead of its module's design.
+- Groups x modules matrix (below): the Visitors, Permanent Contractors, Workforce, HSE, Security Management, Compliance and Emergency Response columns are filled in, from the approved module sheets. The rest is TBD, completed as each module's own sheet is written (Site Governance next), so no permission is guessed ahead of its module's design.
 - `site_members` as a single-row-per-person table (`user_id`, `site_id`, `is_responsible`, `is_host`), separate from `reception`/`security`, which are their own account per site rather than rows in this table. To be confirmed at the schema session.
 
 ## Open questions
@@ -54,8 +54,8 @@ Assignment rules
 | Group | Visitors | Permanent Contractors | Workforce | HSE | Security Management | Compliance | Emergency Response | Site Governance |
 |---|---|---|---|---|---|---|---|---|
 | platform_admins | Support (all data, contractual) | Support | Support | Support | Support | Support | Support | Support |
-| client-admins | Config + client-wide read | Manage contractors, all sites (incl. delete inactive) | TBD | Configure inductions/certifications; manage certification catalog, HSE address list, warning period; enter/edit contractor certifications, all sites | Manage blacklist | Configure NDA text/version | Configure module settings; read and export musters (open and closed), all sites | TBD |
-| site-responsibles | Manage (own site) | Manage contractors, own site (no delete) | TBD | See status, no edit (visitors); enter/edit contractor certifications, own site | Notified only, no edit | See status, no edit | Declare and close a muster, conduct roll-call, own site; read musters of own site, no export | TBD |
+| client-admins | Config + client-wide read | Manage contractors, all sites (incl. delete inactive) | Configure module; manage employees, all sites (incl. CSV import, delete inactive, link to account) | Configure inductions/certifications; manage certification catalog, HSE address list, warning period; enter/edit contractor certifications, all sites | Manage blacklist | Configure NDA text/version | Configure module settings; read and export musters (open and closed), all sites | TBD |
+| site-responsibles | Manage (own site) | Manage contractors, own site (no delete) | Manage employees, own site (no import, no delete) | See status, no edit (visitors); enter/edit contractor certifications, own site | Notified only, no edit | See status, no edit | Declare and close a muster, conduct roll-call, own site; read musters of own site, no export | TBD |
 | hosts | Own visits | - | - | - | - | - | - | - |
 | reception | Manage (office zone) | - | - | Present induction gate | - | Present NDA gate | Declare and close a muster, conduct roll-call, own site; see live on-site list during an open muster | - |
 | security | Manage (gate) | - | - | Present induction gate | - | Present NDA gate | Declare and close a muster, conduct roll-call, own site; see live on-site list during an open muster, no contact data (same as Visitors) | - |
