@@ -19,6 +19,7 @@ Platform core vs. modules
 - Site Governance is not a module (decided 2026-09-23). No content was found that is broader than one operational module and is neither core nor already owned by the module that uses it. The modules are therefore Visitors, Permanent Contractors, Workforce, HSE, Security Management, Compliance and Emergency Response. Content shared across modules becomes core only through an explicit decision; a new need is logged in BACKLOG.md as an idea (status proposed), see IDEA-010 for the site structure (zones, assembly points).
 - The module named "Security" is renamed to Security Management, to avoid clashing with the `security` group below.
 - Visitors is mandatory: it is always active for every client and cannot be deactivated (decided 2026-09-23). Every other module is optional and activated per client.
+- Module activation (decided 2026-09-23): only `platform_admins` activate and deactivate the optional modules for a client. `client-admins` can see which modules are active for their client, read only; no other group sees or changes activation. This is account configuration, not access to client data. Every activation and deactivation is recorded in the core audit log. Visitors cannot be deactivated. Self-service activation by `client-admins` is logged as IDEA-012 (proposed). What happens to a module's data on deactivation is still open (question 7).
 
 Groups
 
@@ -37,9 +38,12 @@ Assignment rules
 - A site has exactly one `reception` account and exactly one `security` account.
 - Every individual account (site-responsibles, hosts) is tied to exactly one site. No cross-subgroup, no multi-site exceptions.
 
+Groups x modules matrix
+
+- The matrix in the section below is approved (decided 2026-09-23) as a summary of the module sheets, which stay authoritative for details. It includes a column for module activation, which is a core action rather than a module.
+
 ## Proposed (unconfirmed)
 
-- Groups x modules matrix (below): all seven module columns are filled in, from the module sheets, so it is complete. It stays Proposed until the owner approves it.
 - `site_members` as a single-row-per-person table (`user_id`, `site_id`, `is_responsible`, `is_host`), separate from `reception`/`security`, which are their own account per site rather than rows in this table. To be confirmed at the schema session.
 
 ## Open questions
@@ -49,22 +53,27 @@ Assignment rules
 3. How `client-admins` is scoped in Supabase auth/RLS relative to `platform_admins` and site-level accounts is left to the schema session.
 4. Can Visitors be deactivated for a client, or is it only active by default? Permanent Contractors and the contractor part of HSE work without Visitors, so a client could use only those modules. This also settles how module dependencies are enforced when activating or deactivating modules (see docs/modules/hse.md, Dependencies). -- Closed 2026-09-23: Visitors is always active and cannot be deactivated, see Decided; deactivation is logged as IDEA-011. Every dependency on Visitors is therefore always satisfied.
 5. How the core audit log treats entries that contain personal data of people whose records are deleted or anonymized (raised by docs/modules/permanent-contractors.md, open question 2).
-6. Which group activates and deactivates the optional modules for a client? Module activation is part of the core, but the groups x modules matrix has no row for it. Raised 2026-09-23.
+6. Which group activates and deactivates the optional modules for a client? Module activation is part of the core, but the groups x modules matrix has no row for it. Raised 2026-09-23. -- Closed 2026-09-23: only `platform_admins` activate and deactivate the optional modules for a client; `client-admins` see the activation state, read only. See Decided.
 7. What happens to a module's data when the module is deactivated for a client (kept, hidden or deleted), and what does reactivation restore? Raised 2026-09-23.
 
-## Groups x modules (skeleton)
+## Groups x modules
 
-| Group | Visitors | Permanent Contractors | Workforce | HSE | Security Management | Compliance | Emergency Response |
-|---|---|---|---|---|---|---|---|
-| platform_admins | Support (all data, contractual) | Support | Support | Support | Support | Support | Support |
-| client-admins | Config + client-wide read | Manage contractors, all sites (incl. delete inactive) | Configure module; manage employees, all sites (incl. CSV import, delete inactive, link to account) | Configure inductions/certifications; manage certification catalog, HSE address list, warning period; enter/edit contractor certifications, all sites | Manage blacklist | Configure NDA text/version | Configure module settings; read and export musters (open and closed), all sites |
-| site-responsibles | Manage (own site) | Manage contractors, own site (no delete) | Manage employees, own site (no import, no delete) | See status, no edit (visitors); enter/edit contractor certifications, own site | Notified only, no edit | See status, no edit | Declare and close a muster, conduct roll-call, own site; read musters of own site, no export |
-| hosts | Own visits | - | - | - | - | - | - |
-| reception | Manage (office zone) | - | - | Present induction gate | - | Present NDA gate | Declare and close a muster, conduct roll-call, own site; see live on-site list during an open muster |
-| security | Manage (gate) | - | - | Present induction gate | - | Present NDA gate | Declare and close a muster, conduct roll-call, own site; see live on-site list during an open muster, no contact data (same as Visitors) |
+Approved 2026-09-23 (see Decided). This matrix is a summary: the module sheets are authoritative for details.
+
+| Group | Visitors | Permanent Contractors | Workforce | HSE | Security Management | Compliance | Emergency Response | Core: module activation |
+|---|---|---|---|---|---|---|---|---|
+| platform_admins | Support (all data, contractual; the document number only directly in the database, never in an interface) | Support | Support | Support | Support | Support | Support | Activate and deactivate optional modules (not Visitors) |
+| client-admins | Config; read all visits of the client; anonymize or delete a visitor; export; search by document number (number never shown) | Manage contractors, all sites (incl. delete inactive) | Configure module; manage employees, all sites (incl. CSV import, delete inactive, link to account) | Configure inductions/certifications; manage certification catalog, HSE address list, warning period; enter/edit contractor certifications, all sites | Manage blacklist | Configure NDA text/version; see all acceptance records | Configure module settings; read musters (open and closed), export closed musters, all sites | See active modules, read only |
+| site-responsibles | Manage (own site) | Manage contractors, own site (no delete) | Manage employees, own site (incl. link to account; no import, no delete) | See status, no edit (visitors); enter/edit contractor certifications, own site | Notified only, no edit | See status, no edit | Declare and close a muster, conduct roll-call, own site; read musters of own site, no export | - |
+| hosts | Own visits | - | - | - | - | - | - | - |
+| reception | Manage (office zone) | - | - | Present induction gate | None (automatic gate, invisible) | Present NDA gate | Declare and close a muster, conduct roll-call, own site; see live on-site list during an open muster | - |
+| security | Manage (gate) | - | - | Present induction gate | None (automatic gate, invisible) | Present NDA gate | Declare and close a muster, conduct roll-call, own site; see live on-site list during an open muster, no contact data (same as Visitors) | - |
+
+Note: Security Management differs from Compliance and HSE. Its blacklist gate is automatic and runs server-side, so reception and security present nothing, and a blocked check-in looks to them like any other check-in failure (docs/modules/security-management.md).
 
 ## Links
 
 - docs/modules/visitors.md
 - docs/modules/_template.md
+- docs/module-map.md
 - BACKLOG.md, Open questions 3 and 4 (closed by this document)

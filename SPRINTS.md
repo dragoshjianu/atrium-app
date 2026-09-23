@@ -18,7 +18,7 @@ Started: 2026-09-20
 - [x] Module sheets for the modules that attach to Visitors: Security Management, Compliance, HSE (in this order); they define the check-in gates, `visitor_compliance_records`/`visitor_hse_records` and the blacklist (Security Management `c63990e`, Compliance `1debfb6`, HSE `e71c399`)
 - [x] Module sheets for Permanent Contractors and Emergency Response (closes the contractor items of the Visitors sheet) - Permanent Contractors (`f3ae262`), Emergency Response (`2b61b22`)
 - [x] Module sheets for Workforce and Site Governance (Workforce `4f6a612`; Site Governance dropped as a module, decided 2026-09-23, `08b348d`)
-- [ ] Module map: dependencies and which module runs without which (written last, as a synthesis of the sheets)
+- [x] Module map: dependencies and which module runs without which (written last, as a synthesis of the sheets) (`docs/module-map.md`; commit hash added when Sprint 1 is closed)
 
 ## Planned sprints
 
