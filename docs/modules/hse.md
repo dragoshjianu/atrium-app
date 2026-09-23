@@ -65,7 +65,7 @@ Table names are working names, to be confirmed in the schema session. The warnin
 
 ## Dependencies
 
-HSE depends on Visitors (the visitor must exist first). Visitors depends on HSE only through the check-in gate - the same soft, optional pattern as Security Management and Compliance; without HSE active, no induction/certification gate is enforced. The contractor part of HSE does not depend on Visitors: its subject is the register in Permanent Contractors, and the two modules do not require each other (see docs/modules/permanent-contractors.md). Whether HSE can be active with Visitors switched off is open; it depends on module activation rules, of which docs/access-model.md currently covers only the default (Visitors is active by default) and lists the rest as an open question.
+HSE depends on Visitors (the visitor must exist first). Visitors depends on HSE only through the check-in gate - the same soft, optional pattern as Security Management and Compliance; without HSE active, no induction/certification gate is enforced. The contractor part of HSE does not depend on Visitors: its subject is the register in Permanent Contractors, and the two modules do not require each other (see docs/modules/permanent-contractors.md). Visitors is always active for every client and cannot be deactivated (decided 2026-09-23, docs/access-model.md), so the visitor part of HSE can always rely on it.
 
 ## Main flows
 

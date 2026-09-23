@@ -18,7 +18,7 @@ Platform core vs. modules
 - The site time zone is part of the site identity in the core (decided 2026-09-23): a required IANA time zone name per site (for example Europe/Brussels). Site-local times (automatic check-out, working hours, muster timestamps) are interpreted in it. How timestamps are stored is left to the schema session.
 - Site Governance is not a module (decided 2026-09-23). No content was found that is broader than one operational module and is neither core nor already owned by the module that uses it. The modules are therefore Visitors, Permanent Contractors, Workforce, HSE, Security Management, Compliance and Emergency Response. Content shared across modules becomes core only through an explicit decision; a new need is logged in BACKLOG.md as an idea (status proposed), see IDEA-010 for the site structure (zones, assembly points).
 - The module named "Security" is renamed to Security Management, to avoid clashing with the `security` group below.
-- Every module is optional. Visitors is the only module active by default; all the others are activated per client.
+- Visitors is mandatory: it is always active for every client and cannot be deactivated (decided 2026-09-23). Every other module is optional and activated per client.
 
 Groups
 
@@ -47,8 +47,10 @@ Assignment rules
 1. Site Governance's exact scope (which site-profile/policy content it owns) was deferred to its own sheet. -- Closed 2026-09-23: Site Governance is not a module, see Decided.
 2. Audit granularity for `reception`/`security`: actions are attributed to the shared site account, not to a named staff member. If finer tracking is wanted later (for example an optional free-text "operator" field), it is a candidate for BACKLOG, not a blocker here.
 3. How `client-admins` is scoped in Supabase auth/RLS relative to `platform_admins` and site-level accounts is left to the schema session.
-4. Can Visitors be deactivated for a client, or is it only active by default? Permanent Contractors and the contractor part of HSE work without Visitors, so a client could use only those modules. This also settles how module dependencies are enforced when activating or deactivating modules (see docs/modules/hse.md, Dependencies).
+4. Can Visitors be deactivated for a client, or is it only active by default? Permanent Contractors and the contractor part of HSE work without Visitors, so a client could use only those modules. This also settles how module dependencies are enforced when activating or deactivating modules (see docs/modules/hse.md, Dependencies). -- Closed 2026-09-23: Visitors is always active and cannot be deactivated, see Decided; deactivation is logged as IDEA-011. Every dependency on Visitors is therefore always satisfied.
 5. How the core audit log treats entries that contain personal data of people whose records are deleted or anonymized (raised by docs/modules/permanent-contractors.md, open question 2).
+6. Which group activates and deactivates the optional modules for a client? Module activation is part of the core, but the groups x modules matrix has no row for it. Raised 2026-09-23.
+7. What happens to a module's data when the module is deactivated for a client (kept, hidden or deleted), and what does reactivation restore? Raised 2026-09-23.
 
 ## Groups x modules (skeleton)
 
