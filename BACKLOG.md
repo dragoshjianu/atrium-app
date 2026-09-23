@@ -1,6 +1,6 @@
 # ATRIUM: Backlog
 
-Last updated: 2026-09-21
+Last updated: 2026-09-23
 
 How to read this file:
 - Decided items are approved by the owner. Proposed items are recommendations awaiting the owner's decision. Open items are unanswered questions.
@@ -32,6 +32,7 @@ Rejected ideas stay listed so they are not proposed again.
 - [IDEA-007] Audit log of platform_admins support access: record when and why a platform admin accessed client data for support. Proposed by Claude, not requested by the owner; the contractual side stays the owner's decision | module: general | source: 2026-09-20, docs/modules/visitors.md (Proposed) | status: proposed
 - [IDEA-008] Certificate scan for contractor certifications: optionally attach a scan of the certificate to a contractor certification (private storage, retention rules, and a legal basis for people who have no account). Deliberately left out of the first version: contractor certifications store metadata and an optional free-text reference only | module: hse | source: 2026-09-20, docs/modules/hse.md | status: proposed
 - [IDEA-009] Add a `.gitattributes` with `* text=auto eol=lf` to normalize line endings and remove the LF/CRLF warnings on Windows | module: general | source: 2026-09-23, session 6 | status: proposed
+- [IDEA-010] Site structure in the platform core: zones, buildings and assembly points per site. Nothing defines them today (a visit type has a zone attribute, office or gate; Emergency Response assumes one open muster per site, open question 5). It would be an extension of the core, not a module, because several modules would reference it. Raised when Site Governance was dropped as a module | module: general | source: 2026-09-23, session 7 | status: proposed
 
 ## Open questions
 
