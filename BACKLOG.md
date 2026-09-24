@@ -1,6 +1,6 @@
 # ATRIUM: Backlog
 
-Last updated: 2026-09-23
+Last updated: 2026-09-24
 
 How to read this file:
 - Decided items are approved by the owner. Proposed items are recommendations awaiting the owner's decision. Open items are unanswered questions.
@@ -40,12 +40,12 @@ Rejected ideas stay listed so they are not proposed again.
 
 Questions 1 to 6 come from the project context.
 
-1. What does each module do exactly, which tables does it own and what does it depend on? Can Visitors run without Compliance?
-2. What can each group do in each module?
+1. What does each module do exactly, which tables does it own and what does it depend on? Can Visitors run without Compliance? -- Closed 2026-09-23: answered by the module sheets in docs/modules/ and by docs/module-map.md. Visitors is mandatory and always active and Compliance is optional, so Visitors runs without Compliance.
+2. What can each group do in each module? -- Closed 2026-09-23: the groups x modules matrix is approved as a summary (docs/access-model.md); the module sheets stay authoritative for details.
 3. A host who is site-responsible for several sites: host at all of them, or at only one? -- Closed 2026-09-20: void, a site-responsible is now capped to a single site (docs/access-model.md).
 4. Can the same person belong to different subgroups on different sites (for example reception at A and host at B)? -- Closed 2026-09-20: no, every individual account (site-responsible, host) is tied to exactly one site (docs/access-model.md).
-5. Can a visit at site A have a host from site B of the same client?
-6. Policy for sensitive personal data (identity documents): encrypted, partial or hashed?
+5. Can a visit at site A have a host from site B of the same client? -- Closed: no, the host of a visit must be assigned as host on the site of the visit (docs/modules/visitors.md, Decided). Marked here 2026-09-23.
+6. Policy for sensitive personal data (identity documents): encrypted, partial or hashed? -- Answered for Visitors 2026-09-23: the full number is stored, never displayed and kept 1 year by default, configurable per client (docs/modules/visitors.md, Decided). Two items remain open there: the legal review (open question 4) and the protection of the stored number (open question 5), the latter for the schema session. No other module stores identity documents (docs/modules/permanent-contractors.md, docs/modules/workforce.md).
 7. Environments: are dev, staging and prod separate Supabase projects, and when are they created?
 8. UI language: the default locale and the supported languages (i18n) are not decided.
 9. The five working hypotheses in the project instructions are still unconfirmed and must be validated.
