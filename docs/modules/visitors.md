@@ -47,7 +47,7 @@ Gate and reception
 - Security is an access point for vehicles, usually the courtyard entrance: couriers, hauliers and contractors entering by car. It does walk-in only, with check-in and check-out done by the agent. These visitors have no QR and do not accept by email.
 - Gate visits have a mandatory host (for example whoever receives the parcel at the warehouse).
 - The agent enters name, company, vehicle plate, host, optional phone and the driver's document number. The driver reads the GDPR notice on the post screen and ticks it. `accepted_via` records visitor or agent.
-- Reception handles office-zone visits. In office buildings security may be merged with reception. Reception can also register gate-type visits, at all sites.
+- Reception handles office-zone visits. In office buildings security may be merged with reception. Reception can also register gate-type visits, at their own site.
 
 Check-out and reminders
 
@@ -99,7 +99,7 @@ Tables
 | platform_admins | Access to all data, strictly for support. Limits are contractual. | See the document number in any interface. Reaches it only directly in the database, for support. |
 | client-admins | Global module settings: visit types, required fields, message templates, default automatic check-out time and working hours, number retention. Read all visits of the client. Anonymize or delete a visitor, export. Search by document number and receive the visitor and their visits, without the number. | Modify visits on behalf of hosts. See other clients. See the stored number. |
 | site-responsibles | Manage visits at their sites (create, edit, cancel, check-in, check-out). Read visitors who have visits at their sites. Override per site the automatic check-out time, working hours and number retention, only by shortening. | Change client-level defaults. See visitors or visits of other sites. |
-| reception | Office-zone visits: pre-registration, walk-in, check-in, badge, check-out for a visitor who forgot. See today's and tomorrow's visits and who is on site, including gate visitors. Register gate-type visits at all sites. | Enter the document (the visitor does). Read the number. See old history. Export. Anonymize. |
+| reception | Office-zone visits: pre-registration, walk-in, check-in, badge, check-out for a visitor who forgot. See today's and tomorrow's visits and who is on site, including gate visitors. Register gate-type visits at their own site. | Enter the document (the visitor does). Read the number. See old history. Export. Anonymize. |
 | security | Gate-type visits: walk-in, check-in and check-out by the agent. Enter name, company, plate, mandatory host (from the site's hosts), optional phone and the driver's document number (write only). The driver ticks the GDPR notice on the post screen, with `accepted_via`. See the full on-site list (name, company, host, times), without contact data. | Read the number after saving. See email or phone of office visitors. Create office-zone visits. Export. |
 | hosts | Create and pre-register visits where they are host. Edit and cancel their own visits. Receive notifications, including at gate check-in. Autofill by exact email (name, company, phone, language only). | See other hosts' visits. See visitors with no visit to them. Read documents. |
 
@@ -119,7 +119,7 @@ Owned by other modules: `visitor_compliance_records` (Compliance), `visitor_hse_
 
 ## Dependencies
 
-Visitors depends on no other module and can run without any of them. Compliance, HSE and Security Management attach to it through gates at check-in and are not required. Emergency Response does not depend on it either: it only reads a snapshot from Visitors when Visitors is active (see docs/modules/emergency-response.md). Permanent Contractors does not depend on Visitors (see docs/modules/permanent-contractors.md).
+Visitors depends on no other module and can run without any of them. Compliance, HSE and Security Management attach to it through gates at check-in and are not required. Emergency Response does not depend on it either: it only reads a snapshot from Visitors, which is always active (see docs/modules/emergency-response.md). Permanent Contractors does not depend on Visitors (see docs/modules/permanent-contractors.md).
 
 ## Main flows
 

@@ -62,7 +62,7 @@ Table names are working names, to be confirmed in the schema session.
 
 ## Dependencies
 
-Emergency Response does not depend on any other module to be active. It reads a snapshot from Visitors, Permanent Contractors and Workforce when they are active; none of them are required.
+Emergency Response does not depend on any other module to be active. It reads a snapshot from Visitors (always active), Permanent Contractors and Workforce (active only if enabled); none of the three is required for Emergency Response itself to run.
 
 ## Main flows
 
