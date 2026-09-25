@@ -40,6 +40,7 @@ Only items approved by the owner on 2026-09-20.
 4. The default value of the warning period before expiry (the setting itself is decided; no value has been proposed yet).
 5. There is no notion of a mandatory certification: ATRIUM alerts only for certifications that were entered, so a missing one is not flagged.
 6. Legal review before the first client: same bucket as the NDA and blacklist-reason reviews already flagged, for any liability tied to relying on a self-reported or uploaded certification without independent verification. Also the contractor certification data (names, certification types, dates) held for people who have no account.
+7. Neither the induction text nor its version is stored anywhere: `visitor_hse_records` records only acceptances, and no Decided item or table says who configures the induction wording or where it lives. To be resolved at the schema session, alongside Compliance's equivalent gap (open question 4 there).
 
 ## Groups and permissions
 

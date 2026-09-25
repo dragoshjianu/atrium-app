@@ -47,7 +47,7 @@ Gate and reception
 - Security is an access point for vehicles, usually the courtyard entrance: couriers, hauliers and contractors entering by car. It does walk-in only, with check-in and check-out done by the agent. These visitors have no QR and do not accept by email.
 - Gate visits have a mandatory host (for example whoever receives the parcel at the warehouse).
 - The agent enters name, company, vehicle plate, host, optional phone and the driver's document number. The driver reads the GDPR notice on the post screen and ticks it. `accepted_via` records visitor or agent.
-- Reception handles office-zone visits. In office buildings security may be merged with reception. Reception can also register gate-type visits, at their own site.
+- Reception handles office-zone visits. In office buildings security may be merged with reception. Reception can also register gate-type visits, but only at its own site.
 
 Check-out and reminders
 

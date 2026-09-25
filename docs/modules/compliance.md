@@ -28,6 +28,7 @@ Only items approved by the owner on 2026-09-20.
 1. What Compliance owns beyond NDA is undecided; neither Permanent Contractors nor Workforce assigns anything to Compliance so far.
 2. Whether an NDA version change should notify already-accepted visitors proactively by email, or wait passively until their next visit, is open.
 3. Legal review before the first client: is a check-in-time click-through NDA acceptance enforceable the same way as a signed document? Same review bucket as the identity-document and blacklist-reason items already flagged.
+4. `compliance.md:15` decides that `client-admins` configure the NDA text and version, but no table stores them: `visitor_compliance_records` records only acceptance events and references an NDA version that lives nowhere. To be resolved at the schema session, alongside HSE's equivalent gap (open question 7 there).
 
 ## Groups and permissions
 
