@@ -1,7 +1,7 @@
 # Access model
 
 Status: draft
-Last updated: 2026-09-23
+Last updated: 2026-09-28
 
 ## Purpose
 
@@ -29,14 +29,16 @@ Groups
 - `hosts`: individual account, assigned to exactly one site. A person can be both a site-responsible and a host on their one site.
 - `reception`: a shared, functional account (dedicated email/login), exactly one per site. Not tied to a named individual; whoever is on duty uses it.
 - `security`: a shared, functional account (dedicated email/login), exactly one per site. Same pattern as reception.
+- `hse`: individual account, assigned to exactly one site; not shared, unlike `reception`/`security` (decided 2026-09-28, docs/modules/hse.md).
 
 Assignment rules
 
 - A client can have several sites; a site belongs to exactly one client.
 - A site can have several site-responsibles, each assigned to exactly one site.
 - A site can have several hosts, each assigned to exactly one site. A site-responsible can also be a host, on their own site.
+- A site can have several `hse` accounts, each assigned to exactly one site, individual and not shared (decided 2026-09-28, docs/modules/hse.md).
 - A site has exactly one `reception` account and exactly one `security` account.
-- Every individual account (site-responsibles, hosts) is tied to exactly one site. No cross-subgroup, no multi-site exceptions.
+- Every individual account (site-responsibles, hosts, hse) is tied to exactly one site. No cross-subgroup, no multi-site exceptions.
 
 Groups x modules matrix
 
@@ -66,8 +68,9 @@ Approved 2026-09-23 (see Decided). This matrix is a summary: the module sheets a
 | client-admins | Config; read all visits of the client; anonymize or delete a visitor; export; search by document number (number never shown) | Manage contractors, all sites (incl. delete inactive) | Configure module; manage employees, all sites (incl. CSV import, delete inactive, link to account) | Configure inductions/certifications; manage certification catalog, HSE address list, warning period; enter/edit contractor certifications, all sites | Manage blacklist | Configure NDA text/version; see all acceptance records | Configure module settings; read musters (open and closed), export closed musters, all sites | See active modules, read only |
 | site-responsibles | Manage (own site) | Manage contractors, own site (no delete) | Manage employees, own site (incl. link to account; no import, no delete) | See status, no edit (visitors); enter/edit contractor certifications, own site | Notified only, no edit | See status, no edit | Declare and close a muster, conduct roll-call, own site; read musters of own site, no export | - |
 | hosts | Own visits | - | - | - | - | - | - | - |
-| reception | Manage (office zone) | - | - | Present induction gate | None (automatic gate, invisible) | Present NDA gate | Declare and close a muster, conduct roll-call, own site; see live on-site list during an open muster | - |
-| security | Manage (gate) | - | - | Present induction gate | None (automatic gate, invisible) | Present NDA gate | Declare and close a muster, conduct roll-call, own site; see live on-site list during an open muster, no contact data (same as Visitors) | - |
+| reception | Manage (office zone) | - | - | See induction/certification status | None (automatic gate, invisible) | Present NDA gate | Declare and close a muster, conduct roll-call, own site; see live on-site list during an open muster | - |
+| security | Manage (gate) | - | - | See induction/certification status | None (automatic gate, invisible) | Present NDA gate | Declare and close a muster, conduct roll-call, own site; see live on-site list during an open muster, no contact data (same as Visitors) | - |
+| hse | - | - | - | Deliver and validate induction on site, own site | - | - | - | - |
 
 Note: Security Management differs from Compliance and HSE. Its blacklist gate is automatic and runs server-side, so reception and security present nothing, and a blocked check-in looks to them like any other check-in failure (docs/modules/security-management.md).
 
