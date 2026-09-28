@@ -1,7 +1,7 @@
 # Module: Visitors
 
 Status: draft
-Last updated: 2026-09-21
+Last updated: 2026-09-28
 
 ## Purpose
 
@@ -25,6 +25,9 @@ Visits
 - Check-in, check-out and invitations live in `visit_participants`, together with vehicle plate, badge and arrival time.
 - The host of a visit must be assigned as host on the visit's site. This closes project open question 5. How the database enforces it is left to the schema session.
 - `visit_types` are configured by client-admins, with a zone (office or gate) and required fields. Email is required for specific office visit types (interview candidate, auditor, client, service provider, etc.).
+- A visit can span multiple days. `expected_end_date` on the visit is the last day. At check-out, if the site's local date is still before `expected_end_date`, the participant returns to `expected` for their next arrival instead of `checked_out`; on or after `expected_end_date`, check-out is final.
+- Host approval and the check-in gates run again at each arrival of a multi-day visit (see Host approval).
+- A visit is active while at least one participant is checked in; once none are, it is no longer active (owner decision 2026-09-28).
 
 Visitor data
 
@@ -49,9 +52,18 @@ Gate and reception
 - The agent enters name, company, vehicle plate, host, optional phone and the driver's document number. The driver reads the GDPR notice on the post screen and ticks it. `accepted_via` records visitor or agent.
 - Reception handles office-zone visits. In office buildings security may be merged with reception. Reception can also register gate-type visits, but only at its own site.
 
+Host approval
+
+- No visitor enters without the approval of the visit's host, even when the visitor is not on the blacklist and even when the host created the visit. The rule applies at both entry points (`reception` and the `security` gate) and to every participant, on every arrival; in a multi-day visit the host approves each day (see Visits).
+- Only the host approves or refuses, from their own account. The notification email links to the application, where the host has Approve and Deny buttons; hosts also have a web area for pending approvals.
+- `reception` and `security` cannot decide for the host. When a visitor arrives, they notify the host and wait; if the host has not answered by the end of the waiting period, they tell the visitor to come back another day or to contact the host beforehand.
+- The waiting period (for example 25 minutes from the host notification) is a client-level setting.
+- A refusal requires a reason, chosen from a per-client catalog (no free text). It applies to the whole visit for the refused participant, covering all days; the host may refuse one, several or all participants. A refusal has no effect on the visitor's other visits and does not add them to the blacklist; a blacklist entry is a separate, explicit action (Security Management).
+- The refusal reason is visible to the host who gave it, `site-responsibles` of the site, `client-admins` of the client, and `platform_admins` for support. `reception` and `security` see only that the participant was refused, not the reason. The visitor is never shown the reason.
+
 Check-out and reminders
 
-- At reception, check-out is done on the self check-in tablet (the visitor scans the QR on the single-use sticky badge and is marked departed), or later by email, or automatically at a set time (for example 22:00). Reception must tell the visitor verbally to check out when leaving.
+- At reception, check-out is done on the self check-in tablet (the visitor scans the QR on the sticky badge, valid for the whole visit, and is marked departed), or later by email, or automatically at a set time (for example 22:00). Reception must tell the visitor verbally to check out when leaving.
 - The automatic check-out time is set per site, with a client-level default. At that time everyone appears departed. `checkout_method` is informational (statistics) and does not change the status.
 - Reminder emails: one 15 minutes before the end of the visit or working hours, and a second one 30 minutes after it.
 
@@ -70,7 +82,7 @@ Tables
 - Visitor access to pre-registration and check-in by link uses a time-limited token tied to the visitor's `visit_participants` row.
 - The email requirement per visit type is checked on the server, not only in the form.
 - Whoever receives a parcel at the gate needs an account in `hosts` at that site, including warehouse staff.
-- `badge_code` is an unguessable, single-use token. Gate visitors do not use the self check-in tablet; the agent records their check-out.
+- `badge_code` is an unguessable token, valid for the whole visit and not reissued per day. Gate visitors do not use the self check-in tablet; the agent records their check-out.
 - The one-year retention of the document number is counted from the last time the number was entered, not from the first visit.
 - On a document match where the name differs, the system flags the case for review and does not link automatically.
 - Tablet hygiene: the number field is masked, never echoed back after saving, and the screen is cleared between visitors.
@@ -78,6 +90,8 @@ Tables
 - A separate role for an escort from another site. Not built now.
 - An audit log of platform_admins support access.
 - Occasional contractors remain in Visitors. Permanent contractors are not visitors: they belong to the Permanent Contractors module and stay outside Visitors (see docs/modules/permanent-contractors.md).
+- `site-responsibles` edit the per-site override of the host-approval waiting period, the same pattern as the automatic check-out time (see BACKLOG.md IDEA-015).
+- An expired waiting period in a multi-day visit expires only that arrival; the participant returns to `expected` for their next arrival while days remain (see BACKLOG.md IDEA-015).
 
 ## Open questions
 
@@ -98,10 +112,10 @@ Tables
 |---|---|---|
 | platform_admins | Access to all data, strictly for support. Limits are contractual. | See the document number in any interface. Reaches it only directly in the database, for support. |
 | client-admins | Global module settings: visit types, required fields, message templates, default automatic check-out time and working hours, number retention. Read all visits of the client. Anonymize or delete a visitor, export. Search by document number and receive the visitor and their visits, without the number. | Modify visits on behalf of hosts. See other clients. See the stored number. |
-| site-responsibles | Manage visits at their sites (create, edit, cancel, check-in, check-out). Read visitors who have visits at their sites. Override per site the automatic check-out time, working hours and number retention, only by shortening. | Change client-level defaults. See visitors or visits of other sites. |
-| reception | Office-zone visits: pre-registration, walk-in, check-in, badge, check-out for a visitor who forgot. See today's and tomorrow's visits and who is on site, including gate visitors. Register gate-type visits at their own site. | Enter the document (the visitor does). Read the number. See old history. Export. Anonymize. |
-| security | Gate-type visits: walk-in, check-in and check-out by the agent. Enter name, company, plate, mandatory host (from the site's hosts), optional phone and the driver's document number (write only). The driver ticks the GDPR notice on the post screen, with `accepted_via`. See the full on-site list (name, company, host, times), without contact data. | Read the number after saving. See email or phone of office visitors. Create office-zone visits. Export. |
-| hosts | Create and pre-register visits where they are host. Edit and cancel their own visits. Receive notifications, including at gate check-in. Autofill by exact email (name, company, phone, language only). | See other hosts' visits. See visitors with no visit to them. Read documents. |
+| site-responsibles | Manage visits at their sites (create, edit, cancel, check-in, check-out). Read visitors who have visits at their sites. Override per site the automatic check-out time, working hours and number retention, only by shortening. See the reason for a refused arrival at their site. | Change client-level defaults. See visitors or visits of other sites. Approve or refuse an arrival on the host's behalf. |
+| reception | Office-zone visits: pre-registration, walk-in, check-in, badge, check-out for a visitor who forgot. See today's and tomorrow's visits and who is on site, including gate visitors. Register gate-type visits at their own site. | Enter the document (the visitor does). Read the number. See old history. Export. Anonymize. Approve or refuse an arrival, or see a refusal reason (sees only that the participant was refused). |
+| security | Gate-type visits: walk-in, check-in and check-out by the agent. Enter name, company, plate, mandatory host (from the site's hosts), optional phone and the driver's document number (write only). The driver ticks the GDPR notice on the post screen, with `accepted_via`. See the full on-site list (name, company, host, times), without contact data. | Read the number after saving. See email or phone of office visitors. Create office-zone visits. Export. Approve or refuse an arrival, or see a refusal reason (sees only that the participant was refused). |
+| hosts | Create and pre-register visits where they are host. Edit and cancel their own visits. Receive notifications, including at gate check-in. Autofill by exact email (name, company, phone, language only). Approve or refuse an arrival for their own visits, with a reason required on refusal. | See other hosts' visits. See visitors with no visit to them. Read documents. |
 
 Visitor (no account): at reception, enters their own document on the tablet, accepts the GDPR notice and scans the badge QR for check-out. Access by link uses a time-limited token tied to their `visit_participants` row (see Proposed). Can do nothing outside their own visit.
 
