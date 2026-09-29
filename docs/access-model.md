@@ -60,7 +60,7 @@ Groups x modules matrix
 
 ## Groups x modules
 
-Approved 2026-09-23 (see Decided). This matrix is a summary: the module sheets are authoritative for details.
+Approved 2026-09-23 (see Decided); the hse row and the HSE cells for reception/security were added 2026-09-28. This matrix is a summary: the module sheets are authoritative for details.
 
 | Group | Visitors | Permanent Contractors | Workforce | HSE | Security Management | Compliance | Emergency Response | Core: module activation |
 |---|---|---|---|---|---|---|---|---|
@@ -72,7 +72,7 @@ Approved 2026-09-23 (see Decided). This matrix is a summary: the module sheets a
 | security | Manage (gate) | - | - | See induction/certification status | None (automatic gate, invisible) | Present NDA gate | Declare and close a muster, conduct roll-call, own site; see live on-site list during an open muster, no contact data (same as Visitors) | - |
 | hse | - | - | - | Deliver and validate induction on site, own site | - | - | - | - |
 
-Note: Security Management differs from Compliance and HSE. Its blacklist gate is automatic and runs server-side, so reception and security present nothing, and a blocked check-in looks to them like any other check-in failure (docs/modules/security-management.md).
+Note: Security Management differs from Compliance. Its blacklist gate is automatic and runs server-side, so reception and security present nothing, and a blocked check-in looks to them like any other check-in failure (docs/modules/security-management.md). HSE is the same way as of 2026-09-28: reception and security see induction/certification status but present nothing, since HSE staff deliver and validate induction on site in advance (docs/modules/hse.md, Decided).
 
 ## Links
 

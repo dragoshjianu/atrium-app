@@ -52,6 +52,10 @@ Gate and reception
 - The agent enters name, company, vehicle plate, host, optional phone and the driver's document number. The driver reads the GDPR notice on the post screen and ticks it. `accepted_via` records visitor or agent.
 - Reception handles office-zone visits. In office buildings security may be merged with reception. Reception can also register gate-type visits, but only at its own site.
 
+Check-in order
+
+- Gates run in this order at check-in: blacklist check (Security Management, if active), then NDA acceptance (Compliance, if active), then Host approval (Visitors, always active - see below), then HSE induction/certification validity check (HSE, if active), then check-in. Each optional module's gate runs only if that module is active (decided 2026-09-28).
+
 Host approval
 
 - No visitor enters without the approval of the visit's host, even when the visitor is not on the blacklist and even when the host created the visit. The rule applies at both entry points (`reception` and the `security` gate) and to every participant, on every arrival; in a multi-day visit the host approves each day (see Visits).

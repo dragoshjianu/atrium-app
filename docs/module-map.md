@@ -1,7 +1,7 @@
 # Module map
 
 Status: draft
-Last updated: 2026-09-23
+Last updated: 2026-09-28
 
 ## Purpose
 
@@ -39,7 +39,7 @@ Relationships between modules
 | HSE, visitor part | Visitors | Requires | The visitor must exist first (docs/modules/hse.md) |
 | Visitors | Compliance | Gate, soft | NDA step at check-in; without Compliance no NDA gate is enforced |
 | Visitors | Security Management | Gate, soft | Blacklist check at check-in; without the module no blacklist check happens |
-| Visitors | HSE | Gate, soft | Induction and certification step at check-in; without HSE no gate is enforced |
+| Visitors | HSE | Gate, soft | Induction and certification validity check at check-in, delivered and validated on site by HSE staff in advance; without HSE no gate is enforced |
 | HSE, contractor part | Permanent Contractors | Soft, both directions | Its subject is the contractor register; neither module requires the other |
 | Emergency Response | Visitors | Read | Snapshot for the muster; Visitors is always active |
 | Emergency Response | Permanent Contractors | Read | Snapshot when active; how contractors appear in a muster is resolved in Emergency Response |
@@ -58,7 +58,7 @@ Reading the tables
 ## Open questions
 
 1. What happens to a module's data on deactivation, and what reactivation restores. Tracked as open question 7 in docs/access-model.md; not answered here.
-2. The order in which the check-in gates (NDA, induction, blacklist) run, and whether a failed gate stops the others, is not stated in any sheet. A search of Visitors, Compliance, HSE and Security Management for wording about gates, order and sequence found none; Compliance only says its step follows the touchpoints already decided for the GDPR notice, and the Main flows sections of Visitors and Security Management are not written yet. Raised 2026-09-23.
+2. The order in which the check-in gates (NDA, induction, blacklist) run, and whether a failed gate stops the others, is not stated in any sheet. A search of Visitors, Compliance, HSE and Security Management for wording about gates, order and sequence found none; Compliance only says its step follows the touchpoints already decided for the GDPR notice, and the Main flows sections of Visitors and Security Management are not written yet. Raised 2026-09-23. -- Closed 2026-09-28: the order is decided in docs/modules/visitors.md, Decided (Check-in order); this map does not restate it, per its own Purpose.
 
 ## Links
 

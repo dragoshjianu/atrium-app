@@ -13,7 +13,7 @@ Only items approved by the owner on 2026-09-20.
 
 - Whether a visit type requires an induction is a per-`visit_types` flag, configured by `client-admins` - the same mechanism already used for required fields.
 - Induction is delivered on site and validated by HSE staff, in the `hse` group; the visitor takes no action (decided 2026-09-28, replaces the earlier click-through model). Validity is 365 days by default from the validation date, configurable per client by `client-admins`.
-- One `hse` account per site, individual and not shared - the same pattern as `hosts` and `site-responsibles` (decided 2026-09-28; see Open questions 8).
+- Each `hse` account is assigned to exactly one site, individual and not shared - the same pattern as `hosts` and `site-responsibles` (decided 2026-09-28; see Open questions 8).
 - A visitor is compliant for a visit when their last induction validity date is on or after the visit's `expected_end_date` (visitors.md, Visits); this rule also applies to visitor certifications with an expiry date, replacing the check-in-only check below where the two conflict. If not compliant, HSE induction is mandatory before check-in (decided 2026-09-28).
 - Visitor certifications (for example "confined space certified") are managed only by `client-admins`. Contractor certifications follow the rules added below.
 - A certification has an expiry date. At check-in, the server checks the certification is still valid for any visit type that requires it; an expired certification blocks check-in the same way an unaccepted NDA or a blacklist hit does.
@@ -53,7 +53,7 @@ Only items approved by the owner on 2026-09-20.
 | reception | See whether a visitor's induction/certification is valid, as part of visit status; cannot override an expired certification. | Configure induction requirements or certifications. Validate an induction. See other sites' records. |
 | security | See whether a visitor's induction/certification is valid, as part of visit status; cannot override an expired certification. | Configure induction requirements or certifications. Validate an induction. See other sites' records. |
 | hosts | Nothing related to HSE. | Configure induction requirements or certifications. See records. Validate an induction. |
-| hse | Deliver induction on site and validate it for a visitor, at their own site; one account per site, individual (not shared). See induction/certification status for their site. | Configure induction requirements or the certification catalog. See other sites' records. Act on contractor certifications. |
+| hse | Deliver induction on site and validate it for a visitor, at their own site; each account is assigned to exactly one site, individual (not shared). See induction/certification status for their site. | Configure induction requirements or the certification catalog. See other sites' records. Act on contractor certifications. |
 
 ## Owned tables
 
