@@ -1,7 +1,7 @@
 # Access model
 
 Status: draft
-Last updated: 2026-09-28
+Last updated: 2026-09-29
 
 ## Purpose
 
@@ -15,7 +15,7 @@ Platform core vs. modules
 
 - Core platform (always-on, not part of any module, cannot be disabled per client): `clients`, `sites` (identity: name, address, time zone, client), users, site membership, module activation per client, audit log. Every module depends on these; none of them may live inside an optional module, or disabling that module would break every other module's authorization.
 - Site-level behavioral settings (automatic check-out time, working hours, document retention, and similar) are owned by the module that uses them, not by the core. Each such setting follows the pattern already set in Visitors: a client-level default, with a site-level override that can only shorten it, never lengthen it.
-- The site time zone is part of the site identity in the core (decided 2026-09-23): a required IANA time zone name per site (for example Europe/Brussels). Site-local times (automatic check-out, working hours, muster timestamps) are interpreted in it. How timestamps are stored is left to the schema session.
+- The site time zone is part of the site identity in the core (decided 2026-09-23): a required IANA time zone name per site (for example Europe/Brussels). Site-local times (automatic check-out, working hours, muster timestamps) are interpreted in it. How timestamps are stored was decided 2026-09-29 (docs/schema/core.md, Timestamps).
 - Site Governance is not a module (decided 2026-09-23). No content was found that is broader than one operational module and is neither core nor already owned by the module that uses it. The modules are therefore Visitors, Permanent Contractors, Workforce, HSE, Security Management, Compliance and Emergency Response. Content shared across modules becomes core only through an explicit decision; a new need is logged in BACKLOG.md as an idea (status proposed), see IDEA-010 for the site structure (zones, assembly points).
 - The module named "Security" is renamed to Security Management, to avoid clashing with the `security` group below.
 - Visitors is mandatory: it is always active for every client and cannot be deactivated (decided 2026-09-23). Every other module is optional and activated per client.
@@ -24,7 +24,7 @@ Platform core vs. modules
 Groups
 
 - `platform_admins`: the developer/operator, global, outside any client. Access to all data, strictly for support; limits are contractual.
-- `client-admins`: one per client, not per site. Administers global settings for all of the client's sites.
+- `client-admins`: at the client level, not per site; at least one per client (changed 2026-09-29 from "one per client", docs/schema/core.md). Administers global settings for all of the client's sites.
 - `site-responsibles`: individual account, assigned to exactly one site.
 - `hosts`: individual account, assigned to exactly one site. A person can be both a site-responsible and a host on their one site.
 - `reception`: a shared, functional account (dedicated email/login), exactly one per site. Not tied to a named individual; whoever is on duty uses it.
@@ -38,7 +38,8 @@ Assignment rules
 - A site can have several hosts, each assigned to exactly one site. A site-responsible can also be a host, on their own site.
 - A site can have several `hse` accounts, each assigned to exactly one site, individual and not shared (decided 2026-09-28, docs/modules/hse.md).
 - A site has exactly one `reception` account and exactly one `security` account.
-- Every individual account (site-responsibles, hosts, hse) is tied to exactly one site. No cross-subgroup, no multi-site exceptions.
+- Every individual account (site-responsibles, hosts, hse) is tied to exactly one site. No cross-subgroup, no multi-site exceptions. On that one site the individual roles can be combined: "no cross-subgroup" rules out roles on different sites, not combining roles on one site (clarified 2026-09-29, docs/schema/core.md).
+- The schema of accounts and site membership (`users`, `site_members`, `site_shared_accounts`, `platform_admins`, `support_access_sessions`) is decided in docs/schema/core.md (2026-09-29).
 
 Groups x modules matrix
 
@@ -46,7 +47,7 @@ Groups x modules matrix
 
 ## Proposed (unconfirmed)
 
-- `site_members` as a single-row-per-person table (`user_id`, `site_id`, `is_responsible`, `is_host`), separate from `reception`/`security`, which are their own account per site rather than rows in this table. To be confirmed at the schema session.
+None. The `site_members` proposal was decided 2026-09-29 in an extended form (adds `is_hse`, `client_id` and `account_type`; `reception`/`security` live in `site_shared_accounts`), see docs/schema/core.md.
 
 ## Open questions
 
@@ -78,5 +79,6 @@ Note: Security Management differs from Compliance. Its blacklist gate is automat
 
 - docs/modules/visitors.md
 - docs/modules/_template.md
+- docs/schema/core.md
 - docs/module-map.md
 - BACKLOG.md, Open questions 3 and 4 (closed by this document)
