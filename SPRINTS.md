@@ -1,6 +1,6 @@
 # ATRIUM: Sprints
 
-Last updated: 2026-09-24
+Last updated: 2026-09-29
 
 Conventions:
 - A sprint has a goal, a start date and tasks with a status. It closes when the goal is met, or after at most 2 weeks, after which it is re-planned.
@@ -10,11 +10,11 @@ Conventions:
 
 ## Current sprint
 
-None. Sprint 1 is closed (see the Sprint log). Sprint 2 is planned next.
+Sprint 2, Schema (see the Sprint log).
 
 ## Planned sprints
 
-- Sprint 2 and later: TBD (schema, implementation). Defined after Sprint 1.
+- Sprint 3 and later: TBD. Defined after Sprint 2.
 
 ## Sprint log
 
@@ -60,3 +60,28 @@ Retro:
 - Change: the closing summary of Claude Code is not evidence (it miscounted table columns); ask for raw output blocks.
 - Change: a gate for "anything other than the expected list" needs an exact pattern; check line endings with `cat -A file` or by counting CR bytes with `tr`, not with `sed | cat -A` (sed strips CR) and not with a grep count on a CR pattern (it returned 0 on a CRLF file in the Claude Code shell).
 - Change: plan one unit per session; context reached about 76% in sessions 7 to 9.
+
+### Between sprints, session 12 doc revisions
+
+Visitors and HSE doc rework for the owner's 2026-09-24 host approval / multi-day visit requests, decided in chat 2026-09-28 to 09-29. No sprint goal; recorded here for the commit trail.
+
+- Rewrote IDEA-015 as a host approval gate (was a lighter host-notification reading); logged IDEA-019 to IDEA-021 (`d7fcc32`)
+- `visitors.md`: host approval section, multi-day visit cycle, `expected_end_date`, badge valid for the whole visit (`9332ac6`)
+- `hse.md`: induction delivered and validated on site by a new `hse` group, no longer a visitor click-through (`c6e715d`)
+- `compliance.md`: noted HSE induction no longer shares the NDA acceptance model (`29bf9a3`)
+- `BACKLOG.md`: dropped induction from IDEA-013's link (`327043e`)
+- `access-model.md`: added the `hse` group and matrix row (`fbb1e44`)
+- Moved check-in gate order into `visitors.md` as the decided source, aligned `hse` account-scope wording, updated `access-model.md` note and matrix heading (`f6975db`)
+- Separated IDEA-014's short-notice acceptance from the induction flag and mechanism (`0512e7f`)
+
+### Sprint 2, Schema
+
+Goal: schema for the platform core and module/feature activation; the Visitors module (including the host approval gate, multi-day visits and IDEA-013's link token); personal-data protection decisions (document number, phone, vehicle plate, `delete_after`); NDA/induction text and version storage; the IDEA-016 permission change.
+Started: 2026-09-29
+
+- [ ] Core schema: `clients`, `sites` (with time zone), users, site membership, module activation, audit log; how timestamps are stored; validate working hypotheses 1-4 (the 5th, i18n locale, is deferred - BACKLOG.md open question 8)
+- [ ] Module/feature activation schema: IDEA-011, IDEA-012, IDEA-018 (feature registry); access-model.md open question 7 (module deactivation)
+- [ ] Visitors schema: `visitors`, `visit_participants`, `visit_types`, `badge_code`, a per-arrival table for multi-day visits; IDEA-013's link token; the host-approval and multi-day state model (visitors.md, Check-in order)
+- [ ] Sensitive-data decisions, decision by decision: document number protection (visitors.md open question 5), `delete_after`/anonymization trigger (open question 6), phone/vehicle-plate retention (open question 7)
+- [ ] NDA/induction text and version storage (compliance.md open question 4, hse.md open question 7)
+- [ ] IDEA-016: `client-admins` create visits at any site of their client (access-model.md open question 3)
