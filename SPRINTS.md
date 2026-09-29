@@ -79,7 +79,7 @@ Visitors and HSE doc rework for the owner's 2026-09-24 host approval / multi-day
 Goal: schema for the platform core and module/feature activation; the Visitors module (including the host approval gate, multi-day visits and IDEA-013's link token); personal-data protection decisions (document number, phone, vehicle plate, `delete_after`); NDA/induction text and version storage; the IDEA-016 permission change.
 Started: 2026-09-29
 
-- [ ] Core schema: `clients`, `sites` (with time zone), users, site membership, module activation, audit log; how timestamps are stored; validate working hypotheses 1-4 (the 5th, i18n locale, is deferred - BACKLOG.md open question 8)
+- [ ] Core schema: `clients`, `sites` (with time zone), users, site membership, module activation, audit log; how timestamps are stored; validate working hypotheses 1-5 (project instructions, Ipoteze de lucru)
 - [ ] Module/feature activation schema: IDEA-011, IDEA-012, IDEA-018 (feature registry); access-model.md open question 7 (module deactivation)
 - [ ] Visitors schema: `visitors`, `visit_participants`, `visit_types`, `badge_code`, a per-arrival table for multi-day visits; IDEA-013's link token; the host-approval and multi-day state model (visitors.md, Check-in order)
 - [ ] Sensitive-data decisions, decision by decision: document number protection (visitors.md open question 5), `delete_after`/anonymization trigger (open question 6), phone/vehicle-plate retention (open question 7)
