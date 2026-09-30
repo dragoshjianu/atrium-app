@@ -1,0 +1,104 @@
+# Schema: Visitors
+
+Status: draft
+Last updated: 2026-09-30
+
+Decisions only, no SQL yet (schema-first). Follows the conventions in docs/schema/core.md (client ownership, value lists, timestamps, audit log). Implements docs/modules/visitors.md, Decided, and closes docs/schema/core.md, open question 2.
+
+## Purpose
+
+Records the schema-level decisions for the Visitors module: its tables, their key columns and constraints, and the state model for host approval and multi-day visits.
+
+## Decided
+
+All items approved by the owner on 2026-09-30 (Sprint 2, task 3).
+
+Tables
+
+- Visitors owns nine tables: `visitors`, `visitor_identity_documents`, `visits`, `visit_participants`, `visit_arrivals`, `visit_types`, `host_refusal_reasons`, `participant_refusals`, `participant_access_tokens`. This replaces the five tables listed earlier in docs/modules/visitors.md, Decided.
+- Visitors is mandatory, so its RLS policies do not call `is_module_active` (docs/schema/activation.md).
+- Every table carries `client_id NOT NULL` and `created_at` (docs/schema/core.md). `visit_participants`, `visit_arrivals` and `participant_refusals` also carry `site_id`, with composite foreign keys to their parent (for example `(visit_id, site_id, client_id) -> visits (id, site_id, client_id)`), so RLS filters on `client_id` and `site_id` without joins.
+
+`visitors` (one person, unique per client)
+
+- Columns: `id`, `client_id`, `first_name`, `last_name`, `email`, `email_normalized` (generated, `lower(trim(email))`), `phone`, `company_name`, `preferred_language`, `gdpr_consent_version`, `gdpr_consent_at`, `gdpr_accepted_via` (`visitor` or `agent`), `anonymized_at`, `delete_after`, `created_at`, `updated_at`. `UNIQUE (id, client_id)`.
+- Email rules as in docs/schema/core.md, Visitor identity.
+- `preferred_language` is text with no CHECK until the UI languages are decided (BACKLOG.md, open question 8).
+- The type and value of `delete_after` are Sprint 2, task 4.
+
+Company (closes docs/schema/core.md, open question 2)
+
+- The visitor's company is free text. There is no `companies` table in Visitors.
+- `visit_participants.company_name` records the company for that visit. `visitors.company_name` keeps the last one used, only for the autofill by exact email. Reports by company read the participant rows.
+- If a module later introduces a `companies` table, a nullable `company_id` can be added without rewriting.
+
+`visitor_identity_documents`
+
+- Structure as in docs/modules/visitors.md, Decided (type, number, unique on client, type and number). Protection and retention of the number are Sprint 2, task 4.
+
+`visit_types` (per-client catalog)
+
+- The catalog pattern of docs/schema/core.md, Value lists: `id`, `client_id`, `code`, `label`, `is_active`, `UNIQUE (client_id, code)`.
+- Plus `zone` (`office` or `gate`) and the required fields as booleans: `requires_email`, `requires_phone`, `requires_company`, `requires_vehicle_plate`, `requires_identity_document`. Checked on the server.
+- Default types per zone stay open (docs/modules/visitors.md, open question 9).
+
+`visits`
+
+- Columns: `id`, `client_id`, `site_id`, `visit_type_id` (composite foreign key with `client_id`), `host_user_id`, `purpose`, `start_date`, `expected_end_date`, `expected_start_time`, `expected_end_time`, `created_by`, `cancelled_at`, `cancelled_by`, `created_at`, `updated_at`. `UNIQUE (id, site_id, client_id)`.
+- Dates are `date` in the site's time zone and times are `time` (docs/schema/core.md, Timestamps). `CHECK (expected_end_date >= start_date)`. The two times are both set or both null, and the end is after the start: no window across midnight in v1. A gate walk-in has `start_date` today and no times.
+- No status column: a visit is active while at least one participant is checked in (docs/modules/visitors.md, Decided).
+- Host on site: a trigger on insert and on update of `host_user_id` checks that the host has `site_members.is_host` on the visit's site. The foreign key is `(host_user_id, client_id) -> users (id, client_id)`. This deviates from docs/schema/core.md, Client ownership, because a foreign key to `site_members` would block removing the host role from someone with past visits.
+- Cancellation is allowed only while no participant is checked in. Participants not yet in a final state become `cancelled` and their tokens are revoked.
+
+`visit_participants` (one person at one visit)
+
+- Columns: `id`, `client_id`, `site_id`, `visit_id`, `visitor_id` (composite foreign key with `client_id`), `status`, `company_name`, `vehicle_plate`, `badge_code`, `created_at`, `updated_at`. `UNIQUE (visit_id, visitor_id)`.
+- `status` in (`expected`, `checked_out`, `refused`, `cancelled`, `no_show`). There is no `checked_in` status here: who is on site is derived from today's arrival.
+- `badge_code`: 128 random bits generated on the server, `UNIQUE` where not null, stored in clear (it only allows a check-out on the site's tablet). Issued at the first office check-in, valid for the whole visit and not reissued per day; a reissue replaces it. Gate visitors get none, and the agent records their check-out.
+
+`visit_arrivals` (one participant on one site-local day)
+
+- Columns: `id`, `client_id`, `site_id`, `participant_id`, `arrival_date`, `status`, `blocked_gate`, `host_notified_at`, `wait_expires_at`, `host_decided_at`, `host_decided_by`, `checked_in_at`, `checked_in_by`, `checked_out_at`, `checked_out_by`, `checkout_method`, `created_at`, `updated_at`. `UNIQUE (participant_id, arrival_date)`.
+- The row is created when the person actually arrives, not in advance for each day. "Expected today" means: participant `expected`, today between `start_date` and `expected_end_date`, and no arrival today.
+- `host_decided_by` records who decided, without assuming it is the visit's host; the server checks that it is. A backup host (BACKLOG.md, IDEA-019) would need no schema change.
+
+`host_refusal_reasons` and `participant_refusals`
+
+- `host_refusal_reasons` follows the catalog pattern (docs/schema/core.md, Value lists).
+- `participant_refusals (participant_id primary key, client_id, site_id, arrival_id, reason_id, refused_by, refused_at)`, with a composite foreign key on `(reason_id, client_id)`. It is its own table because RLS filters rows, not columns: `reception` and `security` have no policy on it and see only `visit_participants.status = 'refused'` (docs/modules/visitors.md, Host approval).
+
+`participant_access_tokens`
+
+- Columns: `id`, `client_id`, `participant_id`, `purpose` (`pre_registration` or `checkout`), `token_hash` (sha256, `UNIQUE`), `expires_at`, `used_at`, `revoked_at`, `created_at`. The raw token is never stored.
+- A token expires at the end of `expected_end_date` in the site's time zone, and is revoked when the visit is cancelled or the participant is refused.
+- `pre_registration` serves BACKLOG.md, IDEA-013 (approved 2026-09-30); `checkout` serves check-out by email (docs/modules/visitors.md, Decided).
+
+State model
+
+- Arrival status (`visit_arrivals.status`): `started`, `awaiting_host`, `approved`, `checked_in`, `checked_out`, `expired`, `refused`, `blocked`. `blocked_gate` in (`blacklist`, `nda`, `hse`) is set if and only if the status is `blocked`.
+- Order, per docs/modules/visitors.md, Check-in order: `started` (blacklist and NDA gates) -> `awaiting_host` -> `approved` (HSE gate) -> `checked_in` -> `checked_out`. A failed gate ends in `blocked`.
+- Waiting period: a client-level setting with an optional per-site override that `site-responsibles` edit for their own site, the same pattern as the automatic check-out time. At notification, `wait_expires_at` is computed and stored; a later change of the setting does not affect waits already running.
+- The server rejects an approval after `wait_expires_at`, which is the source of truth. An Inngest step moves the arrival to `expired` and notifies `reception` or `security`; a late job never lets a late approval through.
+- `expired` ends only that day's arrival: the participant stays `expected` for the remaining days. The same day, `reception` or `security` can move an `expired` arrival back to `awaiting_host` with a new `wait_expires_at`; they notify again and never decide. History stays in the audit log.
+- A refusal sets the arrival to `refused`, the participant to `refused` for the whole visit (all days) and writes `participant_refusals`.
+- Check-out before `expected_end_date` (site-local date): the arrival becomes `checked_out` and the participant stays `expected`. On or after it, the participant becomes `checked_out`, which is final.
+- Daily job at the site's automatic check-out time: `checked_in` arrivals become `checked_out` with `checkout_method = 'auto'`. On the visit's last day, participants become `checked_out`, and those who never arrived become `no_show`.
+
+## Proposed (unconfirmed)
+
+- `checkout_method` values: `tablet`, `email`, `staff` (reception or security) and `auto`.
+- `participant_access_tokens` is read and consumed only by server code; client users get no RLS policy on it.
+
+## Open questions
+
+1. Where client settings with per-site overrides are stored (automatic check-out time, working hours, host-approval waiting period, number retention): docs/schema/core.md does not define it yet. To decide before the first migration.
+2. Protection of the document number, `delete_after`, and phone and vehicle-plate retention: Sprint 2, task 4.
+3. Where the short-notice acceptance of BACKLOG.md, IDEA-014 is stored: with the NDA/induction text storage, Sprint 2, task 5.
+4. Who may create visits (BACKLOG.md, IDEA-016): Sprint 2, task 6.
+
+## Links
+
+- docs/modules/visitors.md
+- docs/schema/core.md
+- docs/schema/activation.md
+- BACKLOG.md, IDEA-013, IDEA-014, IDEA-015, IDEA-016, IDEA-019
