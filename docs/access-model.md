@@ -1,7 +1,7 @@
 # Access model
 
 Status: draft
-Last updated: 2026-09-29
+Last updated: 2026-09-30
 
 ## Purpose
 
@@ -19,7 +19,8 @@ Platform core vs. modules
 - Site Governance is not a module (decided 2026-09-23). No content was found that is broader than one operational module and is neither core nor already owned by the module that uses it. The modules are therefore Visitors, Permanent Contractors, Workforce, HSE, Security Management, Compliance and Emergency Response. Content shared across modules becomes core only through an explicit decision; a new need is logged in BACKLOG.md as an idea (status proposed), see IDEA-010 for the site structure (zones, assembly points).
 - The module named "Security" is renamed to Security Management, to avoid clashing with the `security` group below.
 - Visitors is mandatory: it is always active for every client and cannot be deactivated (decided 2026-09-23). Every other module is optional and activated per client.
-- Module activation (decided 2026-09-23): only `platform_admins` activate and deactivate the optional modules for a client. `client-admins` can see which modules are active for their client, read only; no other group sees or changes activation. This is account configuration, not access to client data. Every activation and deactivation is recorded in the core audit log. Visitors cannot be deactivated. Self-service activation by `client-admins` is logged as IDEA-012 (proposed). What happens to a module's data on deactivation is still open (question 7).
+- Module activation (decided 2026-09-23): only `platform_admins` activate and deactivate the optional modules for a client. `client-admins` can see which modules are active for their client, read only; no other group sees or changes activation. This is account configuration, not access to client data. Every activation and deactivation is recorded in the core audit log. Visitors cannot be deactivated. Self-service activation by `client-admins` is logged as IDEA-012 (proposed). What deactivation and reactivation do to a module's data is decided in docs/schema/activation.md (closes question 7).
+- Feature activation (decided 2026-09-30): each feature in the registry names who toggles it: `platform_admins` (per client), `client-admins` (per client) or `site-responsibles` (per site). This does not change module activation above. The registry is empty in v1 (docs/schema/activation.md).
 
 Groups
 
@@ -57,7 +58,7 @@ None. The `site_members` proposal was decided 2026-09-29 in an extended form (ad
 4. Can Visitors be deactivated for a client, or is it only active by default? Permanent Contractors and the contractor part of HSE work without Visitors, so a client could use only those modules. This also settles how module dependencies are enforced when activating or deactivating modules (see docs/modules/hse.md, Dependencies). -- Closed 2026-09-23: Visitors is always active and cannot be deactivated, see Decided; deactivation is logged as IDEA-011. Every dependency on Visitors is therefore always satisfied.
 5. How the core audit log treats entries that contain personal data of people whose records are deleted or anonymized (raised by docs/modules/permanent-contractors.md, open question 2).
 6. Which group activates and deactivates the optional modules for a client? Module activation is part of the core, but the groups x modules matrix has no row for it. Raised 2026-09-23. -- Closed 2026-09-23: only `platform_admins` activate and deactivate the optional modules for a client; `client-admins` see the activation state, read only. See Decided.
-7. What happens to a module's data when the module is deactivated for a client (kept, hidden or deleted), and what does reactivation restore? Raised 2026-09-23.
+7. What happens to a module's data when the module is deactivated for a client (kept, hidden or deleted), and what does reactivation restore? Raised 2026-09-23. -- Closed 2026-09-30: see docs/schema/activation.md, Module deactivation and reactivation; the grace period length and cross-module data stay with Sprint 2, task 4.
 
 ## Groups x modules
 
@@ -75,10 +76,13 @@ Approved 2026-09-23 (see Decided); the hse row and the HSE cells for reception/s
 
 Note: Security Management differs from Compliance. Its blacklist gate is automatic and runs server-side, so reception and security present nothing, and a blocked check-in looks to them like any other check-in failure (docs/modules/security-management.md). HSE is the same way as of 2026-09-28: reception and security see induction/certification status but present nothing, since HSE staff deliver and validate induction on site in advance (docs/modules/hse.md, Decided).
 
+Note: feature toggles are not in this matrix. The feature registry is empty in v1; each feature names its toggle group when it is added (docs/schema/activation.md).
+
 ## Links
 
 - docs/modules/visitors.md
 - docs/modules/_template.md
 - docs/schema/core.md
+- docs/schema/activation.md
 - docs/module-map.md
 - BACKLOG.md, Open questions 3 and 4 (closed by this document)

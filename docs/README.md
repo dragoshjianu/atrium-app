@@ -1,7 +1,7 @@
 # ATRIUM: Documentation
 
 Status: draft
-Last updated: 2026-09-29
+Last updated: 2026-09-30
 
 This folder holds the design documentation. The repo is the source of truth. The Claude project keeps only a short hand-off summary.
 
@@ -21,6 +21,6 @@ This folder holds the design documentation. The repo is the source of truth. The
 | docs/module-map.md | Synthesis of the module sheets: core, modules and dependencies | draft |
 | docs/modules/ | One sheet per module: visitors, permanent-contractors, workforce, hse, security-management, compliance, emergency-response | draft |
 | docs/adr/ | One architecture decision record per file, numbered 0001, 0002, ... | not created yet |
-| docs/schema/ | Approved schema per area, before any SQL: core.md (platform core); one file per area follows | draft |
+| docs/schema/ | Approved schema per area, before any SQL: core.md (platform core), activation.md (module and feature activation); one file per area follows | draft |
 
 Related files at the repo root: BACKLOG.md (backlog, ideas, open questions, technical notes) and SPRINTS.md (sprints and sprint log).

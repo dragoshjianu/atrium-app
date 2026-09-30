@@ -1,7 +1,7 @@
 # Schema: platform core
 
 Status: draft
-Last updated: 2026-09-29
+Last updated: 2026-09-30
 
 Decisions only, no SQL yet (schema-first). Covers the core tables listed in docs/access-model.md, Decided, "Platform core vs. modules". Module tables are decided in their own sheets (docs/modules/) and follow the conventions set here.
 
@@ -40,7 +40,7 @@ Client ownership (working hypothesis 3)
 - `sites` has `UNIQUE (id, client_id)`. Every table holding site data carries `client_id NOT NULL` and the composite foreign key `(site_id, client_id) -> sites (id, client_id)`, so a row can never belong to another client than its site. RLS on client data filters on `client_id` directly, without joins.
 - Ownership columns are immutable: `sites.client_id`, and `client_id` and `site_id` on child rows, cannot be updated (a trigger blocks it; no ON UPDATE CASCADE). A site never moves to another client.
 - References between two rows of the same client are composite as well, for example `(host_user_id, client_id) -> users (id, client_id)`. Where the rule is "same site", the foreign key targets `site_members (user_id, site_id)`. Applied table by table in the module schemas.
-- Platform-wide registries (modules, features) have no `client_id`; per-client activation lives in its own table with `client_id`.
+- Platform-wide registries (modules, features) have no `client_id`; per-client activation lives in its own table with `client_id`. Details in docs/schema/activation.md.
 
 Visitor identity (working hypothesis 5, structural part)
 
@@ -98,3 +98,4 @@ None.
 - docs/access-model.md
 - docs/module-map.md
 - docs/modules/visitors.md
+- docs/schema/activation.md
