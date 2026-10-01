@@ -1,7 +1,7 @@
 # Module: Visitors
 
 Status: draft
-Last updated: 2026-09-30
+Last updated: 2026-10-01
 
 ## Purpose
 
@@ -32,18 +32,36 @@ Visits
 Visitor data
 
 - Visitors are unique per client. Email is optional in the database and unique per client when filled.
-- `visitors` also holds preferred language, GDPR consent (version, date, `accepted_via`), `anonymized_at` and `delete_after`.
+- `visitors` also holds preferred language, GDPR consent (version, date, `accepted_via`), `anonymized_at` and `last_activity_at` (decided 2026-10-01, replaces `delete_after`; see Retention and anonymization).
 - The visitor accepts the NDA and the GDPR notice before the visit or at walk-in. The GDPR notice is recorded as consent in `visitors`. The NDA acceptance is recorded in `visitor_compliance_records`.
 - A visitor who has been to site A has their data reused at site B: the host enters the email, and a server-side lookup on the exact email fills in only name, company, phone and language.
 - Visitor data is visible through visits at the user's own site only. Only client-admins see the whole client.
 
 Identity documents
 
-- `visitor_identity_documents` is linked to the visitor. Fields: type (`id_card`, `drivers_license`, `passport`) and number (series and number, spaces removed and upper-cased automatically on save). No country, expiry or verification data.
-- Unique on (client, type, number).
+- `visitor_identity_documents` is linked to the visitor. Fields: type (`id_card`, `drivers_license`, `passport`) and number (series and number, spaces removed and upper-cased on the server). Only a keyed hash of the number is stored, never the number itself (decided 2026-10-01, see Protection of the number). No country, expiry or verification data.
+- Unique on (client, type, number hash).
 - The number is typed manually: by the visitor on the tablet at reception, by the security agent at the gate (write only).
-- The number is never displayed in any interface and nobody reads it. Matching is done on the server at entry (an existing visitor is reused, nothing is shown). Client-admins can search by number and receive the visitor and their visits, not the stored number. platform_admins reach the number only directly in the database, for support.
-- The number is kept 1 year by default, configurable per client. A site can only shorten it. After deletion the row keeps the type and the number becomes empty. The person and the visits remain.
+- The number is never displayed in any interface and nobody reads it. Matching is done on the server at entry (an existing visitor is reused, nothing is shown). Client-admins can search by number and receive the visitor and their visits, not the stored number. Nobody can read the number, platform_admins included: only its keyed hash is stored (decided 2026-10-01).
+- The number is kept 1 year by default, configurable per client. A site can only shorten it. After deletion the row keeps the type and the hash becomes empty. The person and the visits remain.
+
+Protection of the number (decided 2026-10-01, closes open question 5)
+
+- Only an HMAC-SHA256 of the number is stored, keyed with a secret held in the server environment (one key per environment), never in the database. The hashed message is the client id, the document type and the normalized number, so the same document gives unrelated hashes at different clients.
+- The hash is computed in server code before the database is called, so the number never reaches the database or its statement logs. The CNP check runs there too, before hashing.
+- Uniqueness, matching at entry and the client-admins search all work on the hash. The number cannot be recovered: a dispute is settled by hashing the document the person presents and comparing.
+- The key is versioned. Matching tries every key version still present and rewrites a matched row with the current key. Old hashes disappear with the number's retention, so a rotation completes within the longest number retention in use, with no reprocessing.
+- Condition: the legal review (open question 4) must confirm that evidence in disputes means verifying a presented document, not producing the number. If it requires producing the number, application-level encryption is added next to the hash before the first client.
+
+Retention and anonymization (decided 2026-10-01, closes open questions 6 and 7)
+
+- Visitor and visit data follow one retention setting, R: client level, 12 months by default, with a per-site override that can only shorten it. Its limits are left to the legal review (open question 4). The document number keeps its own retention (above).
+- `visitors.last_activity_at` is updated by a trigger on any activity of the visitor: a visit they take part in is created or changed, a check-out. A visit scheduled in the future pushes it to the last day of that visit.
+- A visitor is anonymized when `last_activity_at` + R (client value) has passed. A visit is anonymized when its last day + the site's effective R has passed. Because a site can only shorten R, visits never outlive their visitor.
+- Anonymizing a visitor clears name, email, phone and company, deletes their identity documents and sets `anonymized_at`. Anonymizing a visit clears the vehicle plate and the company on its participant rows. Visit rows stay, without personal data, for statistics.
+- Phone follows the visitor (it lives in `visitors`); the vehicle plate follows the visit (it lives in `visit_participants`). Neither has a separate setting.
+- The automatic job anonymizes; deleting a visitor stays a manual action of client-admins.
+- The job runs daily on pg_cron and calls one `SECURITY DEFINER` function; its audit entries carry `actor_kind = system`. Platform rule: a job that only changes data in the database runs on pg_cron; a job with external effects (email, notifications) runs on Inngest.
 
 Gate and reception
 
@@ -100,9 +118,9 @@ Tables
 2. Project open question 3: a host who is site-responsible for several sites, host at all of them or at one? -- Closed 2026-09-20: void, see docs/access-model.md.
 3. Project open question 4: can the same person be in different subgroups on different sites? -- Closed 2026-09-20: no, see docs/access-model.md.
 4. Legal review before the first client: the 1-year retention of the document number and its purpose (evidence in disputes), the roles (client as controller, ATRIUM as processor), and rules on national identity numbers (the number field must not accept a CNP).
-5. Protection of the stored number: application-level encryption or not. To be checked in the current Supabase documentation at the schema session. Project open question 6 is answered for Visitors (full number, never displayed, 1 year) pending items 4 and 5.
-6. `delete_after` for visitors has no value yet, and it is not defined who triggers anonymization.
-7. Retention of phone and vehicle plate.
+5. Protection of the stored number: application-level encryption or not. -- Closed 2026-10-01: only a keyed hash is stored, see Decided, Protection of the number. Project open question 6 is answered for Visitors (keyed hash of the full number, never displayed, 1 year) pending item 4.
+6. `delete_after` for visitors has no value yet, and it is not defined who triggers anonymization. -- Closed 2026-10-01: replaced by `last_activity_at` and the retention setting R; a daily pg_cron job anonymizes. See Decided, Retention and anonymization.
+7. Retention of phone and vehicle plate. -- Closed 2026-10-01: phone follows the visitor, vehicle plate follows the visit, no separate setting. See Decided, Retention and anonymization.
 8. Contractors: permanent contractors are outside Visitors and have no gate or check-in (docs/modules/permanent-contractors.md). Muster -- Closed 2026-09-21: Emergency Response owns an instantaneous on-site snapshot built from active modules' registries at the moment of declaration, not a shared always-on list; see docs/modules/emergency-response.md. How a person who was a visitor becomes a permanent contractor is only proposed in the Permanent Contractors sheet.
 9. Default visit types per zone (office, gate) and the required fields of each.
 10. Languages of the GDPR notice at the gate (project open question 8, i18n).
@@ -111,9 +129,9 @@ Tables
 
 | Group | Can do | Cannot do |
 |---|---|---|
-| platform_admins | Access to all data, strictly for support. Limits are contractual. | See the document number in any interface. Reaches it only directly in the database, for support. |
-| client-admins | Global module settings: visit types, required fields, message templates, default automatic check-out time and working hours, number retention. Read all visits of the client. Anonymize or delete a visitor, export. Search by document number and receive the visitor and their visits, without the number. | Modify visits on behalf of hosts. See other clients. See the stored number. |
-| site-responsibles | Manage visits at their sites (create, edit, cancel, check-in, check-out). Read visitors who have visits at their sites. Override per site the automatic check-out time, working hours and number retention, only by shortening. Override per site the host-approval waiting period. See the reason for a refused arrival at their site. | Change client-level defaults. See visitors or visits of other sites. Approve or refuse an arrival on the host's behalf. |
+| platform_admins | Access to all data, strictly for support. Limits are contractual. | See the document number, in any interface or in the database: only its keyed hash is stored. |
+| client-admins | Global module settings: visit types, required fields, message templates, default automatic check-out time and working hours, number retention, the retention R of visitor and visit data. Read all visits of the client. Anonymize or delete a visitor, export. Search by document number and receive the visitor and their visits, without the number. | Modify visits on behalf of hosts. See other clients. See the stored number. |
+| site-responsibles | Manage visits at their sites (create, edit, cancel, check-in, check-out). Read visitors who have visits at their sites. Override per site the automatic check-out time, working hours, number retention and the retention R of visits, only by shortening. Override per site the host-approval waiting period. See the reason for a refused arrival at their site. | Change client-level defaults. See visitors or visits of other sites. Approve or refuse an arrival on the host's behalf. |
 | reception | Office-zone visits: pre-registration, walk-in, check-in, badge, check-out for a visitor who forgot. See today's and tomorrow's visits and who is on site, including gate visitors. Register gate-type visits at their own site. | Enter the document (the visitor does). Read the number. See old history. Export. Anonymize. Approve or refuse an arrival, or see a refusal reason (sees only that the participant was refused). |
 | security | Gate-type visits: walk-in, check-in and check-out by the agent. Enter name, company, plate, mandatory host (from the site's hosts), optional phone and the driver's document number (write only). The driver ticks the GDPR notice on the post screen, with `accepted_via`. See the full on-site list (name, company, host, times), without contact data. | Read the number after saving. See email or phone of office visitors. Create office-zone visits. Export. Approve or refuse an arrival, or see a refusal reason (sees only that the participant was refused). |
 | hosts | Create and pre-register visits where they are host. Edit and cancel their own visits. Receive notifications, including at gate check-in. Autofill by exact email (name, company, phone, language only). Approve or refuse an arrival for their own visits, with a reason required on refusal. | See other hosts' visits. See visitors with no visit to them. Read documents. |

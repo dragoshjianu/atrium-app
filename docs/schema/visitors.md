@@ -1,7 +1,7 @@
 # Schema: Visitors
 
 Status: draft
-Last updated: 2026-09-30
+Last updated: 2026-10-01
 
 Decisions only, no SQL yet (schema-first). Follows the conventions in docs/schema/core.md (client ownership, value lists, timestamps, audit log). Implements docs/modules/visitors.md, Decided, and closes docs/schema/core.md, open question 2.
 
@@ -21,10 +21,10 @@ Tables
 
 `visitors` (one person, unique per client)
 
-- Columns: `id`, `client_id`, `first_name`, `last_name`, `email`, `email_normalized` (generated, `lower(trim(email))`), `phone`, `company_name`, `preferred_language`, `gdpr_consent_version`, `gdpr_consent_at`, `gdpr_accepted_via` (`visitor` or `agent`), `anonymized_at`, `delete_after`, `created_at`, `updated_at`. `UNIQUE (id, client_id)`.
+- Columns: `id`, `client_id`, `first_name`, `last_name`, `email`, `email_normalized` (generated, `lower(trim(email))`), `phone`, `company_name`, `preferred_language`, `gdpr_consent_version`, `gdpr_consent_at`, `gdpr_accepted_via` (`visitor` or `agent`), `anonymized_at`, `last_activity_at`, `created_at`, `updated_at`. `UNIQUE (id, client_id)`.
 - Email rules as in docs/schema/core.md, Visitor identity.
 - `preferred_language` is text with no CHECK until the UI languages are decided (BACKLOG.md, open question 8).
-- The type and value of `delete_after` are Sprint 2, task 4.
+- `last_activity_at` (`timestamptz`) replaces `delete_after` (decided 2026-10-01, Sprint 2, task 4). Triggers on the visit tables keep it at the latest of the visitor's last activity and the end of the last day of their visits. The retention job computes the deadline from it and the current retention setting (docs/modules/visitors.md, Retention and anonymization).
 
 Company (closes docs/schema/core.md, open question 2)
 
@@ -34,7 +34,8 @@ Company (closes docs/schema/core.md, open question 2)
 
 `visitor_identity_documents`
 
-- Structure as in docs/modules/visitors.md, Decided (type, number, unique on client, type and number). Protection and retention of the number are Sprint 2, task 4.
+- Columns (decided 2026-10-01, Sprint 2, task 4): `id`, `client_id`, `visitor_id` (composite foreign key with `client_id`), `type`, `number_hmac` (`bytea`, empty after the number's retention ends), `hmac_key_version` (`smallint`), `created_at`, `updated_at`. `UNIQUE (client_id, type, number_hmac)`. There is no number column.
+- `number_hmac` is the HMAC-SHA256 of the client id, the type and the normalized number, computed in server code with a key from the server environment (docs/modules/visitors.md, Protection of the number).
 
 `visit_types` (per-client catalog)
 
@@ -91,8 +92,8 @@ State model
 
 ## Open questions
 
-1. Where client settings with per-site overrides are stored (automatic check-out time, working hours, host-approval waiting period, number retention): docs/schema/core.md does not define it yet. To decide before the first migration.
-2. Protection of the document number, `delete_after`, and phone and vehicle-plate retention: Sprint 2, task 4.
+1. Where client settings with per-site overrides are stored (automatic check-out time, working hours, host-approval waiting period, number retention): docs/schema/core.md does not define it yet. To decide before the first migration. Allocated 2026-10-01 to Sprint 2, task 7 (module settings storage), which also covers the retention setting R.
+2. Protection of the document number, `delete_after`, and phone and vehicle-plate retention: Sprint 2, task 4. -- Closed 2026-10-01: see `visitors` and `visitor_identity_documents` above, and docs/modules/visitors.md, Decided.
 3. Where the short-notice acceptance of BACKLOG.md, IDEA-014 is stored: with the NDA/induction text storage, Sprint 2, task 5.
 4. Who may create visits (BACKLOG.md, IDEA-016): Sprint 2, task 6.
 
