@@ -35,6 +35,13 @@ Accounts and site membership (working hypothesis 2; replaces the `site_members` 
 - `client-admins` is a flag, `users.is_client_admin`: at least one per client, enforced by the application (replaces "one per client"). A client-admin can also be an individual member of one site.
 - The multi-site host exception of the original working hypothesis 2 is dropped: every individual account is tied to exactly one site (docs/access-model.md, Decided).
 
+Client-admin scope (decided 2026-10-03, Sprint 2, task 6; closes docs/access-model.md, open question 3)
+
+- `is_client_admin()` (STABLE, SECURITY DEFINER) reads `users.is_client_admin` for the current user, the same pattern as `is_platform_admin()`: the table is the source of truth and there is no JWT claim in v1, so a revoked flag takes effect at once. Policies call it as `(select is_client_admin())`, evaluated once per statement.
+- Client-admin policies filter on `client_id = current_client_id()` only, never on `site_id`: the role covers every site of the client. Site-level rights come only from `site_members` and `site_shared_accounts`.
+- A client-admin who is also an individual member of one site gets the union of both, since permissive policies combine with OR.
+- Platform admins reach client data only through `has_support_access(client_id)` (see Platform support access); they have no `users` row, so `is_client_admin()` is false for them.
+
 Client ownership (working hypothesis 3)
 
 - `sites` has `UNIQUE (id, client_id)`. Every table holding site data carries `client_id NOT NULL` and the composite foreign key `(site_id, client_id) -> sites (id, client_id)`, so a row can never belong to another client than its site. RLS on client data filters on `client_id` directly, without joins.

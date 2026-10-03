@@ -10,11 +10,13 @@ Conventions:
 
 ## Current sprint
 
-Sprint 2, Schema (see the Sprint log).
+None. Sprint 2 closed 2026-10-03; Sprint 3 (Build) is planned in session 20.
 
 ## Planned sprints
 
-- Sprint 3 and later: TBD. Defined after Sprint 2.
+- Sprint 3, Build: planned in session 20 (migration workflow, RLS tests, dev seed, migration order, the rule for changes during the build).
+- Build strategy (owner decision 2026-10-03): slice by slice, not the whole schema first. The first migration is core + activation + module settings + Visitors; every other module gets its schema session right before its own migration. Schema-first still applies per unit: no migration without its complete schema.
+- Re-planned from Sprint 2: NDA/induction text and version storage (compliance.md open question 4, hse.md open question 7, docs/schema/visitors.md open question 3 for BACKLOG.md IDEA-014), before the Compliance/HSE migration.
 
 ## Sprint log
 
@@ -78,11 +80,19 @@ Visitors and HSE doc rework for the owner's 2026-09-24 host approval / multi-day
 
 Goal: schema for the platform core and module/feature activation; the Visitors module (including the host approval gate, multi-day visits and IDEA-013's link token); personal-data protection decisions (document number, phone, vehicle plate, `delete_after`); NDA/induction text and version storage; the IDEA-016 permission change.
 Started: 2026-09-29
+Closed: 2026-10-03
 
 - [x] Core schema: `clients`, `sites` (with time zone), users, site membership, module activation, audit log; how timestamps are stored; validate working hypotheses 1-5 (project instructions, Ipoteze de lucru). Done 2026-09-29, session 13: docs/schema/core.md (commit 48bb4d1)
 - [x] Module/feature activation schema: IDEA-011, IDEA-012, IDEA-018 (feature registry); access-model.md open question 7 (module deactivation). Done 2026-09-30, session 14: docs/schema/activation.md (commit abfb53b)
 - [x] Visitors schema: `visitors`, `visit_participants`, `visit_types`, `badge_code`, a per-arrival table for multi-day visits; IDEA-013's link token; the host-approval and multi-day state model (visitors.md, Check-in order). Done 2026-09-30, session 15: docs/schema/visitors.md (commit e58801b)
 - [x] Sensitive-data decisions, decision by decision: document number protection (visitors.md open question 5), `delete_after`/anonymization trigger (open question 6), phone/vehicle-plate retention (open question 7); grace period length and cross-module data at purge (activation.md open questions 1-2, permanent-contractors.md open question 6); personal data in `audit_log` (core.md open question 1, activation.md open question 3, access-model.md open question 5, permanent-contractors.md open question 2). Part 1 done 2026-10-01, session 16: visitors.md open questions 5-7 (commit 81e07e5). Part 2 done 2026-10-02, session 17: personal data in `audit_log` (docs/schema/core.md), grace period and cross-module data at purge (docs/schema/activation.md) (commit 89a5c4e).
-- [ ] NDA/induction text and version storage (compliance.md open question 4, hse.md open question 7)
-- [ ] IDEA-016: `client-admins` create visits at any site of their client (access-model.md open question 3)
+- [ ] NDA/induction text and version storage (compliance.md open question 4, hse.md open question 7). Moved out 2026-10-03: not needed for the first migration; re-planned before the Compliance/HSE migration (see Planned sprints).
+- [x] IDEA-016: `client-admins` create visits at any site of their client (access-model.md open question 3). Done 2026-10-03, session 19: office-zone pre-registration at any site, edit and cancel of own visits (docs/modules/visitors.md, docs/schema/visitors.md); client-admin scope in RLS (docs/schema/core.md) (commit pending)
 - [x] Module settings storage: where client settings with per-site overrides live (automatic check-out time, working hours, host-approval waiting period, number retention, retention R), before the first migration (docs/schema/visitors.md open question 1). Done 2026-10-03, session 18: typed settings tables per module and platform constants (docs/schema/core.md), Visitors and HSE settings (docs/schema/visitors.md, docs/modules/hse.md) (commit 12a8d10)
+
+Retro:
+- Worked: decision by decision, one table per message (session 18: five decisions in about 2.5 hours of owner time); the numbered extract written to a file and rebuilt with a per-file sha256 check every session; the core and Visitors schema done in five days, well inside the two-week limit.
+- Worked: fail-closed gates caught `sed -i` rewriting SPRINTS.md as LF and blocked the commit; repaired with `git checkout` and one Edit.
+- Change: every repo edit, the commit hash included, goes through the Edit tool, never `sed -i`; a Linux dry-run does not reproduce Git Bash.
+- Change: check the task named in a session's opening message against the hand-off's next steps before writing any prompt; in session 19 an extract was first prepared for the wrong task, and the owner caught it.
+- Change: the sprint goal mixed the schema the first migration needs with the schema of optional modules; the slice-by-slice strategy (Planned sprints) separates them, and the NDA/induction task moved out.

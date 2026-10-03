@@ -51,6 +51,7 @@ Company (closes docs/schema/core.md, open question 2)
 - No status column: a visit is active while at least one participant is checked in (docs/modules/visitors.md, Decided).
 - Host on site: a trigger on insert and on update of `host_user_id` checks that the host has `site_members.is_host` on the visit's site. The foreign key is `(host_user_id, client_id) -> users (id, client_id)`. This deviates from docs/schema/core.md, Client ownership, because a foreign key to `site_members` would block removing the host role from someone with past visits.
 - Cancellation is allowed only while no participant is checked in. Participants not yet in a final state become `cancelled` and their tokens are revoked.
+- Creators and edits (decided 2026-10-03, Sprint 2, task 6; BACKLOG.md, IDEA-016): besides `hosts`, `site-responsibles`, `reception` and `security`, `client-admins` insert visits at any site of their client. Their INSERT policy checks `client_id = current_client_id()`, `is_client_admin()`, `created_by = auth.uid()` and, with an `EXISTS` on `visit_types`, that the visit type has `zone = 'office'` and the same client. Their UPDATE policy (edit and cancel) requires `created_by = auth.uid()` and `is_client_admin()`. `visit_participants` follows the parent visit under the same condition. Client-admins get no write policy on `visit_arrivals` or `participant_refusals`. The host trigger above is unchanged and also runs when a client-admin sets or changes the host. The server notifies the host at creation, and the old and the new host on a change of host, on the existing Inngest and Resend path; no column is added.
 
 `visit_participants` (one person at one visit)
 
@@ -101,8 +102,8 @@ State model
 
 1. Where client settings with per-site overrides are stored (automatic check-out time, working hours, host-approval waiting period, number retention): docs/schema/core.md does not define it yet. To decide before the first migration. Allocated 2026-10-01 to Sprint 2, task 7 (module settings storage), which also covers the retention setting R. -- Closed 2026-10-03: see `visitor_client_settings` and `visitor_site_settings` above, and docs/schema/core.md, Module settings.
 2. Protection of the document number, `delete_after`, and phone and vehicle-plate retention: Sprint 2, task 4. -- Closed 2026-10-01: see `visitors` and `visitor_identity_documents` above, and docs/modules/visitors.md, Decided.
-3. Where the short-notice acceptance of BACKLOG.md, IDEA-014 is stored: with the NDA/induction text storage, Sprint 2, task 5.
-4. Who may create visits (BACKLOG.md, IDEA-016): Sprint 2, task 6.
+3. Where the short-notice acceptance of BACKLOG.md, IDEA-014 is stored: with the NDA/induction text storage, moved out of Sprint 2 on 2026-10-03 and re-planned before the Compliance/HSE migration (SPRINTS.md, Planned sprints).
+4. Who may create visits (BACKLOG.md, IDEA-016): Sprint 2, task 6. -- Closed 2026-10-03: see `visits`, Creators and edits, above.
 
 ## Links
 
