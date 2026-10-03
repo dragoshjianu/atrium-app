@@ -1,7 +1,7 @@
 # HSE
 
 Status: draft
-Last updated: 2026-10-02
+Last updated: 2026-10-03
 
 ## Purpose
 
@@ -22,7 +22,7 @@ Only items approved by the owner on 2026-09-20.
 - Each client has a catalog of certification types, managed by `client-admins`. A type has at least a name and whether it expires; the exact fields are set in the schema session.
 - A contractor certification (`contractor_hse_records`) refers to a type from the catalog and has an obtained date, an expiry date (if the type expires) and an optional free-text reference. No files or scans are stored.
 - The status of a contractor certification (valid, expiring soon, expired) is computed from its expiry date and never entered manually. Certifications of inactive contractors generate no expiry alerts.
-- Expiry alerts for contractors are sent by email (Resend) to the HSE address list, at expiry and before expiry. The warning period is configurable per client by `client-admins`; its default value is not decided (see Open questions). There is no blocking and no "suspended" state in ATRIUM. The contractor receives nothing, having no account.
+- Expiry alerts for contractors are sent by email (Resend) to the HSE address list, at expiry and before expiry. The warning period is configurable per client by `client-admins`; its default is 30 days (decided 2026-10-03, Sprint 2, task 7). There is no blocking and no "suspended" state in ATRIUM. The contractor receives nothing, having no account.
 - The HSE address list is plain email addresses with no ATRIUM account. It is set at client level; a site can have its own list, which replaces (does not extend) the client list. Only `client-admins` manage it. The register shows a visible warning when a site has no effective address.
 - The alert email is minimal: contractor name, certification type, date, link to the register.
 - Contractor certifications are entered and edited by `client-admins` (all sites of their client) and `site-responsibles` (their own site only); every change is recorded in the core audit log. Hosts, reception and security have no access to contractor records.
@@ -38,7 +38,7 @@ Only items approved by the owner on 2026-09-20.
 1. What HSE owns beyond induction/certification and the permanent contractors' records is undecided, including whether and when it covers employees.
 2. Whether an expiring visitor certification should trigger a proactive reminder (email) before it lapses, similar to Visitors' check-out reminders, or only block passively at check-in, is open.
 3. How the certifications a visit type requires are defined for visitors is not specified in this sheet; whether the new certification type catalog also serves visitors is open.
-4. The default value of the warning period before expiry (the setting itself is decided; no value has been proposed yet).
+4. The default value of the warning period before expiry (the setting itself is decided; no value has been proposed yet). -- Closed 2026-10-03: 30 days, see Decided.
 5. There is no notion of a mandatory certification: ATRIUM alerts only for certifications that were entered, so a missing one is not flagged.
 6. Legal review before the first client: same bucket as the NDA and blacklist-reason reviews already flagged, for any liability tied to relying on a self-reported or uploaded certification without independent verification. Also the contractor certification data (names, certification types, dates) held for people who have no account.
 7. Neither the induction text nor its version is stored anywhere: `visitor_hse_records` records only validations, and no Decided item or table says who configures the induction wording or where it lives. To be resolved at the schema session, alongside Compliance's equivalent gap (open question 4 there).
@@ -64,8 +64,9 @@ Only items approved by the owner on 2026-09-20.
 | `certification_types` | Per-client catalog of certification types (name, whether it expires) | client |
 | `contractor_hse_records` | Certifications of permanent contractors: type, obtained date, expiry date, optional reference | client, contractor (FK to `contractors`), certification type |
 | `hse_notification_addresses` | Email addresses that receive contractor certification alerts, at client level with optional site-level override | client, site (optional) |
+| `hse_client_settings` | Client-level HSE settings: `induction_validity_days` (default 365) and `expiry_warning_days` (default 30), no site override (decided 2026-10-03, docs/schema/core.md, Module settings) | client |
 
-Table names are working names, to be confirmed in the schema session. The warning period is a client-level HSE setting, not a table.
+Table names are working names, to be confirmed in the schema session. The warning period and the induction validity are client-level settings in `hse_client_settings`.
 
 ## Dependencies
 

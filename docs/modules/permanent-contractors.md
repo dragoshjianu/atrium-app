@@ -1,7 +1,7 @@
 # Permanent Contractors
 
 Status: draft
-Last updated: 2026-10-02
+Last updated: 2026-10-03
 
 ## Purpose
 
@@ -32,7 +32,7 @@ Only items approved by the owner on 2026-09-20.
 
 ## Open questions
 
-1. Retention period for inactive contractors, deletion versus anonymization, and who configures the period (client level with site override, as in Visitors, or otherwise).
+1. Retention period for inactive contractors, deletion versus anonymization, and who configures the period (client level with site override, as in Visitors, or otherwise). The storage pattern was decided 2026-10-03 (docs/schema/core.md, Module settings); the period and deletion versus anonymization stay open.
 2. How the core audit log treats entries about deleted or anonymized contractors, so that deleting a record also removes the personal data. docs/access-model.md lists the audit log as a core item but does not cover this. -- Closed 2026-10-02: the audit log stores no personal values, only the names of changed columns and plain identifiers, so deleting or anonymizing a contractor leaves nothing personal in it (docs/schema/core.md, Personal data in the audit log).
 3. Two contractors with the same name and the same employing company are hard to tell apart in the register; no extra identifier is proposed for now.
 4. Muster -- Closed 2026-09-21: contractors active at a site feed Emergency Response's on-site snapshot at declaration; no change to this module's own no-check-in scope. See docs/modules/emergency-response.md. Employees' contribution was closed on 2026-09-23 (see docs/modules/workforce.md).

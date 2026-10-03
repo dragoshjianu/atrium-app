@@ -1,7 +1,7 @@
 # Schema: platform core
 
 Status: draft
-Last updated: 2026-10-02
+Last updated: 2026-10-03
 
 Decisions only, no SQL yet (schema-first). Covers the core tables listed in docs/access-model.md, Decided, "Platform core vs. modules". Module tables are decided in their own sheets (docs/modules/) and follow the conventions set here.
 
@@ -81,8 +81,28 @@ Personal data in the audit log (decided 2026-10-02, Sprint 2, task 4; closes ope
 - `changes` holds values only for the columns in the audited table's allowlist: states, dates, codes, foreign keys, `anonymized_at` and similar. For any other changed column it holds only the column name. Personal data (names, email, phone, company, vehicle plate, free text, `number_hmac`) is never in an allowlist, so the log never holds personal data as values. A new column stays masked until it is added to the allowlist.
 - The allowlist is passed to the generic trigger as arguments (`TG_ARGV`) in the migration that creates the trigger. It is not a configuration table; a change goes through a migration.
 - Erasure needs no change to the log: anonymizing or deleting a person leaves entries that hold only the names of changed columns and plain identifiers. The anonymization itself is recorded the same way, with `actor_kind = system`.
-- Retention: entries are kept 24 months, a platform constant, not configurable per client in v1, subject to the legal review (docs/modules/visitors.md, open question 4). A daily pg_cron job calls one `SECURITY DEFINER` function that deletes older entries and writes one `system` entry with the number of rows deleted. With monthly partitioning later, the delete becomes dropping a partition.
+- Retention: entries are kept 24 months, a platform constant (`platform_audit_retention_months()`, see Platform constants), not configurable per client in v1, subject to the legal review (docs/modules/visitors.md, open question 4). A daily pg_cron job calls one `SECURITY DEFINER` function that deletes older entries and writes one `system` entry with the number of rows deleted. With monthly partitioning later, the delete becomes dropping a partition.
 - Module purge (docs/schema/activation.md, Grace period and purge): while the purge function runs, the generic triggers write no per-row entries; the function writes one `system` entry per table with the number of rows deleted. The suppression is a transaction-local flag that the trigger honors only when `current_user` is the role that owns the purge function, so the application cannot hide changes by setting it. The retention jobs stay audited per entity.
+
+Module settings (decided 2026-10-03, Sprint 2, task 7; closes docs/schema/visitors.md, open question 1)
+
+- Client settings and their per-site overrides are module data. They live in typed tables owned by the module, never on `clients` or `sites` and never in a generic key-value table: `<module>_client_settings (client_id primary key, ...)` with one NOT NULL column per setting and, only for a module whose settings have site overrides, `<module>_site_settings (site_id primary key, client_id, ...)` with the same columns nullable, where NULL means no override for that setting. A new setting is a new column, added by migration.
+- The site table has the composite foreign key `(site_id, client_id) -> sites (id, client_id)` with `ON DELETE CASCADE`: its rows are dependent records of the site.
+- Units are part of the column name and values are integers (`retention_months`, `host_wait_minutes`, `induction_validity_days`), not `interval`, so values compare exactly. Wall-clock times are `time` (see Timestamps).
+- The client row always exists. A trigger creates it with the platform defaults, which are the column DEFAULTs: for a mandatory module on insert into `clients`, for an optional module on activation in `client_modules`, with `INSERT ... ON CONFLICT DO NOTHING`, so a reactivation within the grace period keeps the existing row and a reactivation after the purge recreates it. Changing a DEFAULT by migration affects only rows created afterwards; existing clients keep their values.
+- A site row exists only while the site has an override; deleting it removes all of the site's overrides.
+- Override rules depend on the kind of setting. A retention can only be shortened: the site value is lower than or equal to the client value, and a trigger on the site table rejects a higher value at write. Wall-clock times and waiting periods are overridden freely, within the column CHECKs. If a client later lowers a retention below an existing site override, the override stays but has no effect: the effective value is `LEAST(client, site)`, and the interface flags it.
+- Each module reads its effective values through one STABLE function, used by its jobs and by server code alike (for Visitors, `visitor_site_effective_settings(site_id)`).
+- A change takes effect from the next use: a retention at the next daily job run, on the current value; a waiting period only for waits started afterwards; the automatic check-out time from its next run.
+- Writes: `client-admins` update the client row (no insert or delete from the application) and manage the site rows of every site of their client; `site-responsibles` insert, update and delete the site row of their own site.
+- Audit: the generic audit trigger runs on every settings table, and all their columns are in the allowlist, since settings hold no personal data: the log keeps the old and the new values. A row created by the trigger is recorded with `actor_kind = system`.
+- Deactivation and purge: settings tables follow their module's data (docs/schema/activation.md, Module deactivation and reactivation): their RLS policies include `is_module_active`, they are read only during the grace period and deleted by the purge. The settings of Visitors, which cannot be deactivated, are never purged; they go only with the offboarding of the whole client (BACKLOG.md, IDEA-024).
+
+Platform constants (decided 2026-10-03, Sprint 2, task 7)
+
+- Values that hold for the whole platform and that clients neither see nor change as settings are STABLE SQL functions, one per constant: `platform_audit_retention_months()` (24) and `platform_module_grace_days()` (30). They change only by migration (`CREATE OR REPLACE`). There is no table and no write path from the application.
+- STABLE, not IMMUTABLE, so that no cached plan keeps an old value after a migration. They are never used in index expressions, generated columns or CHECK constraints.
+- A platform constant is not a platform default: a default is only the starting value of a client setting, a column DEFAULT (see Module settings).
 
 Platform support access
 

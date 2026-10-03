@@ -1,7 +1,7 @@
 # Module: Visitors
 
 Status: draft
-Last updated: 2026-10-02
+Last updated: 2026-10-03
 
 ## Purpose
 
@@ -96,7 +96,7 @@ Known limits and later add-ons (paid, pricing undefined)
 
 Tables
 
-- Visitors owns nine tables (decided 2026-09-30, replaces five): `visitors`, `visitor_identity_documents`, `visits`, `visit_participants`, `visit_arrivals`, `visit_types`, `host_refusal_reasons`, `participant_refusals`, `participant_access_tokens`. Columns, constraints and the state model: docs/schema/visitors.md.
+- Visitors owns nine tables (decided 2026-09-30, replaces five): `visitors`, `visitor_identity_documents`, `visits`, `visit_participants`, `visit_arrivals`, `visit_types`, `host_refusal_reasons`, `participant_refusals`, `participant_access_tokens`. Columns, constraints and the state model: docs/schema/visitors.md. Two settings tables were added 2026-10-03: `visitor_client_settings` and `visitor_site_settings` (docs/schema/visitors.md).
 - Moved from Proposed on 2026-09-30: access by link with a time-limited token, `badge_code`, the per-site override of the waiting period, and the expiry of a single arrival when the waiting period ends (see docs/schema/visitors.md).
 - The permission matrix in "Groups and permissions" is approved.
 
@@ -130,8 +130,8 @@ Tables
 | Group | Can do | Cannot do |
 |---|---|---|
 | platform_admins | Access to all data, strictly for support. Limits are contractual. | See the document number, in any interface or in the database: only its keyed hash is stored. |
-| client-admins | Global module settings: visit types, required fields, message templates, default automatic check-out time and working hours, number retention, the retention R of visitor and visit data. Read all visits of the client. Anonymize or delete a visitor, export. Search by document number and receive the visitor and their visits, without the number. | Modify visits on behalf of hosts. See other clients. See the stored number. |
-| site-responsibles | Manage visits at their sites (create, edit, cancel, check-in, check-out). Read visitors who have visits at their sites. Override per site the automatic check-out time, working hours, number retention and the retention R of visits, only by shortening. Override per site the host-approval waiting period. See the reason for a refused arrival at their site. | Change client-level defaults. See visitors or visits of other sites. Approve or refuse an arrival on the host's behalf. |
+| client-admins | Global module settings: visit types, required fields, message templates, default automatic check-out time and working hours, number retention, the retention R of visitor and visit data. Manage the per-site overrides of every site of the client (added 2026-10-03). Read all visits of the client. Anonymize or delete a visitor, export. Search by document number and receive the visitor and their visits, without the number. | Modify visits on behalf of hosts. See other clients. See the stored number. |
+| site-responsibles | Manage visits at their sites (create, edit, cancel, check-in, check-out). Read visitors who have visits at their sites. Override per site the number retention and the retention R of visits, only by shortening, and the automatic check-out time and working hours, freely within the limits (changed 2026-10-03, docs/schema/core.md, Module settings). Override per site the host-approval waiting period. See the reason for a refused arrival at their site. | Change client-level defaults. See visitors or visits of other sites. Approve or refuse an arrival on the host's behalf. |
 | reception | Office-zone visits: pre-registration, walk-in, check-in, badge, check-out for a visitor who forgot. See today's and tomorrow's visits and who is on site, including gate visitors. Register gate-type visits at their own site. | Enter the document (the visitor does). Read the number. See old history. Export. Anonymize. Approve or refuse an arrival, or see a refusal reason (sees only that the participant was refused). |
 | security | Gate-type visits: walk-in, check-in and check-out by the agent. Enter name, company, plate, mandatory host (from the site's hosts), optional phone and the driver's document number (write only). The driver ticks the GDPR notice on the post screen, with `accepted_via`. See the full on-site list (name, company, host, times), without contact data. | Read the number after saving. See email or phone of office visitors. Create office-zone visits. Export. Approve or refuse an arrival, or see a refusal reason (sees only that the participant was refused). |
 | hosts | Create and pre-register visits where they are host. Edit and cancel their own visits. Receive notifications, including at gate check-in. Autofill by exact email (name, company, phone, language only). Approve or refuse an arrival for their own visits, with a reason required on refusal. | See other hosts' visits. See visitors with no visit to them. Read documents. |

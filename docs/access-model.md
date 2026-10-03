@@ -1,7 +1,7 @@
 # Access model
 
 Status: draft
-Last updated: 2026-10-02
+Last updated: 2026-10-03
 
 ## Purpose
 
@@ -14,7 +14,7 @@ Only items approved by the owner. Unless an item carries its own date, the appro
 Platform core vs. modules
 
 - Core platform (always-on, not part of any module, cannot be disabled per client): `clients`, `sites` (identity: name, address, time zone, client), users, site membership, module activation per client, audit log. Every module depends on these; none of them may live inside an optional module, or disabling that module would break every other module's authorization.
-- Site-level behavioral settings (automatic check-out time, working hours, document retention, and similar) are owned by the module that uses them, not by the core. Each such setting follows the pattern already set in Visitors: a client-level default, with a site-level override that can only shorten it, never lengthen it.
+- Site-level behavioral settings (automatic check-out time, working hours, document retention, and similar) are owned by the module that uses them, not by the core. Each such setting has a client-level value with an optional site-level override. A retention can only be shortened by the override, never lengthened; wall-clock times and waiting periods are overridden freely within the module's limits (changed 2026-10-03; storage in docs/schema/core.md, Module settings).
 - The site time zone is part of the site identity in the core (decided 2026-09-23): a required IANA time zone name per site (for example Europe/Brussels). Site-local times (automatic check-out, working hours, muster timestamps) are interpreted in it. How timestamps are stored was decided 2026-09-29 (docs/schema/core.md, Timestamps).
 - Site Governance is not a module (decided 2026-09-23). No content was found that is broader than one operational module and is neither core nor already owned by the module that uses it. The modules are therefore Visitors, Permanent Contractors, Workforce, HSE, Security Management, Compliance and Emergency Response. Content shared across modules becomes core only through an explicit decision; a new need is logged in BACKLOG.md as an idea (status proposed), see IDEA-010 for the site structure (zones, assembly points).
 - The module named "Security" is renamed to Security Management, to avoid clashing with the `security` group below.

@@ -1,7 +1,7 @@
 # Schema: Visitors
 
 Status: draft
-Last updated: 2026-10-02
+Last updated: 2026-10-03
 
 Decisions only, no SQL yet (schema-first). Follows the conventions in docs/schema/core.md (client ownership, value lists, timestamps, audit log). Implements docs/modules/visitors.md, Decided, and closes docs/schema/core.md, open question 2.
 
@@ -15,7 +15,7 @@ All items approved by the owner on 2026-09-30 (Sprint 2, task 3).
 
 Tables
 
-- Visitors owns nine tables: `visitors`, `visitor_identity_documents`, `visits`, `visit_participants`, `visit_arrivals`, `visit_types`, `host_refusal_reasons`, `participant_refusals`, `participant_access_tokens`. This replaces the five tables listed earlier in docs/modules/visitors.md, Decided.
+- Visitors owns nine tables: `visitors`, `visitor_identity_documents`, `visits`, `visit_participants`, `visit_arrivals`, `visit_types`, `host_refusal_reasons`, `participant_refusals`, `participant_access_tokens`. This replaces the five tables listed earlier in docs/modules/visitors.md, Decided. Two settings tables were added 2026-10-03 (Sprint 2, task 7): `visitor_client_settings` and `visitor_site_settings`, eleven tables in all (see below).
 - Visitors is mandatory, so its RLS policies do not call `is_module_active` (docs/schema/activation.md).
 - Every table carries `client_id NOT NULL` and `created_at` (docs/schema/core.md). `visit_participants`, `visit_arrivals` and `participant_refusals` also carry `site_id`, with composite foreign keys to their parent (for example `(visit_id, site_id, client_id) -> visits (id, site_id, client_id)`), so RLS filters on `client_id` and `site_id` without joins.
 
@@ -75,6 +75,12 @@ Company (closes docs/schema/core.md, open question 2)
 - A token expires at the end of `expected_end_date` in the site's time zone, and is revoked when the visit is cancelled or the participant is refused.
 - `pre_registration` serves BACKLOG.md, IDEA-013 (approved 2026-09-30); `checkout` serves check-out by email (docs/modules/visitors.md, Decided).
 
+`visitor_client_settings` and `visitor_site_settings` (decided 2026-10-03, Sprint 2, task 7)
+
+- Follow docs/schema/core.md, Module settings. Columns, with the client default: `auto_checkout_time` (`time`, 22:00), `working_hours_start` and `working_hours_end` (`time`, 08:00 and 18:00, end after start), `host_wait_minutes` (`smallint`, 25, `BETWEEN 5 AND 120`), `number_retention_months` (`smallint`, 12, greater than 0) and `retention_months` (R, `smallint`, 12, greater than 0). The upper limits of the two retentions are left to the legal review (docs/modules/visitors.md, open question 4).
+- The two retentions can only be shortened on a site (site value lower than or equal to the client value, checked by a trigger at write; effective value `LEAST`). The automatic check-out time, the working hours and the waiting period are overridden freely within the CHECKs. On a site row the working hours are set as a pair: both null or both set.
+- `visitor_site_effective_settings(site_id)` returns the effective values of a site. The retention job, the automatic check-out job and the server's computation of `wait_expires_at` use it.
+
 State model
 
 - Arrival status (`visit_arrivals.status`): `started`, `awaiting_host`, `approved`, `checked_in`, `checked_out`, `expired`, `refused`, `blocked`. `blocked_gate` in (`blacklist`, `nda`, `hse`) is set if and only if the status is `blocked`.
@@ -93,7 +99,7 @@ State model
 
 ## Open questions
 
-1. Where client settings with per-site overrides are stored (automatic check-out time, working hours, host-approval waiting period, number retention): docs/schema/core.md does not define it yet. To decide before the first migration. Allocated 2026-10-01 to Sprint 2, task 7 (module settings storage), which also covers the retention setting R.
+1. Where client settings with per-site overrides are stored (automatic check-out time, working hours, host-approval waiting period, number retention): docs/schema/core.md does not define it yet. To decide before the first migration. Allocated 2026-10-01 to Sprint 2, task 7 (module settings storage), which also covers the retention setting R. -- Closed 2026-10-03: see `visitor_client_settings` and `visitor_site_settings` above, and docs/schema/core.md, Module settings.
 2. Protection of the document number, `delete_after`, and phone and vehicle-plate retention: Sprint 2, task 4. -- Closed 2026-10-01: see `visitors` and `visitor_identity_documents` above, and docs/modules/visitors.md, Decided.
 3. Where the short-notice acceptance of BACKLOG.md, IDEA-014 is stored: with the NDA/induction text storage, Sprint 2, task 5.
 4. Who may create visits (BACKLOG.md, IDEA-016): Sprint 2, task 6.
