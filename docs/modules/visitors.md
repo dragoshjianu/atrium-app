@@ -1,7 +1,7 @@
 # Module: Visitors
 
 Status: draft
-Last updated: 2026-10-01
+Last updated: 2026-10-02
 
 ## Purpose
 
@@ -58,7 +58,7 @@ Retention and anonymization (decided 2026-10-01, closes open questions 6 and 7)
 - Visitor and visit data follow one retention setting, R: client level, 12 months by default, with a per-site override that can only shorten it. Its limits are left to the legal review (open question 4). The document number keeps its own retention (above).
 - `visitors.last_activity_at` is updated by a trigger on any activity of the visitor: a visit they take part in is created or changed, a check-out. A visit scheduled in the future pushes it to the last day of that visit.
 - A visitor is anonymized when `last_activity_at` + R (client value) has passed. A visit is anonymized when its last day + the site's effective R has passed. Because a site can only shorten R, visits never outlive their visitor.
-- Anonymizing a visitor clears name, email, phone and company, deletes their identity documents and sets `anonymized_at`. Anonymizing a visit clears the vehicle plate and the company on its participant rows. Visit rows stay, without personal data, for statistics.
+- Anonymizing a visitor clears name, email, phone and company, deletes their identity documents and their `visitor_hse_records` (HSE; added 2026-10-02, docs/schema/activation.md, Grace period and purge) and sets `anonymized_at`. Anonymizing a visit clears the vehicle plate and the company on its participant rows. Visit rows stay, without personal data, for statistics.
 - Phone follows the visitor (it lives in `visitors`); the vehicle plate follows the visit (it lives in `visit_participants`). Neither has a separate setting.
 - The automatic job anonymizes; deleting a visitor stays a manual action of client-admins.
 - The job runs daily on pg_cron and calls one `SECURITY DEFINER` function; its audit entries carry `actor_kind = system`. Platform rule: a job that only changes data in the database runs on pg_cron; a job with external effects (email, notifications) runs on Inngest.
@@ -117,7 +117,7 @@ Tables
 1. Where do clients, sites, assignments, hosts and site settings (automatic check-out time, working hours, retention) live: an always-on platform core, or Site Governance? -- Closed 2026-09-20: platform core, see docs/access-model.md, Decided.
 2. Project open question 3: a host who is site-responsible for several sites, host at all of them or at one? -- Closed 2026-09-20: void, see docs/access-model.md.
 3. Project open question 4: can the same person be in different subgroups on different sites? -- Closed 2026-09-20: no, see docs/access-model.md.
-4. Legal review before the first client: the 1-year retention of the document number and its purpose (evidence in disputes), the roles (client as controller, ATRIUM as processor), and rules on national identity numbers (the number field must not accept a CNP).
+4. Legal review before the first client: the 1-year retention of the document number and its purpose (evidence in disputes), the roles (client as controller, ATRIUM as processor), and rules on national identity numbers (the number field must not accept a CNP). Added 2026-10-02: the 30-day grace period before a module purge (docs/schema/activation.md) and the 24-month retention of the audit log (docs/schema/core.md).
 5. Protection of the stored number: application-level encryption or not. -- Closed 2026-10-01: only a keyed hash is stored, see Decided, Protection of the number. Project open question 6 is answered for Visitors (keyed hash of the full number, never displayed, 1 year) pending item 4.
 6. `delete_after` for visitors has no value yet, and it is not defined who triggers anonymization. -- Closed 2026-10-01: replaced by `last_activity_at` and the retention setting R; a daily pg_cron job anonymizes. See Decided, Retention and anonymization.
 7. Retention of phone and vehicle plate. -- Closed 2026-10-01: phone follows the visitor, vehicle plate follows the visit, no separate setting. See Decided, Retention and anonymization.

@@ -1,7 +1,7 @@
 # HSE
 
 Status: draft
-Last updated: 2026-09-28
+Last updated: 2026-10-02
 
 ## Purpose
 
@@ -26,6 +26,7 @@ Only items approved by the owner on 2026-09-20.
 - The HSE address list is plain email addresses with no ATRIUM account. It is set at client level; a site can have its own list, which replaces (does not extend) the client list. Only `client-admins` manage it. The register shows a visible warning when a site has no effective address.
 - The alert email is minimal: contractor name, certification type, date, link to the register.
 - Contractor certifications are entered and edited by `client-admins` (all sites of their client) and `site-responsibles` (their own site only); every change is recorded in the core audit log. Hosts, reception and security have no access to contractor records.
+- `contractor_hse_records` and `visitor_hse_records` are dependent records: they follow their subject. They are deleted when the contractor or the visitor is deleted or anonymized, and when Permanent Contractors is purged, even if HSE stays active (decided 2026-10-02, docs/schema/activation.md, Grace period and purge).
 
 ## Proposed (unconfirmed)
 

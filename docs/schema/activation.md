@@ -1,7 +1,7 @@
 # Schema: module and feature activation
 
 Status: draft
-Last updated: 2026-09-30
+Last updated: 2026-10-02
 
 Decisions only, no SQL yet (schema-first). Follows the conventions in docs/schema/core.md (client ownership, value lists, timestamps, audit log). Closes docs/access-model.md, open question 7.
 
@@ -42,10 +42,21 @@ Applies to the six optional modules; Visitors cannot be deactivated.
 
 - Visibility: site groups (`site-responsibles`, `hosts`, `reception`, `security`, `hse`) lose all access to the module's data. The RLS policies of every module table include `is_module_active(client_id, '<code>')`. `client-admins` keep only data management (see Data). Platform support goes through `has_support_access` as usual. `audit_log` is core, not module data: its entries stay visible under docs/schema/core.md.
 - Running processes: the module's check-in gates stop at once (the module sheets already say that without the module active its gate is not enforced); the module's jobs and notifications stop, for example certification expiry alerts; scheduled visits continue in Visitors. Exception: the module's retention and deletion jobs keep running.
-- Data: kept and hidden during a grace period counted from `client_modules.deactivated_at`. During the grace period `client-admins` have data management only: read, export and delete, strictly within the rights they already have in the module sheet, no create or edit. At the end of the grace period a platform job (`actor_kind = system`, audited) deletes all of the client's data in that module, including the module's settings and catalogs, and sets `purged_at`. `client-admins` are notified at deactivation and before the purge, so they can export.
+- Data: kept and hidden during a grace period of 30 days (see Grace period and purge) counted from `client_modules.deactivated_at`. During the grace period `client-admins` have data management only: read, export and delete, strictly within the rights they already have in the module sheet, no create or edit. At the end of the grace period a platform job (`actor_kind = system`, audited) deletes all of the client's data in that module, including the module's settings and catalogs, and sets `purged_at`. `client-admins` are notified at deactivation and before the purge, so they can export.
 - Existing retention on hidden data continues unchanged: what expires during the grace period is deleted or anonymized under the module's own rules. Data already written elsewhere as an independent snapshot (muster records) follows the rules of the module that owns it, not those of the source.
 - Reactivation within the grace period restores what still exists (data, settings, catalogs), not what retention deleted in the meantime. Gates apply from reactivation onwards, with no retroactive re-evaluation of visits made while the module was inactive. Jobs restart on the current state. After the purge the module starts empty, as on first activation.
 - Features: switching a feature off stops only its behavior. Its data stays as long as the parent module's data does and follows the rules above with it. Feature-specific retention is decided when the feature's idea is promoted.
+
+Grace period and purge (decided 2026-10-02, Sprint 2, task 4; closes open questions 1 and 2)
+
+- Length: 30 days, a platform constant, the same for every module and client, not configurable per client, subject to the legal review (docs/modules/visitors.md, open question 4). A client that needs more time has the module reactivated; the grace period is never extended.
+- The deadline is computed as `deactivated_at` + 30 days; there is no stored column. The constant changes only by migration: a decrease applies only to deactivations after the change (the migration checks it), an increase applies to all.
+- Early purge: `purge_client_module(client_id, module_code, reason)`, called only by `platform_admins` on the client's written request, with a required reason, audited with `actor_kind = platform_admin`. It runs the same purge logic as the job.
+- The purge runs on pg_cron (platform rule in docs/modules/visitors.md, Retention and anonymization): a daily job calls one `SECURITY DEFINER` function that purges every module whose deadline has passed. Audit: one `system` entry per table with the number of rows deleted, no per-row entries (docs/schema/core.md, Personal data in the audit log).
+- Notifications run on Inngest. Deactivation emits an event; one function per deactivation sends the notice, waits until 7 days before the deadline, checks that the module is still inactive and not purged, sends the reminder, then waits until one day after the deadline, checks `purged_at` and sends the confirmation. After a reactivation the checks fail and nothing more is sent. An early purge sends only the confirmation, emitted by the server after the call. A failed notification never blocks the purge; the deactivation notice already gives the date. Failed pg_cron runs: BACKLOG.md, IDEA-025.
+- Rows that reference another module's rows are of two kinds, classified in each module schema when it is written: dependent records, which describe a subject owned by another module and follow it (`ON DELETE CASCADE`), and independent snapshots (muster records), which follow the rules of the module that owns them (above). Example: `contractor_hse_records` (HSE) are deleted with their contractor, including when Permanent Contractors is purged while HSE stays active; the deactivation notice says so. The subject's module triggers it, not the module that owns the dependent records.
+- Anonymization does not cascade, so the function that anonymizes a subject also deletes its dependent records explicitly, with the same result as a deletion. This applies to `contractor_hse_records` whatever docs/modules/permanent-contractors.md, open question 1 decides, and to `visitor_hse_records` when a visitor is anonymized (docs/modules/visitors.md, Retention and anonymization).
+- Purging HSE while Permanent Contractors stays active deletes `contractor_hse_records` and `certification_types`; the contractors stay.
 
 ## Proposed (unconfirmed)
 
@@ -59,9 +70,9 @@ Registry candidates, all deferred; none is seeded until its idea is promoted:
 
 ## Open questions
 
-1. Length of the grace period between module deactivation and the purge: Sprint 2, task 4, with the legal review.
-2. Data owned by one module that references rows of another, for example `contractor_hse_records` (HSE) when Permanent Contractors is deactivated and purged (docs/modules/permanent-contractors.md, open question 6): Sprint 2, task 4.
-3. `audit_log` entries holding personal data from a purged module (docs/access-model.md, open question 5; docs/schema/core.md, open question 1): Sprint 2, task 4.
+1. Length of the grace period between module deactivation and the purge: Sprint 2, task 4, with the legal review. -- Closed 2026-10-02: 30 days, see Decided, Grace period and purge.
+2. Data owned by one module that references rows of another, for example `contractor_hse_records` (HSE) when Permanent Contractors is deactivated and purged (docs/modules/permanent-contractors.md, open question 6): Sprint 2, task 4. -- Closed 2026-10-02: dependent records follow their subject, see Decided, Grace period and purge.
+3. `audit_log` entries holding personal data from a purged module (docs/access-model.md, open question 5; docs/schema/core.md, open question 1): Sprint 2, task 4. -- Closed 2026-10-02: the audit log holds no personal data as values, see docs/schema/core.md, Personal data in the audit log.
 4. Offboarding of a whole client (all modules, Visitors and the core): BACKLOG.md, IDEA-024.
 
 ## Links
@@ -69,4 +80,4 @@ Registry candidates, all deferred; none is seeded until its idea is promoted:
 - docs/schema/core.md
 - docs/access-model.md
 - docs/modules/visitors.md
-- BACKLOG.md, IDEA-011, IDEA-012, IDEA-018, IDEA-019, IDEA-020, IDEA-021, IDEA-024
+- BACKLOG.md, IDEA-011, IDEA-012, IDEA-018, IDEA-019, IDEA-020, IDEA-021, IDEA-024, IDEA-025

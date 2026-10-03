@@ -1,6 +1,6 @@
 # ATRIUM: Backlog
 
-Last updated: 2026-10-01
+Last updated: 2026-10-02
 
 How to read this file:
 - Decided items are approved by the owner. Proposed items are recommendations awaiting the owner's decision. Open items are unanswered questions.
@@ -47,7 +47,7 @@ Rejected ideas stay listed so they are not proposed again.
 - [IDEA-022] Audit log read access for `site-responsibles`, limited to their own site. In v1 only `platform_admins` (all rows) and `client-admins` (their own client) read the core audit log (decided 2026-09-29, docs/schema/core.md) | module: general | source: 2026-09-29, session 13 | status: proposed
 - [IDEA-023] Merge duplicate visitors of one client: combine two rows of the same person (visits, compliance records, history) into one. Duplicates can appear because email is optional and matching without email waits for the sensitive-data decisions (docs/schema/core.md, Visitor identity) | module: visitors | source: 2026-09-29, session 13 | status: proposed
 - [IDEA-024] Offboarding of a whole client at the end of the contract: what happens to all modules, to Visitors (which cannot be deactivated) and to the core (users, sites, audit log), in which order and after which period. Deactivating a single module is decided in docs/schema/activation.md (grace period, then purge) | module: general | source: 2026-09-30, session 14 | status: proposed
-- [IDEA-025] Monitoring of pg_cron jobs: a failed or skipped run of the retention job (and later the module purge) is visible only in `cron.job_run_details`. Alert `platform_admins` when a run fails or does not happen, for example with a check from Inngest | module: general | source: 2026-10-01, session 16 | status: proposed
+- [IDEA-025] Monitoring of pg_cron jobs: a failed or skipped run of the pg_cron jobs (visitor retention, audit log retention, module purge; decided 2026-10-02, docs/schema/core.md and docs/schema/activation.md) is visible only in `cron.job_run_details`. Alert `platform_admins` when a run fails or does not happen, for example with a check from Inngest | module: general | source: 2026-10-01, session 16 | status: proposed
 
 ## Open questions
 

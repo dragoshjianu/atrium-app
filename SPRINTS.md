@@ -1,6 +1,6 @@
 # ATRIUM: Sprints
 
-Last updated: 2026-10-01
+Last updated: 2026-10-02
 
 Conventions:
 - A sprint has a goal, a start date and tasks with a status. It closes when the goal is met, or after at most 2 weeks, after which it is re-planned.
@@ -82,7 +82,7 @@ Started: 2026-09-29
 - [x] Core schema: `clients`, `sites` (with time zone), users, site membership, module activation, audit log; how timestamps are stored; validate working hypotheses 1-5 (project instructions, Ipoteze de lucru). Done 2026-09-29, session 13: docs/schema/core.md (commit 48bb4d1)
 - [x] Module/feature activation schema: IDEA-011, IDEA-012, IDEA-018 (feature registry); access-model.md open question 7 (module deactivation). Done 2026-09-30, session 14: docs/schema/activation.md (commit abfb53b)
 - [x] Visitors schema: `visitors`, `visit_participants`, `visit_types`, `badge_code`, a per-arrival table for multi-day visits; IDEA-013's link token; the host-approval and multi-day state model (visitors.md, Check-in order). Done 2026-09-30, session 15: docs/schema/visitors.md (commit e58801b)
-- [ ] Sensitive-data decisions, decision by decision: document number protection (visitors.md open question 5), `delete_after`/anonymization trigger (open question 6), phone/vehicle-plate retention (open question 7); grace period length and cross-module data at purge (activation.md open questions 1-2, permanent-contractors.md open question 6); personal data in `audit_log` (core.md open question 1, activation.md open question 3, access-model.md open question 5, permanent-contractors.md open question 2). Part 1 done 2026-10-01, session 16: visitors.md open questions 5-7 (commit 81e07e5).
+- [x] Sensitive-data decisions, decision by decision: document number protection (visitors.md open question 5), `delete_after`/anonymization trigger (open question 6), phone/vehicle-plate retention (open question 7); grace period length and cross-module data at purge (activation.md open questions 1-2, permanent-contractors.md open question 6); personal data in `audit_log` (core.md open question 1, activation.md open question 3, access-model.md open question 5, permanent-contractors.md open question 2). Part 1 done 2026-10-01, session 16: visitors.md open questions 5-7 (commit 81e07e5). Part 2 done 2026-10-02, session 17: personal data in `audit_log` (docs/schema/core.md), grace period and cross-module data at purge (docs/schema/activation.md).
 - [ ] NDA/induction text and version storage (compliance.md open question 4, hse.md open question 7)
 - [ ] IDEA-016: `client-admins` create visits at any site of their client (access-model.md open question 3)
 - [ ] Module settings storage: where client settings with per-site overrides live (automatic check-out time, working hours, host-approval waiting period, number retention, retention R), before the first migration (docs/schema/visitors.md open question 1)

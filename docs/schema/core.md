@@ -1,7 +1,7 @@
 # Schema: platform core
 
 Status: draft
-Last updated: 2026-09-30
+Last updated: 2026-10-02
 
 Decisions only, no SQL yet (schema-first). Covers the core tables listed in docs/access-model.md, Decided, "Platform core vs. modules". Module tables are decided in their own sheets (docs/modules/) and follow the conventions set here.
 
@@ -47,9 +47,9 @@ Visitor identity (working hypothesis 5, structural part)
 - Visitors are unique per client, never across clients: the same person visiting two clients is two unrelated rows, since each client is a separate controller under GDPR.
 - Email is optional in the database, with a partial unique index `UNIQUE (client_id, email_normalized) WHERE email IS NOT NULL`, consistent with docs/modules/visitors.md, Decided. Whether email is required is set per visit type and checked on the server, not by NOT NULL.
 - `email_normalized` is lowercase and trimmed, with no provider-specific rules (no Gmail dot or plus-alias handling).
-- A change of email updates the same row; the old value stays in the audit log.
-- Email is not a security key: the blacklist cannot rely on it alone. Matching visitors without email, and any matching on the identity document, belongs to the sensitive-data decisions (Sprint 2, task 4). Until then a visitor with no email and no document match gets a new row.
-- The identity-document policy, the rest of working hypothesis 5, is Sprint 2, task 4.
+- A change of email updates the same row. The audit log records that the email changed, not the old or the new value (changed 2026-10-02, see Audit log, Personal data in the audit log).
+- Email is not a security key: the blacklist cannot rely on it alone. Matching visitors without email, and any matching on the identity document, belongs to the sensitive-data decisions (Sprint 2, task 4). Until then a visitor with no email and no document match gets a new row. Document matching was decided 2026-10-01: a keyed hash of the number (docs/modules/visitors.md, Protection of the number).
+- The identity-document policy, the rest of working hypothesis 5, was decided 2026-10-01 (docs/modules/visitors.md, Identity documents and Protection of the number; docs/schema/visitors.md, `visitor_identity_documents`).
 
 Value lists (working hypothesis 5, codes instead of free text)
 
@@ -71,10 +71,18 @@ Timestamps
 Audit log
 
 - One generic, append-only table: `audit_log (id bigint identity, occurred_at timestamptz, client_id, site_id, actor_user_id, actor_kind, action, entity_table, entity_id, changes jsonb)`. Partitioning by month can come later if volume needs it.
-- Append-only: no UPDATE or DELETE from the application, not even by `platform_admins` (privileges revoked, plus a blocking trigger). The only exception will be the controlled mechanism decided for retention and GDPR erasure (see Open questions).
+- Append-only: no UPDATE or DELETE from the application, not even by `platform_admins` (privileges revoked, plus a blocking trigger). The only exception is the retention job, which deletes entries by age; no entry is ever updated (decided 2026-10-02, see Personal data in the audit log).
 - Written by generic triggers on audited tables (data changes) and by explicit inserts from functions for business events (module activation, host approval or refusal). `actor_kind` is `platform_admin`, `client_user` or `system` (background jobs, automatic check-out).
-- Two explicit exceptions to the rules above: no foreign keys to the entities it describes (the log outlives them, so `entity_id` and `site_id` are plain values), and `client_id` is nullable in this table only, for platform-level events with no client.
+- Two explicit exceptions to the rules above: no foreign keys to the entities it describes or to the acting user (the log outlives them, so `entity_id`, `site_id` and `actor_user_id` are plain values, and a user account can be deleted; `actor_user_id` added 2026-10-02), and `client_id` is nullable in this table only, for platform-level events with no client.
 - Read access in v1: `platform_admins` all rows, `client-admins` the rows of their own client, no other group.
+
+Personal data in the audit log (decided 2026-10-02, Sprint 2, task 4; closes open question 1)
+
+- `changes` holds values only for the columns in the audited table's allowlist: states, dates, codes, foreign keys, `anonymized_at` and similar. For any other changed column it holds only the column name. Personal data (names, email, phone, company, vehicle plate, free text, `number_hmac`) is never in an allowlist, so the log never holds personal data as values. A new column stays masked until it is added to the allowlist.
+- The allowlist is passed to the generic trigger as arguments (`TG_ARGV`) in the migration that creates the trigger. It is not a configuration table; a change goes through a migration.
+- Erasure needs no change to the log: anonymizing or deleting a person leaves entries that hold only the names of changed columns and plain identifiers. The anonymization itself is recorded the same way, with `actor_kind = system`.
+- Retention: entries are kept 24 months, a platform constant, not configurable per client in v1, subject to the legal review (docs/modules/visitors.md, open question 4). A daily pg_cron job calls one `SECURITY DEFINER` function that deletes older entries and writes one `system` entry with the number of rows deleted. With monthly partitioning later, the delete becomes dropping a partition.
+- Module purge (docs/schema/activation.md, Grace period and purge): while the purge function runs, the generic triggers write no per-row entries; the function writes one `system` entry per table with the number of rows deleted. The suppression is a transaction-local flag that the trigger honors only when `current_user` is the role that owns the purge function, so the application cannot hide changes by setting it. The retention jobs stay audited per entity.
 
 Platform support access
 
@@ -90,7 +98,7 @@ None.
 
 ## Open questions
 
-1. Personal data in audit entries (masking in `changes`, retention, conflict with the right to erasure): Sprint 2, task 4, together with docs/access-model.md, open question 5.
+1. Personal data in audit entries (masking in `changes`, retention, conflict with the right to erasure): Sprint 2, task 4, together with docs/access-model.md, open question 5. -- Closed 2026-10-02: see Decided, Personal data in the audit log.
 2. The visitor's company as free text or a `companies` table? -- Closed 2026-09-30: free text, no `companies` table (docs/schema/visitors.md).
 
 ## Links

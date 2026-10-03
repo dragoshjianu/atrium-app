@@ -1,7 +1,7 @@
 # Schema: Visitors
 
 Status: draft
-Last updated: 2026-10-01
+Last updated: 2026-10-02
 
 Decisions only, no SQL yet (schema-first). Follows the conventions in docs/schema/core.md (client ownership, value lists, timestamps, audit log). Implements docs/modules/visitors.md, Decided, and closes docs/schema/core.md, open question 2.
 
@@ -25,6 +25,7 @@ Tables
 - Email rules as in docs/schema/core.md, Visitor identity.
 - `preferred_language` is text with no CHECK until the UI languages are decided (BACKLOG.md, open question 8).
 - `last_activity_at` (`timestamptz`) replaces `delete_after` (decided 2026-10-01, Sprint 2, task 4). Triggers on the visit tables keep it at the latest of the visitor's last activity and the end of the last day of their visits. The retention job computes the deadline from it and the current retention setting (docs/modules/visitors.md, Retention and anonymization).
+- Anonymizing a visitor also deletes their `visitor_hse_records` (HSE), with the same result as a deletion, since anonymization does not cascade (decided 2026-10-02, docs/schema/activation.md, Grace period and purge).
 
 Company (closes docs/schema/core.md, open question 2)
 
