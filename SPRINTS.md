@@ -101,7 +101,7 @@ Retro:
 
 Goal: build and test the first slice (core, activation, Visitors settings, Visitors) as migrations on the local Supabase stack, with pgTAP RLS tests and a dev seed, and push each unit to `atrium-dev`.
 Started: 2026-10-06
-Planned: session 20, 2026-10-04 to 2026-10-06 (commit pending)
+Planned: session 20, 2026-10-04 to 2026-10-06 (commit 38b9591)
 
 Build rules (owner decisions 2026-10-04 to 2026-10-06, session 20; `CLAUDE.md` carries them as working rules and points here as the source):
 - Migrations: Supabase CLI with the local Docker stack. `supabase db reset` and `supabase test db` run locally; `supabase db push` then applies the migration to `atrium-dev`. The CLI is installed globally at a pinned version until the Next.js scaffold, then moved to a devDependency. The owner runs `supabase login` and `supabase link` in his own terminal; no access token or database password passes through Claude Code or the chat. A push runs only after a passing local reset and test run, a migration committed and pushed to Git, and an owner-approved `supabase db push --dry-run`; it is followed by `supabase migration list`. Every table enables RLS and sets its grants explicitly in its own migration; the `ensure_rls` event trigger on `atrium-dev` is a safety net, not a dependency. After each push a read-only query confirms that no table in `public` has RLS disabled. Fallback if Docker does not run: push directly, with tests in transactions that end in ROLLBACK.
