@@ -1,6 +1,6 @@
 # ATRIUM: Sprints
 
-Last updated: 2026-10-03
+Last updated: 2026-10-06
 
 Conventions:
 - A sprint has a goal, a start date and tasks with a status. It closes when the goal is met, or after at most 2 weeks, after which it is re-planned.
@@ -10,11 +10,11 @@ Conventions:
 
 ## Current sprint
 
-None. Sprint 2 closed 2026-10-03; Sprint 3 (Build) is planned in session 20.
+Sprint 3, Build (see the Sprint log).
 
 ## Planned sprints
 
-- Sprint 3, Build: planned in session 20 (migration workflow, RLS tests, dev seed, migration order, the rule for changes during the build).
+- Deferred to the first optional-module migration (Compliance/HSE; owner decision 2026-10-06, session 20): the module purge function and its pg_cron job (nothing optional exists to purge in the first slice), and the deletion of `visitor_hse_records` in visitor anonymization (an HSE table).
 - Build strategy (owner decision 2026-10-03): slice by slice, not the whole schema first. The first migration is core + activation + module settings + Visitors; every other module gets its schema session right before its own migration. Schema-first still applies per unit: no migration without its complete schema.
 - Re-planned from Sprint 2: NDA/induction text and version storage (compliance.md open question 4, hse.md open question 7, docs/schema/visitors.md open question 3 for BACKLOG.md IDEA-014), before the Compliance/HSE migration.
 
@@ -96,3 +96,28 @@ Retro:
 - Change: every repo edit, the commit hash included, goes through the Edit tool, never `sed -i`; a Linux dry-run does not reproduce Git Bash.
 - Change: check the task named in a session's opening message against the hand-off's next steps before writing any prompt; in session 19 an extract was first prepared for the wrong task, and the owner caught it.
 - Change: the sprint goal mixed the schema the first migration needs with the schema of optional modules; the slice-by-slice strategy (Planned sprints) separates them, and the NDA/induction task moved out.
+
+### Sprint 3, Build
+
+Goal: build and test the first slice (core, activation, Visitors settings, Visitors) as migrations on the local Supabase stack, with pgTAP RLS tests and a dev seed, and push each unit to `atrium-dev`.
+Started: 2026-10-06
+Planned: session 20, 2026-10-04 to 2026-10-06 (commit pending)
+
+Build rules (owner decisions 2026-10-04 to 2026-10-06, session 20; `CLAUDE.md` carries them as working rules and points here as the source):
+- Migrations: Supabase CLI with the local Docker stack. `supabase db reset` and `supabase test db` run locally; `supabase db push` then applies the migration to `atrium-dev`. The CLI is installed globally at a pinned version until the Next.js scaffold, then moved to a devDependency. The owner runs `supabase login` and `supabase link` in his own terminal; no access token or database password passes through Claude Code or the chat. A push runs only after a passing local reset and test run, a migration committed and pushed to Git, and an owner-approved `supabase db push --dry-run`; it is followed by `supabase migration list`. Every table enables RLS and sets its grants explicitly in its own migration; the `ensure_rls` event trigger on `atrium-dev` is a safety net, not a dependency. After each push a read-only query confirms that no table in `public` has RLS disabled. Fallback if Docker does not run: push directly, with tests in transactions that end in ROLLBACK.
+- RLS tests: pgTAP through `supabase test db`, in `supabase/tests/database/`, one file per migration unit (`0010_core_foundation.test.sql` to `0070_jobs.test.sql`) plus `0000_invariants.test.sql`, which checks every table in `public` from the catalog: RLS enabled, a fixed `search_path` on every `SECURITY DEFINER` function, no grant to `anon`. Test accounts are created inside the tests with fixed UUIDs and disappear at rollback, through own helpers in a `tests` schema (`tests.create_user`, `tests.authenticate_as`, `tests.clear_auth`), no external package. Actors in every unit: a platform admin without a support session, with an active one and with an expired one; a client-admin; a client-admin who is also a member of one site; a site-responsible, a host and an hse account; the reception and security accounts; a user of another client; a member of another site of the same client. A passing `supabase test db` gates the commit of a migration and its push; a migration without its test file is not committed. Application tests (Vitest) come with the Next.js scaffold.
+- Dev seed: reference data (the module registry, later the feature registry) lives in migrations and reaches every environment. Dev data lives only in `supabase/seed.sql`, is never pushed (no `--include-seed`) and no test depends on it. Content: client A with two sites (`Europe/Brussels`, `Europe/Bucharest`) and client B with one site; one account per test actor, with fixed UUIDs and `.test` emails; one local-only password, noted in a comment in the file; a local platform admin; Visitors catalogs and visits in several states (future, ongoing, multi-day, cancelled), added with the Visitors units. The seed disables no trigger and does not use `session_replication_role`. No real personal data, ever. Nothing is seeded on `atrium-dev`: the owner adds his own platform admin there with direct SQL; client data on `atrium-dev` is created through the application once it exists.
+- Migration order: seven units, one migration each, created with `supabase migration new`: 1 `core_foundation`, 2 `core_identity`, 3 `activation`, 4 `visitor_settings`, 5 `visitors_people`, 6 `visitors_visits`, 7 `jobs` (content in the tasks below). One unit is one commit (migration, its test file and the seed increment) and is pushed to `atrium-dev` after the unit, not at the end of the slice.
+- Changes during the build, in three classes. Class 1, an implementation detail the docs do not fix and that changes no behavior, access or data (index, constraint and internal function names, column order, performance indexes): Claude Code decides and notes it in the migration comment; the docs do not change. Class 2, a deviation from a Decided item or a gap that affects behavior, access or data, including a Proposed item or an open question a unit depends on: the work stops for an owner decision in chat; then the doc and the migration change in the same commit, the doc first, and the Decided line gets "(changed YYYY-MM-DD, Sprint 3, unit N)". Class 3, a new idea: BACKLOG.md, TODO / Ideas, status proposed, not built. Each unit starts by listing its class 2 items and deciding them before any SQL. A migration pushed to `atrium-dev` is never edited; a fix is a new migration.
+- Line endings (BACKLOG.md, IDEA-009, approved 2026-10-06): a `.gitattributes` with `* text=auto eol=lf` and explicit `binary` for `*.png`, `*.jpg`, `*.ico`, `*.woff2` and `*.pdf`, as task 1, before `supabase init`. The `eol` attribute overrides `core.autocrlf` for text files; the global Git configuration stays unchanged. After task 1 the working copies of SPRINTS.md and BACKLOG.md are LF: check `git ls-files --eol` before any expectation about line endings.
+
+- [ ] 1. `.gitattributes` (IDEA-009), dry-run first on a test repo with CRLF working copies and `core.autocrlf=true`. Expected: `git add --renormalize .` stages nothing; the six CRLF working copies (BACKLOG.md, README.md, SPRINTS.md, docs/access-model.md, docs/modules/permanent-contractors.md, docs/modules/visitors.md) are rewritten as LF from a clean HEAD without content changes; `git ls-files --eol` shows `i/lf w/lf attr/text=auto eol=lf` for every text file.
+- [ ] 2. Install the `supabase` skill (BACKLOG.md, Backlog 1) and add `CLAUDE.md` with the build rules above (Backlog 2, first part).
+- [ ] 3. Tooling, no migration: check that Docker Desktop runs; install the Supabase CLI at a pinned version; `supabase init`, `supabase start`; the owner runs `supabase login` and `supabase link` to `atrium-dev` (Backlog 2, second part).
+- [ ] 4. Unit 1 `core_foundation`: required extensions, the platform constants, `audit_log` (append-only: privileges revoked and a blocking trigger), the generic audit trigger with its allowlist in `TG_ARGV`, the ownership immutability trigger; tests `0000_invariants` and `0010`.
+- [ ] 5. Unit 2 `core_identity`: `clients`, `sites` (time zone validation), `users`, `platform_admins` (exclusivity trigger), `site_members`, `site_shared_accounts`, `support_access_sessions`, the RLS helpers (`is_platform_admin`, `is_client_admin`, `current_client_id`, `current_site_id`, `has_support_access`) and the policies. Class 2 before any SQL: the schema that holds the `SECURITY DEFINER` functions, so that they are not exposed as RPC through the Data API. The first push also verifies the 42501 fact (BACKLOG.md, Technical notes, Infrastructure).
+- [ ] 6. Unit 3 `activation`: `modules` with the seven codes, `features` (empty), `client_modules` (mandatory-module trigger), `feature_activations` (`toggle_level` trigger), `is_module_active`, `module_purge_deadline`; no purge function and no purge job (Planned sprints).
+- [ ] 7. Unit 4 `visitor_settings`: `visitor_client_settings`, `visitor_site_settings`, the trigger on `clients`, the shorten-only retention trigger, `visitor_site_effective_settings`.
+- [ ] 8. Unit 5 `visitors_people`: `visit_types`, `host_refusal_reasons`, `visitors`, `visitor_identity_documents`.
+- [ ] 9. Unit 6 `visitors_visits`: `visits` (host-on-site trigger, IDEA-016 policies), `visit_participants`, `visit_arrivals`, `participant_refusals`, `participant_access_tokens`, the `last_activity_at` triggers. Class 2 before any SQL: the two Proposed items of docs/schema/visitors.md (`checkout_method` values; no RLS policy on `participant_access_tokens`).
+- [ ] 10. Unit 7 `jobs`: pg_cron jobs for audit log retention, Visitors retention and anonymization (without `visitor_hse_records`, Planned sprints) and the automatic check-out.
