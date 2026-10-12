@@ -1,6 +1,6 @@
 # ATRIUM: Backlog
 
-Last updated: 2026-10-12
+Last updated: 2026-10-13
 
 How to read this file:
 - Decided items are approved by the owner. Proposed items are recommendations awaiting the owner's decision. Open items are unanswered questions.
@@ -12,7 +12,7 @@ How to read this file:
 In intended order of execution.
 
 1. Install the `supabase` skill from the already downloaded supabase/agent-skills archive, before the first migration. Done 2026-10-12 (SPRINTS.md, Sprint 3 task 2).
-2. Add `CLAUDE.md` to the repo, run `supabase init` and link the local project to `atrium-dev`, before the first migration. `CLAUDE.md` done 2026-10-12 (SPRINTS.md, Sprint 3 task 2); `supabase init` and the link are Sprint 3 task 3.
+2. Add `CLAUDE.md` to the repo, run `supabase init` and link the local project to `atrium-dev`, before the first migration. `CLAUDE.md` done 2026-10-12 (SPRINTS.md, Sprint 3 task 2); `supabase init` and the link done 2026-10-12 (SPRINTS.md, Sprint 3 task 3).
 3. Write the custom skills `supabase-schema-review` and group-based RLS, after open questions 3 to 5 are answered and the first migrations are tested.
 4. Scaffold the Next.js app after the schema is approved.
 5. Rotate all API keys at the end of the project (owner's rule: no immediate rotation after an accidental exposure).
@@ -49,6 +49,7 @@ Rejected ideas stay listed so they are not proposed again.
 - [IDEA-024] Offboarding of a whole client at the end of the contract: what happens to all modules, to Visitors (which cannot be deactivated) and to the core (users, sites, audit log), in which order and after which period. Deactivating a single module is decided in docs/schema/activation.md (grace period, then purge) | module: general | source: 2026-09-30, session 14 | status: proposed
 - [IDEA-025] Monitoring of pg_cron jobs: a failed or skipped run of the pg_cron jobs (visitor retention, audit log retention, module purge; decided 2026-10-02, docs/schema/core.md and docs/schema/activation.md) is visible only in `cron.job_run_details`. Alert `platform_admins` when a run fails or does not happen, for example with a check from Inngest | module: general | source: 2026-10-01, session 16 | status: proposed
 - [IDEA-026] Confirmation before lowering a retention: when `client-admins` or `site-responsibles` lower a retention setting (R, number retention), the interface shows how many visitors, visits or documents the next daily job will anonymize or clear, and asks for an explicit confirmation, since the effect cannot be undone (settings storage decided 2026-10-03, docs/schema/core.md, Module settings) | module: visitors | source: 2026-10-03, session 18 | status: proposed
+- [IDEA-027] Deny Claude Code reading `supabase/.temp/start-secrets`: `supabase start` (CLI 2.120.0) writes this file, by its name the generated secrets of the local stack (content not inspected). Git ignores `supabase/.temp/`, but the deny rules in `.claude/settings.json` cover only `.env` files. A rule must not block the rest of `supabase/.temp/` (project ref, versions) and is tested like the `.env` rules | module: general | source: 2026-10-12, session 23 | status: proposed
 
 ## Open questions
 
@@ -75,6 +76,14 @@ Tags: Fact = verified from documentation or a test. Proposed = recommendation, n
 - Fact: "Automatically expose new tables" was left unchecked at project creation. Its effect is not yet verified. Verify on the first migration: a table without explicit grants must return error 42501 from the Data API.
 - Fact: only publishable and secret API keys are in use. The legacy `anon` and `service_role` keys were disabled on 2026-09-20 (the documentation says this is reversible). Connection test after disabling: real key HTTP 200, fake key HTTP 401.
 - Fact: the Free plan pauses inactive projects after one week, allows 2 active projects and offers no downloadable backups.
+
+### Supabase CLI and local stack
+
+- Fact: Supabase CLI 2.120.0 (released 2026-10-06), installed 2026-10-12 from `supabase_2.120.0_windows_amd64.zip`, its sha256 checked against the release `checksums.txt`, into `C:\Dev Hub\Utilitaries\supabase-2.120.0\` (`supabase.exe`, `supabase-go.exe`). It is not on PATH: commands call it by full path (Git Bash: `/c/Dev Hub/Utilitaries/supabase-2.120.0/supabase.exe`), so an upgrade is a visible path change. `db query` and `db advisors` are present.
+- Fact: Docker Desktop 29.3.1 with the WSL2 backend. `supabase start` (2026-10-12) brought up ten containers, all running, without `vector` and `logflare` because local analytics is off.
+- Fact: local analytics is off (`[analytics] enabled = false` in `supabase/config.toml`, commit 74e8720). On Windows it needs the Docker daemon exposed on `tcp://localhost:2375` (Supabase CLI documentation); that port stays closed (checked 2026-10-12). Studio's local log explorer is not available.
+- Fact: the CLI is logged in with a scoped personal access token, created 2026-10-12 with a 30-day expiry: project `atrium-dev` only, read access to Project Settings, API Keys and API Key Secrets, the permissions `supabase link` needs. API Key Secrets read lets the token read the project's secret key. A token cannot be changed after creation, so a later command that needs another permission (for example Migrations or Database) gets a new token. The browser flow of `supabase login` creates a classic token with access to the whole account. On Windows the CLI keeps the token in Windows Credential Manager (`cmdkey` target `Supabase CLI:supabase`), not in `%USERPROFILE%\.supabase\access-token`.
+- Fact: `supabase link` (2026-10-12) warned that `atrium-dev` was COMING_UP instead of Active Healthy; the Free plan pauses inactive projects. Check the status before the first push.
 
 ### Environment variables
 
