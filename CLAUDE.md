@@ -1,0 +1,80 @@
+# ATRIUM: instructions for Claude Code
+
+ATRIUM is a B2B visitor and contractor management platform (Next.js, TypeScript, Supabase). This file holds the working rules for every Claude Code session in this repo. The owner plans the work in a separate chat and sends task files; Claude Code carries them out.
+
+## Precedence and sources
+
+- This file and the build rules in SPRINTS.md take precedence over the skills in `.claude/skills/`. Skills are reference material, not project rules.
+- A task file from the owner may state an explicit exception to a rule here. The exception applies to that task only.
+- Source of the build rules: SPRINTS.md, Sprint 3, "Build rules". This file carries them in short form; on any conflict SPRINTS.md wins.
+- State and decisions live in the repo: SPRINTS.md (sprints and tasks), BACKLOG.md (backlog, ideas, technical notes) and docs/ (modules and schema). Read them instead of relying on memory.
+
+## Scope
+
+- Do exactly the steps of the task file or prompt, in order. No extra files, refactors, installs or commands.
+- If a step fails or its output differs from the expected value, stop, show the raw output and wait. Do not repair, retry or try another route.
+- If a command is denied or blocked, do not reword it and do not reach the same result another way. Report it; the owner decides.
+
+## Editing files
+
+- Change an existing file only with the Edit tool, commit hashes included.
+- Create a file with the Write tool only when the task names it as new. This includes the empty file that `supabase migration new` creates: fill it once with Write, then change it only with Edit.
+- Never modify a repo file with `sed -i`, `awk -i inplace`, shell redirection (`>`, `>>`), `tee`, `Set-Content`, `Add-Content` or `Out-File`.
+- Exception, only when a task says so: third-party files (skills) are copied byte for byte from their archive and checked against the sha256 values in the task. They are never retyped.
+- Repo files are in English. Line endings are LF (`.gitattributes`: `* text=auto eol=lf`). Run `git ls-files --eol` before any expectation about line endings. Do not change the Git configuration (`core.autocrlf` stays as it is).
+
+## Git
+
+- Commit only when the task says so, with exactly the message it gives.
+- No trailer of any kind in a commit message: no `Co-Authored-By`, no `Claude-Session`, no "Generated with" line. The subject line only.
+- Never force-push, never amend or rebase a pushed commit, never skip hooks with `--no-verify`.
+- Gates are chained with `&&` before `git commit` and `git push` and fail closed: a failing gate stops the chain and nothing after it runs.
+
+## Output and secrets
+
+- Show command output raw and unchanged. A summary is not evidence and never replaces the raw output.
+- Never put a key, token or password in a file, a prompt or the output.
+- Do not read `.env` or `.env.*` files; only `.env.example` may be read (`.claude/settings.json` denies the rest).
+- Do not write to the Claude Code memory directory (`~/.claude/projects/<project>/memory/`); auto memory is off in `.claude/settings.json`. Project knowledge goes into the repo through a task.
+- Read-only extracts that copy repo files or repo state outside the repo are run by the owner in his own terminal, not by Claude Code.
+
+## Documents
+
+- Documents separate Decided, Proposed (unconfirmed) and Open questions. Nothing moves to Decided without the owner's approval in chat.
+- New ideas go to BACKLOG.md, TODO / Ideas, with status proposed. Only the owner promotes them. Rejected ideas stay listed.
+- Pricing is deferred: do not propose tiers, prices or plan limits.
+
+## Build rules, short form (source: SPRINTS.md, Sprint 3)
+
+Migrations
+- Supabase CLI with the local Docker stack. The CLI is installed globally at a pinned version until the Next.js scaffold, then moved to a devDependency. If Docker does not run, stop and report; SPRINTS.md describes the fallback.
+- Seven units, in order, one migration each, created with `supabase migration new` and written by hand: `core_foundation`, `core_identity`, `activation`, `visitor_settings`, `visitors_people`, `visitors_visits`, `jobs`.
+- One unit is one commit: the migration, its test file and the seed increment. A migration without its test file is not committed.
+- Every table enables RLS and sets its grants explicitly in its own migration. The `ensure_rls` event trigger on `atrium-dev` is a safety net, not a dependency.
+- A migration pushed to `atrium-dev` is never edited; a fix is a new migration.
+
+Remote project `atrium-dev`
+- The owner runs `supabase login` and `supabase link` in his own terminal. No access token or database password passes through Claude Code.
+- `supabase db push` runs only when the task says so, after a passing local `supabase db reset` and `supabase test db`, the migration committed and pushed to Git, and an owner-approved `supabase db push --dry-run`. Then `supabase migration list`, then a read-only query that confirms no table in `public` has RLS disabled.
+- `supabase db reset` is local only, never with `--linked` or `--db-url`. Never `--include-seed`.
+
+Tests
+- pgTAP through `supabase test db`, in `supabase/tests/database/`: `0000_invariants.test.sql` (every table in `public`: RLS enabled, a fixed `search_path` on every `SECURITY DEFINER` function, no grant to `anon`) and one file per unit, `0010_core_foundation.test.sql` to `0070_jobs.test.sql`.
+- Test accounts are created inside the tests with fixed UUIDs, through own helpers in a `tests` schema (`tests.create_user`, `tests.authenticate_as`, `tests.clear_auth`); no external package. The list of actors is in SPRINTS.md.
+- A passing `supabase test db` gates the commit of a migration and its push.
+
+Seed
+- Reference data lives in migrations. Dev data lives only in `supabase/seed.sql`, is never pushed and no test depends on it. No real personal data, ever. The seed disables no trigger and does not use `session_replication_role`.
+
+Changes during the build
+- Class 1, an implementation detail the docs do not fix and that changes no behavior, access or data: decide it and note it in the migration comment.
+- Class 2, a deviation from a Decided item, or a gap, Proposed item or open question that affects behavior, access or data: stop and ask the owner. After the decision, the doc and the migration change in the same commit, the doc first, and the Decided line gets "(changed YYYY-MM-DD, Sprint 3, unit N)".
+- Class 3, a new idea: BACKLOG.md, TODO / Ideas, status proposed. It is not built.
+- Each unit starts by listing its class 2 items; they are decided before any SQL.
+
+## Overrides of the `supabase` skill
+
+- The skill's "Option B" workflow does not apply: do not iterate schema changes with `supabase db query` or MCP `execute_sql`, do not generate migrations with `supabase db pull`, never use `apply_migration`. Migrations are written by hand, as above.
+- The Supabase MCP server is not used in this project: do not create `.mcp.json`, do not connect it, ignore the skill's MCP fallbacks.
+- Do not open issues or pull requests on external repositories, including the skill's feedback flow, and do not post project details to external services.
+- The skill's security checklist and its advice to check the current Supabase documentation do apply.

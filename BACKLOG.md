@@ -1,6 +1,6 @@
 # ATRIUM: Backlog
 
-Last updated: 2026-10-06
+Last updated: 2026-10-12
 
 How to read this file:
 - Decided items are approved by the owner. Proposed items are recommendations awaiting the owner's decision. Open items are unanswered questions.
@@ -11,8 +11,8 @@ How to read this file:
 
 In intended order of execution.
 
-1. Install the `supabase` skill from the already downloaded supabase/agent-skills archive, before the first migration.
-2. Add `CLAUDE.md` to the repo, run `supabase init` and link the local project to `atrium-dev`, before the first migration.
+1. Install the `supabase` skill from the already downloaded supabase/agent-skills archive, before the first migration. Done 2026-10-12 (SPRINTS.md, Sprint 3 task 2).
+2. Add `CLAUDE.md` to the repo, run `supabase init` and link the local project to `atrium-dev`, before the first migration. `CLAUDE.md` done 2026-10-12 (SPRINTS.md, Sprint 3 task 2); `supabase init` and the link are Sprint 3 task 3.
 3. Write the custom skills `supabase-schema-review` and group-based RLS, after open questions 3 to 5 are answered and the first migrations are tested.
 4. Scaffold the Next.js app after the schema is approved.
 5. Rotate all API keys at the end of the project (owner's rule: no immediate rotation after an accidental exposure).
@@ -87,7 +87,8 @@ Tags: Fact = verified from documentation or a test. Proposed = recommendation, n
 
 - Fact: `.claude/settings.json` denies `Read(.env)` and `Read(.env.*)` and carves out `Read(!.env.example)`. Verified: the Read tool refused `.env.local` and read `.env.example`.
 - Fact: PowerShell `Get-Content` on `.env.local` was also blocked, but the message referred to allowed working directories, so the deny rule as the cause is not proven. OS-level sandbox availability on Windows is not verified.
-- Fact: 19 skills are installed in `.claude/skills/`: 18 from Jeffallan/claude-skills (main) and `supabase-postgres-best-practices` from supabase/agent-skills (main), copied on 2026-09-19 and not pinned to a version. The `supabase` skill is downloaded but not installed. `architecture-designer` includes an ADR template in `references/adr-template.md`.
+- Fact: 20 skills are installed in `.claude/skills/`: 18 from Jeffallan/claude-skills (main), copied on 2026-09-19, and two from supabase/agent-skills, both from the archive `agent-skills-main.zip` whose zip comment names commit `8331f91` (2026-08-12): `supabase-postgres-best-practices`, copied on 2026-09-19, and `supabase`, copied byte for byte on 2026-10-12 (four files, checked by sha256 against that commit). None is pinned or updated automatically. The `supabase` skill's frontmatter says version 0.1.2 while its CHANGELOG reaches 0.1.7, so the commit is the reference. `architecture-designer` includes an ADR template in `references/adr-template.md`.
+- Fact: `CLAUDE.md` at the repo root (added 2026-10-12) holds the working rules for Claude Code and the build rules in short form; SPRINTS.md, Sprint 3, stays the source of the build rules. It overrides the `supabase` skill where the skill conflicts with the build rules: its migration workflow (`supabase db pull`, `apply_migration`) and its MCP server setup.
 
 ### Product and platform
 
