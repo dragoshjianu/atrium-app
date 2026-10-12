@@ -1,6 +1,6 @@
 # ATRIUM: Sprints
 
-Last updated: 2026-10-06
+Last updated: 2026-10-12
 
 Conventions:
 - A sprint has a goal, a start date and tasks with a status. It closes when the goal is met, or after at most 2 weeks, after which it is re-planned.
@@ -112,7 +112,7 @@ Build rules (owner decisions 2026-10-04 to 2026-10-06, session 20; `CLAUDE.md` c
 - Line endings (BACKLOG.md, IDEA-009, approved 2026-10-06): a `.gitattributes` with `* text=auto eol=lf` and explicit `binary` for `*.png`, `*.jpg`, `*.ico`, `*.woff2` and `*.pdf`, as task 1, before `supabase init`. The `eol` attribute overrides `core.autocrlf` for text files; the global Git configuration stays unchanged. After task 1 the working copies of SPRINTS.md and BACKLOG.md are LF: check `git ls-files --eol` before any expectation about line endings.
 
 - [x] 1. `.gitattributes` (IDEA-009), dry-run first on a test repo with CRLF working copies and `core.autocrlf=true`. Expected: `git add --renormalize .` stages nothing; the six CRLF working copies (BACKLOG.md, README.md, SPRINTS.md, docs/access-model.md, docs/modules/permanent-contractors.md, docs/modules/visitors.md) are rewritten as LF from a clean HEAD without content changes; `git ls-files --eol` shows `i/lf w/lf attr/text=auto eol=lf` for every text file. Done 2026-10-06, session 21: `.gitattributes` added; the six working copies were deleted and checked out again from the index, because `git checkout --` alone does not rewrite a working copy that Git considers unchanged (commit 3c1be33).
-- [ ] 2. Install the `supabase` skill (BACKLOG.md, Backlog 1) and add `CLAUDE.md` with the build rules above (Backlog 2, first part).
+- [x] 2. Install the `supabase` skill (BACKLOG.md, Backlog 1) and add `CLAUDE.md` with the build rules above (Backlog 2, first part). Done 2026-10-12, session 22: the four files of the `supabase` skill copied byte for byte from the archive (supabase/agent-skills commit `8331f91`); `CLAUDE.md` carries the working rules and the build rules in short form and overrides the skill's migration workflow and MCP setup; `.claude/settings.json` sets empty commit and PR attribution and turns auto memory off, and the `.env` deny rules were tested again after the change (commits 1be6951, 6b85ae7).
 - [ ] 3. Tooling, no migration: check that Docker Desktop runs; install the Supabase CLI at a pinned version; `supabase init`, `supabase start`; the owner runs `supabase login` and `supabase link` to `atrium-dev` (Backlog 2, second part).
 - [ ] 4. Unit 1 `core_foundation`: required extensions, the platform constants, `audit_log` (append-only: privileges revoked and a blocking trigger), the generic audit trigger with its allowlist in `TG_ARGV`, the ownership immutability trigger; tests `0000_invariants` and `0010`.
 - [ ] 5. Unit 2 `core_identity`: `clients`, `sites` (time zone validation), `users`, `platform_admins` (exclusivity trigger), `site_members`, `site_shared_accounts`, `support_access_sessions`, the RLS helpers (`is_platform_admin`, `is_client_admin`, `current_client_id`, `current_site_id`, `has_support_access`) and the policies. Class 2 before any SQL: the schema that holds the `SECURITY DEFINER` functions, so that they are not exposed as RPC through the Data API. The first push also verifies the 42501 fact (BACKLOG.md, Technical notes, Infrastructure).
