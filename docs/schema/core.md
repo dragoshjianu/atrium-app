@@ -1,7 +1,7 @@
 # Schema: platform core
 
 Status: draft
-Last updated: 2026-10-03
+Last updated: 2026-10-13
 
 Decisions only, no SQL yet (schema-first). Covers the core tables listed in docs/access-model.md, Decided, "Platform core vs. modules". Module tables are decided in their own sheets (docs/modules/) and follow the conventions set here.
 
@@ -75,13 +75,28 @@ Timestamps
 - `sites.time_zone` is validated against `pg_timezone_names` by a trigger on insert and update, since a CHECK cannot run a subquery.
 - A site's time zone can be corrected. This changes how recurring times are interpreted from then on, not past instants. The change is recorded in the audit log.
 
+Function placement (decided 2026-10-13, Sprint 3, unit 1; planned as a class 2 item of unit 2)
+
+- Functions that are not part of the API live in the schema `private`, which the Data API does not expose: platform constants, trigger functions and `SECURITY DEFINER` helpers. `public` holds the tables and only the functions chosen as RPC.
+- `EXECUTE` on each function in `private` is revoked from `PUBLIC`, and the schema grants no `USAGE` by default. A role gets `USAGE` and `EXECUTE` only by an explicit grant, for example `authenticated` on the helpers its RLS policies call (unit 2).
+- No `SECURITY DEFINER` function lives in `public`. `0000_invariants` checks this, and that neither `PUBLIC` nor `anon` can execute a function in `private`.
+
 Audit log
 
 - One generic, append-only table: `audit_log (id bigint identity, occurred_at timestamptz, client_id, site_id, actor_user_id, actor_kind, action, entity_table, entity_id, changes jsonb)`. Partitioning by month can come later if volume needs it.
-- Append-only: no UPDATE or DELETE from the application, not even by `platform_admins` (privileges revoked, plus a blocking trigger). The only exception is the retention job, which deletes entries by age; no entry is ever updated (decided 2026-10-02, see Personal data in the audit log).
+- Append-only: no UPDATE or DELETE from the application, not even by `platform_admins` (privileges revoked, plus a blocking trigger). The only exception is deletion by age: the blocking trigger lets a DELETE through only for entries older than `platform_audit_retention_months()`, so a recent entry cannot be deleted even with direct SQL unless the trigger is disabled; UPDATE and TRUNCATE are always blocked, and every insert gets `occurred_at = now()`, so no entry can be backdated. The retention job (unit 7) is a plain DELETE of expired entries (changed 2026-10-13, Sprint 3, unit 1). No entry is ever updated (decided 2026-10-02, see Personal data in the audit log).
 - Written by generic triggers on audited tables (data changes) and by explicit inserts from functions for business events (module activation, host approval or refusal). `actor_kind` is `platform_admin`, `client_user` or `system` (background jobs, automatic check-out).
 - Two explicit exceptions to the rules above: no foreign keys to the entities it describes or to the acting user (the log outlives them, so `entity_id`, `site_id` and `actor_user_id` are plain values, and a user account can be deleted; `actor_user_id` added 2026-10-02), and `client_id` is nullable in this table only, for platform-level events with no client.
 - Read access in v1: `platform_admins` all rows, `client-admins` the rows of their own client, no other group.
+
+Audit log columns and writing (decided 2026-10-13, Sprint 3, unit 1)
+
+- `entity_id` is `text`: the primary-key value of the audited row or, for a composite key, the values in key order joined with `/` (for example `site_shared_accounts`, `client_modules`). The generic trigger reads the key from the catalog, and key columns are not repeated in `changes`.
+- `action` is `insert`, `update` or `delete` for the generic trigger; business events use their own codes, added with the units that write them. A CHECK enforces the format (lowercase letters, digits and `_`), not a closed list.
+- `changes` is `{"values": {column: {"old": ..., "new": ...}}, "masked": [column, ...]}`: values for allowlisted columns, names only for the others. An insert records `new` and a delete `old`, leaving out null columns; an update records only the changed columns, and an update that changes nothing writes no entry.
+- Attribution: `actor_user_id` is `auth.uid()`, null for background jobs and direct SQL. `actor_kind` is `system` when there is no user or when another trigger makes the change (`pg_trigger_depth() > 1`, for example the settings row created on client insert, or a cascade), `platform_admin` when `is_platform_admin()` is true, and `client_user` otherwise.
+- `client_id` and `site_id` come from the row's columns; for a row of `clients` or `sites` they are the row's own id, so that a client-admin sees changes to his client and its sites.
+- Grants: `SELECT` to `authenticated` only, filtered by the read policies (unit 2); nothing to `anon` or `service_role`. Entries are inserted only by `SECURITY DEFINER` functions in `private`.
 
 Personal data in the audit log (decided 2026-10-02, Sprint 2, task 4; closes open question 1)
 
@@ -107,7 +122,7 @@ Module settings (decided 2026-10-03, Sprint 2, task 7; closes docs/schema/visito
 
 Platform constants (decided 2026-10-03, Sprint 2, task 7)
 
-- Values that hold for the whole platform and that clients neither see nor change as settings are STABLE SQL functions, one per constant: `platform_audit_retention_months()` (24) and `platform_module_grace_days()` (30). They change only by migration (`CREATE OR REPLACE`). There is no table and no write path from the application.
+- Values that hold for the whole platform and that clients neither see nor change as settings are STABLE SQL functions, one per constant, in the schema `private` (changed 2026-10-13, Sprint 3, unit 1): `platform_audit_retention_months()` (24) and `platform_module_grace_days()` (30). They change only by migration (`CREATE OR REPLACE`). There is no table and no write path from the application.
 - STABLE, not IMMUTABLE, so that no cached plan keeps an old value after a migration. They are never used in index expressions, generated columns or CHECK constraints.
 - A platform constant is not a platform default: a default is only the starting value of a client setting, a column DEFAULT (see Module settings).
 
