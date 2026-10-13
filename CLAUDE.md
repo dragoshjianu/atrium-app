@@ -44,6 +44,13 @@ ATRIUM is a B2B visitor and contractor management platform (Next.js, TypeScript,
 - New ideas go to BACKLOG.md, TODO / Ideas, with status proposed. Only the owner promotes them. Rejected ideas stay listed.
 - Pricing is deferred: do not propose tiers, prices or plan limits.
 
+## Supabase CLI
+
+- Supabase CLI 2.120.0 is installed in `C:\Dev Hub\Utilitaries\supabase-2.120.0\` and is not on PATH. Call it from the Bash tool (Git Bash), never from PowerShell, by its full path, quoted, with agent detection off and stdin closed: `"/c/Dev Hub/Utilitaries/supabase-2.120.0/supabase.exe" --agent no <command> < /dev/null`. In this file, SPRINTS.md, docs/ and the skills, `supabase <command>` means this call.
+- `--agent no` keeps the plain text output the owner sees in his terminal; with agent detection on, `migration new` prints JSON instead. `< /dev/null` because `migration new` copies stdin into the new file and waits while stdin stays open.
+- Never call `supabase` without the path, and never through `npx`, `npm exec`, `pnpm dlx` or `bunx`: they run another version. A CLI upgrade is a new path, changed here by a task.
+- Claude Code runs only `--version`, `migration new`, `db reset` (local only) and `test db`. All other commands, including `start`, `stop`, `status`, `login`, `link`, `db push` and `migration list`, are run by the owner in his own terminal. `supabase start` prints the local stack keys.
+
 ## Build rules, short form (source: SPRINTS.md, Sprint 3)
 
 Migrations
