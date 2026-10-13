@@ -35,6 +35,7 @@ ATRIUM is a B2B visitor and contractor management platform (Next.js, TypeScript,
 - Show command output raw and unchanged. A summary is not evidence and never replaces the raw output.
 - Never put a key, token or password in a file, a prompt or the output.
 - Do not read `.env` or `.env.*` files; only `.env.example` may be read (`.claude/settings.json` denies the rest).
+- Do not read `supabase/.temp/start-secrets`, which `supabase start` writes for the local stack (`.claude/settings.json` denies `supabase/.temp/start-secrets*`).
 - Do not write to the Claude Code memory directory (`~/.claude/projects/<project>/memory/`); auto memory is off in `.claude/settings.json`. Project knowledge goes into the repo through a task.
 - Read-only extracts that copy repo files or repo state outside the repo are run by the owner in his own terminal, not by Claude Code.
 
