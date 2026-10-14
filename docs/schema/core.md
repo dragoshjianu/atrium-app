@@ -1,7 +1,7 @@
 # Schema: platform core
 
 Status: draft
-Last updated: 2026-10-13
+Last updated: 2026-10-14
 
 Decisions only, no SQL yet (schema-first). Covers the core tables listed in docs/access-model.md, Decided, "Platform core vs. modules". Module tables are decided in their own sheets (docs/modules/) and follow the conventions set here.
 
@@ -122,17 +122,27 @@ Module settings (decided 2026-10-03, Sprint 2, task 7; closes docs/schema/visito
 
 Platform constants (decided 2026-10-03, Sprint 2, task 7)
 
-- Values that hold for the whole platform and that clients neither see nor change as settings are STABLE SQL functions, one per constant, in the schema `private` (changed 2026-10-13, Sprint 3, unit 1): `platform_audit_retention_months()` (24) and `platform_module_grace_days()` (30). They change only by migration (`CREATE OR REPLACE`). There is no table and no write path from the application.
+- Values that hold for the whole platform and that clients neither see nor change as settings are STABLE SQL functions, one per constant, in the schema `private` (changed 2026-10-13, Sprint 3, unit 1): `platform_audit_retention_months()` (24), `platform_module_grace_days()` (30) and `platform_support_session_max_hours()` (4, added 2026-10-14, Sprint 3, unit 2). They change only by migration (`CREATE OR REPLACE`). There is no table and no write path from the application.
 - STABLE, not IMMUTABLE, so that no cached plan keeps an old value after a migration. They are never used in index expressions, generated columns or CHECK constraints.
 - A platform constant is not a platform default: a default is only the starting value of a client setting, a column DEFAULT (see Module settings).
 
 Platform support access
 
-- Platform admins reach client data only through a support access session: `support_access_sessions (id, client_id, platform_admin_id, reason, opened_at, expires_at, closed_at)`, with a required reason and a maximum duration set globally (for example 4 hours). No session without an expiry. Opening and closing are recorded in the audit log.
-- RLS policies on client data use `has_support_access(client_id)`, not `is_platform_admin()`.
+- Platform admins reach client data only through a support access session: `support_access_sessions (id, client_id, platform_admin_id, reason, opened_at, expires_at, closed_at)`, with a required reason (not blank) and a maximum duration of 4 hours, the platform constant `platform_support_session_max_hours()` (changed 2026-10-14, Sprint 3, unit 2). No session without an expiry. Opening and closing are recorded in the audit log, with the reason masked.
+- RLS policies on client data use `has_support_access(client_id)`, not `is_platform_admin()`. It is true only for the current platform admin's own session on that client, open and not expired (decided 2026-10-14, Sprint 3, unit 2).
 - Account configuration needs no session: module activation (docs/access-model.md, Decided) and managing `clients` and `sites` as identity.
-- `client-admins` see their own client's support sessions, read only.
+- `client-admins` see their own client's support sessions, read only. Every platform admin sees all support sessions (decided 2026-10-14, Sprint 3, unit 2).
+- A platform admin opens a session for himself through the Data API, with `client_id`, `reason` and optionally `expires_at`. A trigger sets `opened_at = now()`, defaults `expires_at` to the maximum and rejects an expiry that is not after now or beyond the maximum. He closes only his own sessions, once, by setting `closed_at`, which the trigger sets to `now()`. No other column changes: a session is never extended (a new session with a new reason is opened instead) and never deleted from the application (decided 2026-10-14, Sprint 3, unit 2).
 - Known limit: the Supabase secret key and direct SQL bypass RLS. That path is covered only contractually and procedurally, and is reserved for migrations and incidents.
+
+Identity tables (decided 2026-10-14, Sprint 3, unit 2)
+
+- Columns: `clients.name`, `sites.name`, `sites.address` (one text) and `users.display_name` are NOT NULL, and a site name is unique per client. Email lives only in `auth.users`.
+- `users.is_client_admin` can be true only for an `individual` account (CHECK): a shared reception or security account is never a client-admin. A `site_members` row has at least one role (CHECK).
+- Read access for `authenticated`, through RLS. `clients` and `sites`: platform admins all rows, without a session (account configuration); client-admins their client and all its sites; site accounts their client and their own site. `users`, `site_members` and `site_shared_accounts`: the own row; client-admins the whole client; site accounts the accounts of their own site; platform admins only through `has_support_access`. `platform_admins`: each platform admin his own row. `support_access_sessions`: see Platform support access; `audit_log`: see Audit log.
+- Writes: no write path from the Data API to the identity tables in v1, except opening and closing a support session. `authenticated` gets SELECT only, `anon` and `service_role` nothing. Who creates and changes clients, sites and accounts, and how an auth account is created, is open (BACKLOG.md, open question 10).
+- Deletion: deleting an `auth.users` account deletes its `users` or `platform_admins` row and its site membership (CASCADE). A client with sites or accounts, a site with members or shared accounts, and a platform admin with support sessions cannot be deleted (RESTRICT). Client offboarding is IDEA-024.
+- Audit: the generic trigger runs on the seven identity tables. Names, addresses, display names and the support reason are recorded by name only.
 
 ## Proposed (unconfirmed)
 
