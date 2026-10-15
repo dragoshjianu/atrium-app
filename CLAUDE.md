@@ -67,7 +67,7 @@ Remote project `atrium-dev`
 - `supabase db reset` is local only, never with `--linked` or `--db-url`. Never `--include-seed`.
 
 Tests
-- pgTAP through `supabase test db`, in `supabase/tests/database/`: `0000_invariants.test.sql` (every table in `public`: RLS enabled, a fixed `search_path` on every `SECURITY DEFINER` function, no grant to `anon`; no `SECURITY DEFINER` function in `public`; no `EXECUTE` for `PUBLIC` or `anon` in `private`) and one file per unit, `0010_core_foundation.test.sql` to `0070_jobs.test.sql`.
+- pgTAP through `supabase test db`, in `supabase/tests/database/`: `0000_invariants.test.sql` (every table in `public`: RLS enabled, a fixed `search_path` on every `SECURITY DEFINER` function, no grant to `anon`; no `SECURITY DEFINER` function in `public`; no `EXECUTE` for `PUBLIC` or `anon` in `private`; no TRUNCATE, REFERENCES, TRIGGER or MAINTAIN for the API roles on a table and no privilege on a sequence in `public`) and one file per unit, `0010_core_foundation.test.sql` to `0070_jobs.test.sql`.
 - Test accounts are created inside the tests with fixed UUIDs, through own helpers in a `tests` schema (`tests.create_user`, `tests.authenticate_as`, `tests.clear_auth`); no external package. They live in `supabase/tests/database/_tests_helpers.psql` (not a test file: `.psql` is not run), included with `\ir _tests_helpers.psql` right after `begin` in every test file that needs them; never in a migration. The list of actors is in SPRINTS.md.
 - A passing `supabase test db` gates the commit of a migration and its push.
 

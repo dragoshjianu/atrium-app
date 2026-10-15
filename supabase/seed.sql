@@ -100,3 +100,12 @@ insert into public.support_access_sessions (id, client_id, platform_admin_id, re
   ('5eed0000-0000-0000-0000-00000000f002', '5eed0000-0000-0000-0000-00000000c00a',
    '5eed0000-0000-0000-0000-00000000e003', 'Seed: closed support session');
 update public.support_access_sessions set closed_at = now() where id = '5eed0000-0000-0000-0000-00000000f002';
+
+-- Unit 3 activation: client A has HSE active and Compliance deactivated, in its grace period; client B has
+-- Emergency Response active. Visitors is mandatory and has no row. The feature registry is empty in v1.
+insert into public.client_modules (client_id, module_code) values
+  ('5eed0000-0000-0000-0000-00000000c00a', 'hse'),
+  ('5eed0000-0000-0000-0000-00000000c00a', 'compliance'),
+  ('5eed0000-0000-0000-0000-00000000c00b', 'emergency_response');
+update public.client_modules set is_active = false
+ where client_id = '5eed0000-0000-0000-0000-00000000c00a' and module_code = 'compliance';

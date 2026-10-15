@@ -2,7 +2,7 @@
 -- docs/schema/core.md, Function placement).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(6);
+select plan(7);
 
 select is_empty(
   $$ select c.oid::regclass::text
@@ -54,6 +54,17 @@ select is_empty(
 select ok(
   not has_schema_privilege('anon', 'private', 'USAGE'),
   'anon has no USAGE on the schema private'
+);
+
+select is_empty(
+  $$ select c.oid::regclass::text || ' ' || a.grantee::regrole::text || ' ' || a.privilege_type
+       from pg_catalog.pg_class c
+       join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+      cross join lateral aclexplode(c.relacl) as a
+      where n.nspname = 'public'
+        and a.grantee in ('anon'::regrole::oid, 'authenticated'::regrole::oid, 'service_role'::regrole::oid)
+        and (c.relkind = 'S' or (c.relkind in ('r', 'p') and a.privilege_type not in ('SELECT', 'INSERT', 'UPDATE', 'DELETE'))) $$,
+  'the API roles have no TRUNCATE, REFERENCES, TRIGGER or MAINTAIN on a table and nothing on a sequence in public'
 );
 
 select * from finish();

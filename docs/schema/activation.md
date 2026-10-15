@@ -1,7 +1,7 @@
 # Schema: module and feature activation
 
 Status: draft
-Last updated: 2026-10-03
+Last updated: 2026-10-14
 
 Decisions only, no SQL yet (schema-first). Follows the conventions in docs/schema/core.md (client ownership, value lists, timestamps, audit log). Closes docs/access-model.md, open question 7.
 
@@ -15,7 +15,7 @@ All decided 2026-09-30.
 
 Registries
 
-- `modules (code text PRIMARY KEY, label text NOT NULL, is_mandatory boolean NOT NULL, created_at)`, seeded by migration with seven snake_case codes: `visitors`, `permanent_contractors`, `workforce`, `hse`, `security_management`, `compliance`, `emergency_response`. `is_mandatory` is true only for `visitors`. No `is_active` on the registry: modules are not retired platform-wide; activation is per client.
+- `modules (code text PRIMARY KEY, label text NOT NULL, is_mandatory boolean NOT NULL, created_at)`, seeded by migration with seven snake_case codes: `visitors`, `permanent_contractors`, `workforce`, `hse`, `security_management`, `compliance`, `emergency_response`. `is_mandatory` is true only for `visitors`. The labels are the English module names used in these documents; translated labels wait for BACKLOG.md, open question 8 (decided 2026-10-14, Sprint 3, unit 3). No `is_active` on the registry: modules are not retired platform-wide; activation is per client.
 - `features (code text PRIMARY KEY, module_code text NULL -> modules, label text NOT NULL, toggle_level text NOT NULL, created_at)`. `module_code` NULL means a core feature, not part of any module. `toggle_level` is `text` with a CHECK in `platform`, `client`, `site`, and fixes both who toggles the feature and at which granularity:
   - `platform`: `platform_admins`, per client; account configuration, no support session needed (docs/schema/core.md).
   - `client`: `client-admins`, per client.
@@ -26,15 +26,15 @@ Module activation per client
 
 - `client_modules (client_id, module_code, is_active, activated_at, deactivated_at, purged_at, created_at)`, primary key `(client_id, module_code)`. CHECKs: `is_active = (deactivated_at IS NULL)`; `purged_at IS NULL OR NOT is_active`. On deactivation the row is kept (`is_active = false`, `deactivated_at` set). On reactivation `activated_at` is set again and `deactivated_at` and `purged_at` are cleared. `purged_at` is set by the purge job (see Module deactivation and reactivation). The full history is in `audit_log`.
 - Mandatory modules (Visitors) have no row: a trigger rejects a row for a module with `is_mandatory`. `is_module_active(client_id, module_code)`, STABLE, returns true when the module is mandatory or its row exists and is active. No row means inactive.
-- Only `platform_admins` write `client_modules` (docs/access-model.md, Decided); `client-admins` read the rows of their own client. Every activation and deactivation is an explicit insert in `audit_log`.
+- Only `platform_admins` write `client_modules` (docs/access-model.md, Decided). In v1 the Data API has no write path to `client_modules` or `feature_activations`: they are written by direct SQL until BACKLOG.md, open question 10 decides the write paths, and their triggers set `activated_at`, `deactivated_at` and `purged_at` to server time and reject any other change. Read access: `platform_admins` every row, without a support session (account configuration); `client-admins` every row of their own client; the other accounts of the client only the active rows, so that the interface knows which modules to show. Every activation, deactivation and purge is recorded by the generic audit trigger (docs/schema/core.md, Audit log) with every column in the allowlist; the registries change only by migration and are not audited (changed 2026-10-14, Sprint 3, unit 3).
 - No module dependency rules in the v1 schema. The only hard dependency of an optional module is Visitors, which is always active (module sheets, Dependencies). If IDEA-011 is promoted, the block it describes is added then.
 
 Feature activation
 
-- `feature_activations (client_id, site_id NULL, feature_code, is_active, activated_at, deactivated_at, created_at)`, with the same `is_active`/`deactivated_at` CHECK as `client_modules`. Partial unique indexes: `(client_id, feature_code) WHERE site_id IS NULL` and `(site_id, feature_code) WHERE site_id IS NOT NULL`. Composite foreign key `(site_id, client_id) -> sites (id, client_id)`.
+- `feature_activations (id, client_id, site_id NULL, feature_code, is_active, activated_at, deactivated_at, created_at)`, primary key `id` (uuid: `site_id` is nullable and the audit log needs a key; changed 2026-10-14, Sprint 3, unit 3), with the same `is_active`/`deactivated_at` CHECK as `client_modules`. Partial unique indexes: `(client_id, feature_code) WHERE site_id IS NULL` and `(site_id, feature_code) WHERE site_id IS NOT NULL`. Composite foreign key `(site_id, client_id) -> sites (id, client_id)`.
 - A trigger requires `site_id` NOT NULL exactly when the feature's `toggle_level` is `site`.
 - A feature is effectively active when its parent module is active (`is_module_active`; always, for a core feature) and its row exists and is active. No row means off; there is no `default_active`.
-- Every toggle is an explicit insert in `audit_log`.
+- Every toggle is recorded by the generic audit trigger (changed 2026-10-14, Sprint 3, unit 3). Read access: `platform_admins` every row; `client-admins` every row of their own client; the other accounts of the client the active rows at client level and those of their own site (decided 2026-10-14, Sprint 3, unit 3).
 
 Module deactivation and reactivation (closes docs/access-model.md, open question 7)
 
