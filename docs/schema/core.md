@@ -1,7 +1,7 @@
 # Schema: platform core
 
 Status: draft
-Last updated: 2026-10-14
+Last updated: 2026-10-20
 
 Decisions only, no SQL yet (schema-first). Covers the core tables listed in docs/access-model.md, Decided, "Platform core vs. modules". Module tables are decided in their own sheets (docs/modules/) and follow the conventions set here.
 
@@ -77,9 +77,9 @@ Timestamps
 
 Function placement (decided 2026-10-13, Sprint 3, unit 1; planned as a class 2 item of unit 2)
 
-- Functions that are not part of the API live in the schema `private`, which the Data API does not expose: platform constants, trigger functions and `SECURITY DEFINER` helpers. `public` holds the tables and only the functions chosen as RPC.
+- Functions that are not part of the API live in the schema `private`, which the Data API does not expose: platform constants, trigger functions and `SECURITY DEFINER` helpers. `public` holds the tables and only the functions chosen as RPC; `EXECUTE` on each of them is revoked from `PUBLIC` and `anon` and granted explicitly to the roles that call it, for example only to `authenticated` on `visitor_site_effective_settings` (changed 2026-10-20, Sprint 3, unit 4).
 - `EXECUTE` on each function in `private` is revoked from `PUBLIC`, and the schema grants no `USAGE` by default. A role gets `USAGE` and `EXECUTE` only by an explicit grant, for example `authenticated` on the helpers its RLS policies call (unit 2).
-- No `SECURITY DEFINER` function lives in `public`. `0000_invariants` checks this, and that neither `PUBLIC` nor `anon` can execute a function in `private`.
+- No `SECURITY DEFINER` function lives in `public`. `0000_invariants` checks this, and that neither `PUBLIC` nor `anon` can execute a function in `private` or in `public` (changed 2026-10-20, Sprint 3, unit 4).
 
 Audit log
 
@@ -109,16 +109,17 @@ Personal data in the audit log (decided 2026-10-02, Sprint 2, task 4; closes ope
 Module settings (decided 2026-10-03, Sprint 2, task 7; closes docs/schema/visitors.md, open question 1)
 
 - Client settings and their per-site overrides are module data. They live in typed tables owned by the module, never on `clients` or `sites` and never in a generic key-value table: `<module>_client_settings (client_id primary key, ...)` with one NOT NULL column per setting and, only for a module whose settings have site overrides, `<module>_site_settings (site_id primary key, client_id, ...)` with the same columns nullable, where NULL means no override for that setting. A new setting is a new column, added by migration.
-- The site table has the composite foreign key `(site_id, client_id) -> sites (id, client_id)` with `ON DELETE CASCADE`: its rows are dependent records of the site.
+- The site table has the composite foreign key `(site_id, client_id) -> sites (id, client_id)` with `ON DELETE CASCADE`: its rows are dependent records of the site. The client table of Visitors, `visitor_client_settings`, has `client_id -> clients (id)` with `ON DELETE CASCADE`, so its row goes with the client (changed 2026-10-20, Sprint 3, unit 4).
 - Units are part of the column name and values are integers (`retention_months`, `host_wait_minutes`, `induction_validity_days`), not `interval`, so values compare exactly. Wall-clock times are `time` (see Timestamps).
 - The client row always exists. A trigger creates it with the platform defaults, which are the column DEFAULTs: for a mandatory module on insert into `clients`, for an optional module on activation in `client_modules`, with `INSERT ... ON CONFLICT DO NOTHING`, so a reactivation within the grace period keeps the existing row and a reactivation after the purge recreates it. Changing a DEFAULT by migration affects only rows created afterwards; existing clients keep their values.
 - A site row exists only while the site has an override; deleting it removes all of the site's overrides.
-- Override rules depend on the kind of setting. A retention can only be shortened: the site value is lower than or equal to the client value, and a trigger on the site table rejects a higher value at write. Wall-clock times and waiting periods are overridden freely, within the column CHECKs. If a client later lowers a retention below an existing site override, the override stays but has no effect: the effective value is `LEAST(client, site)`, and the interface flags it.
-- Each module reads its effective values through one STABLE function, used by its jobs and by server code alike (for Visitors, `visitor_site_effective_settings(site_id)`).
+- Override rules depend on the kind of setting. A retention can only be shortened: the site value is lower than or equal to the client value, and a trigger on the site table rejects a higher value on insert (when the retention is set) and on update only when that retention changes, against the client's current value. Wall-clock times and waiting periods are overridden freely, within the column CHECKs. If a client later lowers a retention below an existing site override, the override stays but has no effect: the effective value is `LEAST(client, site)`, and the interface flags it; it does not block other edits of the site row (changed 2026-10-20, Sprint 3, unit 4).
+- Each module reads its effective values through one STABLE function, used by its jobs and by server code alike (for Visitors, `visitor_site_effective_settings(site_id)`). The Visitors function is an RPC in `public` (Function placement), `SECURITY INVOKER`, so the caller's RLS applies and a site whose settings the caller cannot read returns no row; `EXECUTE` is revoked from `PUBLIC`, `anon` and `service_role` and granted only to `authenticated` (changed 2026-10-20, Sprint 3, unit 4).
 - A change takes effect from the next use: a retention at the next daily job run, on the current value; a waiting period only for waits started afterwards; the automatic check-out time from its next run.
+- Reads: `client-admins` the client row and the site rows of every site of their client; site accounts the client row and the row of their own site; platform admins only through a support session (`has_support_access`), read only; other clients nothing (decided 2026-10-20, Sprint 3, unit 4).
 - Writes: `client-admins` update the client row (no insert or delete from the application) and manage the site rows of every site of their client; `site-responsibles` insert, update and delete the site row of their own site.
 - Audit: the generic audit trigger runs on every settings table, and all their columns are in the allowlist, since settings hold no personal data: the log keeps the old and the new values. A row created by the trigger is recorded with `actor_kind = system`.
-- Deactivation and purge: settings tables follow their module's data (docs/schema/activation.md, Module deactivation and reactivation): their RLS policies include `is_module_active`, they are read only during the grace period and deleted by the purge. The settings of Visitors, which cannot be deactivated, are never purged; they go only with the offboarding of the whole client (BACKLOG.md, IDEA-024).
+- Deactivation and purge: the settings tables of optional modules follow their module's data (docs/schema/activation.md, Module deactivation and reactivation): their RLS policies include `is_module_active`, they are read only during the grace period and deleted by the purge. Visitors cannot be deactivated: the policies of its settings tables do not call `is_module_active`, and its settings are never purged; they go only with the offboarding of the whole client (BACKLOG.md, IDEA-024) (changed 2026-10-20, Sprint 3, unit 4).
 
 Platform constants (decided 2026-10-03, Sprint 2, task 7)
 

@@ -109,3 +109,11 @@ insert into public.client_modules (client_id, module_code) values
   ('5eed0000-0000-0000-0000-00000000c00b', 'emergency_response');
 update public.client_modules set is_active = false
  where client_id = '5eed0000-0000-0000-0000-00000000c00a' and module_code = 'compliance';
+
+-- Unit 4 visitor_settings: every client has its settings row from the clients trigger, with the platform
+-- defaults. Client A overrides the working hours and the waiting period of the Brussels office and shortens the
+-- retention of the Bucharest plant.
+insert into public.visitor_site_settings (site_id, client_id, working_hours_start, working_hours_end, host_wait_minutes)
+values ('5eed0000-0000-0000-0000-00000000d0a1', '5eed0000-0000-0000-0000-00000000c00a', '07:30', '16:30', 15);
+insert into public.visitor_site_settings (site_id, client_id, retention_months)
+values ('5eed0000-0000-0000-0000-00000000d0a2', '5eed0000-0000-0000-0000-00000000c00a', 6);

@@ -100,8 +100,9 @@ select is(
      from pg_catalog.pg_proc p
      join pg_catalog.pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'private' and has_function_privilege('authenticated', p.oid, 'EXECUTE')),
-  array['current_client_id', 'current_site_id', 'has_support_access', 'is_client_admin', 'is_platform_admin'],
-  'authenticated can execute the five helpers and no other function in private'
+  array['current_client_id', 'current_site_id', 'has_support_access', 'is_client_admin', 'is_platform_admin',
+        'is_site_responsible'],
+  'authenticated can execute the six RLS helpers (is_site_responsible from unit 4) and no other function in private'
 );
 select ok(has_schema_privilege('authenticated', 'private', 'USAGE'), 'authenticated has USAGE on the schema private');
 select is(private.platform_support_session_max_hours(), 4, 'a support session lasts at most 4 hours');

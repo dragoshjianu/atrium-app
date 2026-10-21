@@ -1,7 +1,7 @@
 # Schema: Visitors
 
 Status: draft
-Last updated: 2026-10-03
+Last updated: 2026-10-20
 
 Decisions only, no SQL yet (schema-first). Follows the conventions in docs/schema/core.md (client ownership, value lists, timestamps, audit log). Implements docs/modules/visitors.md, Decided, and closes docs/schema/core.md, open question 2.
 
@@ -79,8 +79,8 @@ Company (closes docs/schema/core.md, open question 2)
 `visitor_client_settings` and `visitor_site_settings` (decided 2026-10-03, Sprint 2, task 7)
 
 - Follow docs/schema/core.md, Module settings. Columns, with the client default: `auto_checkout_time` (`time`, 22:00), `working_hours_start` and `working_hours_end` (`time`, 08:00 and 18:00, end after start), `host_wait_minutes` (`smallint`, 25, `BETWEEN 5 AND 120`), `number_retention_months` (`smallint`, 12, greater than 0) and `retention_months` (R, `smallint`, 12, greater than 0). The upper limits of the two retentions are left to the legal review (docs/modules/visitors.md, open question 4).
-- The two retentions can only be shortened on a site (site value lower than or equal to the client value, checked by a trigger at write; effective value `LEAST`). The automatic check-out time, the working hours and the waiting period are overridden freely within the CHECKs. On a site row the working hours are set as a pair: both null or both set.
-- `visitor_site_effective_settings(site_id)` returns the effective values of a site. The retention job, the automatic check-out job and the server's computation of `wait_expires_at` use it.
+- The two retentions can only be shortened on a site (site value lower than or equal to the client's current value, checked by a trigger on insert and on an update that changes that retention, docs/schema/core.md, Module settings; effective value `LEAST`). The automatic check-out time, the working hours and the waiting period are overridden freely within the CHECKs. On a site row the working hours are set as a pair: both null or both set (changed 2026-10-20, Sprint 3, unit 4).
+- `visitor_site_effective_settings(site_id)` returns the effective values of a site: one row with `site_id`, `client_id` and the six settings, the site value or else the client value for the automatic check-out time, the working hours and the waiting period, and `LEAST` of the two for the retentions. It is an RPC in `public`, STABLE and `SECURITY INVOKER`, executable only by `authenticated`; for a site whose settings the caller cannot read it returns no row (docs/schema/core.md, Module settings). The retention job, the automatic check-out job and the server's computation of `wait_expires_at` use it (changed 2026-10-20, Sprint 3, unit 4).
 
 State model
 

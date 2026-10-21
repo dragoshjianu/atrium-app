@@ -2,7 +2,7 @@
 -- docs/schema/core.md, Function placement).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(8);
 
 select is_empty(
   $$ select c.oid::regclass::text
@@ -65,6 +65,17 @@ select is_empty(
         and a.grantee in ('anon'::regrole::oid, 'authenticated'::regrole::oid, 'service_role'::regrole::oid)
         and (c.relkind = 'S' or (c.relkind in ('r', 'p') and a.privilege_type not in ('SELECT', 'INSERT', 'UPDATE', 'DELETE'))) $$,
   'the API roles have no TRUNCATE, REFERENCES, TRIGGER or MAINTAIN on a table and nothing on a sequence in public'
+);
+
+select is_empty(
+  $$ select p.oid::regprocedure::text
+       from pg_catalog.pg_proc p
+       join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'public'
+        and (p.proacl is null
+             or exists (select 1 from aclexplode(p.proacl) as a
+                         where a.grantee in (0, 'anon'::regrole::oid) and a.privilege_type = 'EXECUTE')) $$,
+  'neither PUBLIC nor anon can execute a function in public'
 );
 
 select * from finish();
