@@ -76,7 +76,7 @@ Seed
 
 Changes during the build
 - Class 1, an implementation detail the docs do not fix and that changes no behavior, access or data: decide it and note it in the migration comment.
-- Class 2, a deviation from a Decided item, or a gap, Proposed item or open question that affects behavior, access or data: stop and ask the owner. After the decision, the doc and the migration change in the same commit, the doc first, and the Decided line gets "(changed YYYY-MM-DD, Sprint 3, unit N)".
+- Class 2, a deviation from a Decided item, or a gap, Proposed item or open question that affects behavior, access or data: stop and ask the owner. After the decision, the doc and the migration change in the same commit, the doc first, and the Decided line gets "(changed YYYY-MM-DD, Sprint S, unit N)", S being the sprint that builds the unit.
 - Class 3, a new idea: BACKLOG.md, TODO / Ideas, status proposed. It is not built.
 - Each unit starts by listing its class 2 items; they are decided before any SQL.
 

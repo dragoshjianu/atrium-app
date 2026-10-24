@@ -14,7 +14,7 @@ In intended order of execution.
 1. Install the `supabase` skill from the already downloaded supabase/agent-skills archive, before the first migration. Done 2026-10-12 (SPRINTS.md, Sprint 3 task 2).
 2. Add `CLAUDE.md` to the repo, run `supabase init` and link the local project to `atrium-dev`, before the first migration. `CLAUDE.md` done 2026-10-12 (SPRINTS.md, Sprint 3 task 2); `supabase init` and the link done 2026-10-12 (SPRINTS.md, Sprint 3 task 3).
 3. Write the custom skills `supabase-schema-review` and group-based RLS, after open questions 3 to 5 are answered and the first migrations are tested.
-4. Scaffold the Next.js app after the schema is approved.
+4. Scaffold the Next.js app after the schema is approved. Scheduled 2026-10-24: SPRINTS.md, Sprint 4 task 2.
 5. Rotate all API keys at the end of the project (owner's rule: no immediate rotation after an accidental exposure).
 
 ## TODO / Ideas (not decided)
