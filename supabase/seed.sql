@@ -151,3 +151,129 @@ insert into public.visitor_identity_documents (id, client_id, visitor_id, type, 
    'drivers_license', decode(repeat('00', 31) || '01', 'hex'), 1),
   ('5eed0000-0000-0000-0000-000000003b01', '5eed0000-0000-0000-0000-00000000c00b', '5eed0000-0000-0000-0000-00000000ab01',
    'passport', decode(repeat('00', 31) || '02', 'hex'), 1);
+
+-- Unit 6 visitors_visits. Client A, Brussels office: a future visit, a three-day visit that starts today, a cancelled
+-- visit and a gate walk-in; client B: a visitor awaiting the host. Dates are relative to the reset day, site-local.
+-- Each step runs as the account that makes it in the app (request.jwt.claims), so the triggers walk the real
+-- transitions; link tokens are written as server code (no JWT), with fixed fake hashes. Expired and no_show need
+-- time to pass and are left to the tests.
+insert into public.visitors (id, client_id, first_name, last_name, preferred_language,
+                             gdpr_consent_version, gdpr_consent_at, gdpr_accepted_via) values
+  ('5eed0000-0000-0000-0000-00000000aa04', '5eed0000-0000-0000-0000-00000000c00a', 'Dana', 'Sample', 'fr', 'v1', now(), 'visitor');
+insert into public.visitor_contacts (visitor_id, client_id, email, phone) values
+  ('5eed0000-0000-0000-0000-00000000aa04', '5eed0000-0000-0000-0000-00000000c00a', 'dana.sample@example.test', null);
+
+-- Host A1 invites Ana for the day after tomorrow.
+select set_config('request.jwt.claims', '{"sub": "5eed0000-0000-0000-0000-00000000e022", "role": "authenticated"}', false);
+insert into public.visits (id, client_id, site_id, visit_type_id, host_user_id, purpose, start_date, expected_end_date,
+                           expected_start_time, expected_end_time, created_by)
+select '5eed0000-0000-0000-0000-000000004a01', '5eed0000-0000-0000-0000-00000000c00a', '5eed0000-0000-0000-0000-00000000d0a1',
+       '5eed0000-0000-0000-0000-000000001a01', '5eed0000-0000-0000-0000-00000000e022', 'Seed: project meeting',
+       d + 2, d + 2, '10:00', '12:00', '5eed0000-0000-0000-0000-00000000e022'
+  from private.site_today('5eed0000-0000-0000-0000-00000000d0a1') d;
+insert into public.visit_participants (id, client_id, site_id, visit_id, visitor_id) values
+  ('5eed0000-0000-0000-0000-000000005a01', '5eed0000-0000-0000-0000-00000000c00a', '5eed0000-0000-0000-0000-00000000d0a1',
+   '5eed0000-0000-0000-0000-000000004a01', '5eed0000-0000-0000-0000-00000000aa01');
+
+-- Responsible A1 plans a three-day visit from today with host A1, for Ana and Dana.
+select set_config('request.jwt.claims', '{"sub": "5eed0000-0000-0000-0000-00000000e021", "role": "authenticated"}', false);
+insert into public.visits (id, client_id, site_id, visit_type_id, host_user_id, purpose, start_date, expected_end_date,
+                           created_by)
+select '5eed0000-0000-0000-0000-000000004a02', '5eed0000-0000-0000-0000-00000000c00a', '5eed0000-0000-0000-0000-00000000d0a1',
+       '5eed0000-0000-0000-0000-000000001a01', '5eed0000-0000-0000-0000-00000000e022', 'Seed: audit week',
+       d, d + 2, '5eed0000-0000-0000-0000-00000000e021'
+  from private.site_today('5eed0000-0000-0000-0000-00000000d0a1') d;
+insert into public.visit_participants (id, client_id, site_id, visit_id, visitor_id) values
+  ('5eed0000-0000-0000-0000-000000005a02', '5eed0000-0000-0000-0000-00000000c00a', '5eed0000-0000-0000-0000-00000000d0a1',
+   '5eed0000-0000-0000-0000-000000004a02', '5eed0000-0000-0000-0000-00000000aa01'),
+  ('5eed0000-0000-0000-0000-000000005a03', '5eed0000-0000-0000-0000-00000000c00a', '5eed0000-0000-0000-0000-00000000d0a1',
+   '5eed0000-0000-0000-0000-000000004a02', '5eed0000-0000-0000-0000-00000000aa04');
+
+-- Admin A creates an office visit in five days with admin-and-host A1, for Dana; it is cancelled below.
+select set_config('request.jwt.claims', '{"sub": "5eed0000-0000-0000-0000-00000000e011", "role": "authenticated"}', false);
+insert into public.visits (id, client_id, site_id, visit_type_id, host_user_id, purpose, start_date, expected_end_date,
+                           expected_start_time, expected_end_time, created_by)
+select '5eed0000-0000-0000-0000-000000004a03', '5eed0000-0000-0000-0000-00000000c00a', '5eed0000-0000-0000-0000-00000000d0a1',
+       '5eed0000-0000-0000-0000-000000001a01', '5eed0000-0000-0000-0000-00000000e012', 'Seed: supplier review',
+       d + 5, d + 5, '14:00', '15:00', '5eed0000-0000-0000-0000-00000000e011'
+  from private.site_today('5eed0000-0000-0000-0000-00000000d0a1') d;
+insert into public.visit_participants (id, client_id, site_id, visit_id, visitor_id) values
+  ('5eed0000-0000-0000-0000-000000005a04', '5eed0000-0000-0000-0000-00000000c00a', '5eed0000-0000-0000-0000-00000000d0a1',
+   '5eed0000-0000-0000-0000-000000004a03', '5eed0000-0000-0000-0000-00000000aa04');
+
+-- Server code issues the pre-registration links of the two future visits; the database sets expires_at.
+select set_config('request.jwt.claims', '', false);
+insert into public.participant_access_tokens (id, client_id, participant_id, purpose, token_hash) values
+  ('5eed0000-0000-0000-0000-000000007a01', '5eed0000-0000-0000-0000-00000000c00a', '5eed0000-0000-0000-0000-000000005a01',
+   'pre_registration', decode(repeat('00', 31) || 'a1', 'hex')),
+  ('5eed0000-0000-0000-0000-000000007a02', '5eed0000-0000-0000-0000-00000000c00a', '5eed0000-0000-0000-0000-000000005a04',
+   'pre_registration', decode(repeat('00', 31) || 'a2', 'hex'));
+
+-- Admin A cancels its visit: Dana becomes cancelled and her link is revoked.
+select set_config('request.jwt.claims', '{"sub": "5eed0000-0000-0000-0000-00000000e011", "role": "authenticated"}', false);
+update public.visits set cancelled_at = now() where id = '5eed0000-0000-0000-0000-000000004a03';
+
+-- Reception A1 starts the arrivals of the three-day visit and notifies the host.
+select set_config('request.jwt.claims', '{"sub": "5eed0000-0000-0000-0000-00000000e024", "role": "authenticated"}', false);
+insert into public.visit_arrivals (id, client_id, site_id, participant_id, arrival_date)
+select x.id, '5eed0000-0000-0000-0000-00000000c00a', '5eed0000-0000-0000-0000-00000000d0a1', x.participant_id, d
+  from private.site_today('5eed0000-0000-0000-0000-00000000d0a1') d,
+       (values ('5eed0000-0000-0000-0000-000000006a01'::uuid, '5eed0000-0000-0000-0000-000000005a02'::uuid),
+               ('5eed0000-0000-0000-0000-000000006a02'::uuid, '5eed0000-0000-0000-0000-000000005a03'::uuid)) x (id, participant_id);
+update public.visit_arrivals set status = 'awaiting_host'
+ where id in ('5eed0000-0000-0000-0000-000000006a01', '5eed0000-0000-0000-0000-000000006a02');
+
+-- Host A1 approves Ana and refuses Dana.
+select set_config('request.jwt.claims', '{"sub": "5eed0000-0000-0000-0000-00000000e022", "role": "authenticated"}', false);
+update public.visit_arrivals set status = 'approved' where id = '5eed0000-0000-0000-0000-000000006a01';
+insert into public.participant_refusals (participant_id, client_id, site_id, arrival_id, reason_id) values
+  ('5eed0000-0000-0000-0000-000000005a03', '5eed0000-0000-0000-0000-00000000c00a', '5eed0000-0000-0000-0000-00000000d0a1',
+   '5eed0000-0000-0000-0000-000000006a02', '5eed0000-0000-0000-0000-000000002a01');
+
+-- Reception A1 checks Ana in: she gets her badge and stays on site.
+select set_config('request.jwt.claims', '{"sub": "5eed0000-0000-0000-0000-00000000e024", "role": "authenticated"}', false);
+update public.visit_arrivals set status = 'checked_in' where id = '5eed0000-0000-0000-0000-000000006a01';
+
+-- Security A1 registers a walk-in delivery for Bogdan at the gate and notifies host A1.
+select set_config('request.jwt.claims', '{"sub": "5eed0000-0000-0000-0000-00000000e025", "role": "authenticated"}', false);
+insert into public.visits (id, client_id, site_id, visit_type_id, host_user_id, purpose, start_date, expected_end_date,
+                           created_by)
+select '5eed0000-0000-0000-0000-000000004a04', '5eed0000-0000-0000-0000-00000000c00a', '5eed0000-0000-0000-0000-00000000d0a1',
+       '5eed0000-0000-0000-0000-000000001a03', '5eed0000-0000-0000-0000-00000000e022', 'Seed: pallet delivery',
+       d, d, '5eed0000-0000-0000-0000-00000000e025'
+  from private.site_today('5eed0000-0000-0000-0000-00000000d0a1') d;
+insert into public.visit_participants (id, client_id, site_id, visit_id, visitor_id, company_name, vehicle_plate) values
+  ('5eed0000-0000-0000-0000-000000005a05', '5eed0000-0000-0000-0000-00000000c00a', '5eed0000-0000-0000-0000-00000000d0a1',
+   '5eed0000-0000-0000-0000-000000004a04', '5eed0000-0000-0000-0000-00000000aa02', 'Sample Transport', 'SEED-001');
+insert into public.visit_arrivals (id, client_id, site_id, participant_id, arrival_date)
+select '5eed0000-0000-0000-0000-000000006a03', '5eed0000-0000-0000-0000-00000000c00a', '5eed0000-0000-0000-0000-00000000d0a1',
+       '5eed0000-0000-0000-0000-000000005a05', d
+  from private.site_today('5eed0000-0000-0000-0000-00000000d0a1') d;
+update public.visit_arrivals set status = 'awaiting_host' where id = '5eed0000-0000-0000-0000-000000006a03';
+
+-- Host A1 approves the delivery; security checks Bogdan in and out, so he is checked out for good.
+select set_config('request.jwt.claims', '{"sub": "5eed0000-0000-0000-0000-00000000e022", "role": "authenticated"}', false);
+update public.visit_arrivals set status = 'approved' where id = '5eed0000-0000-0000-0000-000000006a03';
+select set_config('request.jwt.claims', '{"sub": "5eed0000-0000-0000-0000-00000000e025", "role": "authenticated"}', false);
+update public.visit_arrivals set status = 'checked_in' where id = '5eed0000-0000-0000-0000-000000006a03';
+update public.visit_arrivals set status = 'checked_out', checkout_method = 'staff'
+ where id = '5eed0000-0000-0000-0000-000000006a03';
+
+-- Client B: reception B1 registers Carla for host B1 today and notifies the host, who has not answered yet.
+select set_config('request.jwt.claims', '{"sub": "5eed0000-0000-0000-0000-00000000e043", "role": "authenticated"}', false);
+insert into public.visits (id, client_id, site_id, visit_type_id, host_user_id, purpose, start_date, expected_end_date,
+                           expected_start_time, expected_end_time, created_by)
+select '5eed0000-0000-0000-0000-000000004b01', '5eed0000-0000-0000-0000-00000000c00b', '5eed0000-0000-0000-0000-00000000d0b1',
+       '5eed0000-0000-0000-0000-000000001b01', '5eed0000-0000-0000-0000-00000000e042', 'Seed: contract signing',
+       d, d, '09:00', '11:00', '5eed0000-0000-0000-0000-00000000e043'
+  from private.site_today('5eed0000-0000-0000-0000-00000000d0b1') d;
+insert into public.visit_participants (id, client_id, site_id, visit_id, visitor_id) values
+  ('5eed0000-0000-0000-0000-000000005b01', '5eed0000-0000-0000-0000-00000000c00b', '5eed0000-0000-0000-0000-00000000d0b1',
+   '5eed0000-0000-0000-0000-000000004b01', '5eed0000-0000-0000-0000-00000000ab01');
+insert into public.visit_arrivals (id, client_id, site_id, participant_id, arrival_date)
+select '5eed0000-0000-0000-0000-000000006b01', '5eed0000-0000-0000-0000-00000000c00b', '5eed0000-0000-0000-0000-00000000d0b1',
+       '5eed0000-0000-0000-0000-000000005b01', d
+  from private.site_today('5eed0000-0000-0000-0000-00000000d0b1') d;
+update public.visit_arrivals set status = 'awaiting_host' where id = '5eed0000-0000-0000-0000-000000006b01';
+
+select set_config('request.jwt.claims', '', false);
