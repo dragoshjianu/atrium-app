@@ -1,7 +1,7 @@
 # Module: Visitors
 
 Status: draft
-Last updated: 2026-10-03
+Last updated: 2026-10-24
 
 ## Purpose
 
@@ -44,7 +44,7 @@ Identity documents
 - Unique on (client, type, number hash).
 - The number is typed manually: by the visitor on the tablet at reception, by the security agent at the gate (write only).
 - The number is never displayed in any interface and nobody reads it. Matching is done on the server at entry (an existing visitor is reused, nothing is shown). Client-admins can search by number and receive the visitor and their visits, not the stored number. Nobody can read the number, platform_admins included: only its keyed hash is stored (decided 2026-10-01).
-- The number is kept 1 year by default, configurable per client. A site can only shorten it. After deletion the row keeps the type and the hash becomes empty. The person and the visits remain.
+- The number is kept 1 year by default, configurable per client. A site can only shorten it. After deletion the row keeps the type and the hash becomes empty. The person and the visits remain. The retention is counted from the last time the number was entered (`last_entered_at`), not from the first visit (moved from Proposed 2026-10-24, Sprint 3, unit 5).
 
 Protection of the number (decided 2026-10-01, closes open question 5)
 
@@ -59,8 +59,8 @@ Retention and anonymization (decided 2026-10-01, closes open questions 6 and 7)
 - Visitor and visit data follow one retention setting, R: client level, 12 months by default, with a per-site override that can only shorten it. Its limits are left to the legal review (open question 4). The document number keeps its own retention (above).
 - `visitors.last_activity_at` is updated by a trigger on any activity of the visitor: a visit they take part in is created or changed, a check-out. A visit scheduled in the future pushes it to the last day of that visit.
 - A visitor is anonymized when `last_activity_at` + R (client value) has passed. A visit is anonymized when its last day + the site's effective R has passed. Because a site can only shorten R, visits never outlive their visitor.
-- Anonymizing a visitor clears name, email, phone and company, deletes their identity documents and their `visitor_hse_records` (HSE; added 2026-10-02, docs/schema/activation.md, Grace period and purge) and sets `anonymized_at`. Anonymizing a visit clears the vehicle plate and the company on its participant rows. Visit rows stay, without personal data, for statistics.
-- Phone follows the visitor (it lives in `visitors`); the vehicle plate follows the visit (it lives in `visit_participants`). Neither has a separate setting.
+- Anonymizing a visitor clears name and company, deletes their contacts row (email and phone, `visitor_contacts`), their identity documents and their `visitor_hse_records` (HSE; added 2026-10-02, docs/schema/activation.md, Grace period and purge) and sets `anonymized_at`. Anonymizing a visit clears the vehicle plate and the company on its participant rows. Visit rows stay, without personal data, for statistics (changed 2026-10-24, Sprint 3, unit 5).
+- Phone follows the visitor (it lives in `visitor_contacts`, one row per visitor); the vehicle plate follows the visit (it lives in `visit_participants`). Neither has a separate setting (changed 2026-10-24, Sprint 3, unit 5).
 - The automatic job anonymizes; deleting a visitor stays a manual action of client-admins.
 - The job runs daily on pg_cron and calls one `SECURITY DEFINER` function; its audit entries carry `actor_kind = system`. Platform rule: a job that only changes data in the database runs on pg_cron; a job with external effects (email, notifications) runs on Inngest.
 
@@ -97,7 +97,7 @@ Known limits and later add-ons (paid, pricing undefined)
 
 Tables
 
-- Visitors owns nine tables (decided 2026-09-30, replaces five): `visitors`, `visitor_identity_documents`, `visits`, `visit_participants`, `visit_arrivals`, `visit_types`, `host_refusal_reasons`, `participant_refusals`, `participant_access_tokens`. Columns, constraints and the state model: docs/schema/visitors.md. Two settings tables were added 2026-10-03: `visitor_client_settings` and `visitor_site_settings` (docs/schema/visitors.md).
+- Visitors owns ten tables (decided 2026-09-30, replaces five; `visitor_contacts` added 2026-10-24, Sprint 3, unit 5): `visitors`, `visitor_contacts`, `visitor_identity_documents`, `visits`, `visit_participants`, `visit_arrivals`, `visit_types`, `host_refusal_reasons`, `participant_refusals`, `participant_access_tokens`. Columns, constraints and the state model: docs/schema/visitors.md. Two settings tables were added 2026-10-03: `visitor_client_settings` and `visitor_site_settings` (docs/schema/visitors.md).
 - Moved from Proposed on 2026-09-30: access by link with a time-limited token, `badge_code`, the per-site override of the waiting period, and the expiry of a single arrival when the waiting period ends (see docs/schema/visitors.md).
 - The permission matrix in "Groups and permissions" is approved.
 
@@ -105,7 +105,6 @@ Tables
 
 - The email requirement per visit type is checked on the server, not only in the form.
 - Whoever receives a parcel at the gate needs an account in `hosts` at that site, including warehouse staff.
-- The one-year retention of the document number is counted from the last time the number was entered, not from the first visit.
 - On a document match where the name differs, the system flags the case for review and does not link automatically.
 - Tablet hygiene: the number field is masked, never echoed back after saving, and the screen is cleared between visitors.
 - The second reminder is not sent if the participant is already marked departed, including by the automatic check-out.
@@ -144,6 +143,7 @@ Visitor (no account): at reception, enters their own document on the tablet, acc
 | Table | Purpose | Key relations |
 |---|---|---|
 | `visitors` | External person, unique per client | client |
+| `visitor_contacts` | Email and phone of a visitor, in their own row so that RLS can hide them; deleted at anonymization | visitor, client |
 | `visitor_identity_documents` | Identity documents of a person, used for recognition. The number is never displayed. | visitor, client |
 | `visits` | The visit: one host, one site, one purpose, one time window | client, site, host (assigned as host on that site), `visit_types` |
 | `visit_participants` | One person at one visit: invitation, status, company at the visit, vehicle plate, `badge_code` | visit, visitor |

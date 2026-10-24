@@ -1,7 +1,7 @@
 # Schema: Visitors
 
 Status: draft
-Last updated: 2026-10-20
+Last updated: 2026-10-24
 
 Decisions only, no SQL yet (schema-first). Follows the conventions in docs/schema/core.md (client ownership, value lists, timestamps, audit log). Implements docs/modules/visitors.md, Decided, and closes docs/schema/core.md, open question 2.
 
@@ -15,17 +15,27 @@ All items approved by the owner on 2026-09-30 (Sprint 2, task 3).
 
 Tables
 
-- Visitors owns nine tables: `visitors`, `visitor_identity_documents`, `visits`, `visit_participants`, `visit_arrivals`, `visit_types`, `host_refusal_reasons`, `participant_refusals`, `participant_access_tokens`. This replaces the five tables listed earlier in docs/modules/visitors.md, Decided. Two settings tables were added 2026-10-03 (Sprint 2, task 7): `visitor_client_settings` and `visitor_site_settings`, eleven tables in all (see below).
+- Visitors owns ten tables: `visitors`, `visitor_contacts`, `visitor_identity_documents`, `visits`, `visit_participants`, `visit_arrivals`, `visit_types`, `host_refusal_reasons`, `participant_refusals`, `participant_access_tokens`. This replaces the five tables listed earlier in docs/modules/visitors.md, Decided; `visitor_contacts` was added 2026-10-24 (Sprint 3, unit 5). Two settings tables were added 2026-10-03 (Sprint 2, task 7): `visitor_client_settings` and `visitor_site_settings`, twelve tables in all (see below) (changed 2026-10-24, Sprint 3, unit 5).
 - Visitors is mandatory, so its RLS policies do not call `is_module_active` (docs/schema/activation.md).
 - Every table carries `client_id NOT NULL` and `created_at` (docs/schema/core.md). `visit_participants`, `visit_arrivals` and `participant_refusals` also carry `site_id`, with composite foreign keys to their parent (for example `(visit_id, site_id, client_id) -> visits (id, site_id, client_id)`), so RLS filters on `client_id` and `site_id` without joins.
 
 `visitors` (one person, unique per client)
 
-- Columns: `id`, `client_id`, `first_name`, `last_name`, `email`, `email_normalized` (generated, `lower(trim(email))`), `phone`, `company_name`, `preferred_language`, `gdpr_consent_version`, `gdpr_consent_at`, `gdpr_accepted_via` (`visitor` or `agent`), `anonymized_at`, `last_activity_at`, `created_at`, `updated_at`. `UNIQUE (id, client_id)`.
-- Email rules as in docs/schema/core.md, Visitor identity.
+- Columns: `id`, `client_id`, `first_name`, `last_name`, `company_name`, `preferred_language`, `gdpr_consent_version`, `gdpr_consent_at`, `gdpr_accepted_via` (`visitor` or `agent`), `anonymized_at`, `last_activity_at`, `created_at`, `updated_at`. `UNIQUE (id, client_id)`. Email and phone live in `visitor_contacts` (below) (changed 2026-10-24, Sprint 3, unit 5).
+- Email rules as in docs/schema/core.md, Visitor identity; they apply to `visitor_contacts` (changed 2026-10-24, Sprint 3, unit 5).
 - `preferred_language` is text with no CHECK until the UI languages are decided (BACKLOG.md, open question 8).
 - `last_activity_at` (`timestamptz`) replaces `delete_after` (decided 2026-10-01, Sprint 2, task 4). Triggers on the visit tables keep it at the latest of the visitor's last activity and the end of the last day of their visits. The retention job computes the deadline from it and the current retention setting (docs/modules/visitors.md, Retention and anonymization).
 - Anonymizing a visitor also deletes their `visitor_hse_records` (HSE), with the same result as a deletion, since anonymization does not cascade (decided 2026-10-02, docs/schema/activation.md, Grace period and purge).
+- Constraints (decided 2026-10-24, Sprint 3, unit 5): `first_name` and `last_name` are set while `anonymized_at` is null; an anonymized row has the names and `company_name` null, so a half-done anonymization is rejected. The GDPR consent columns are all set or all null, and `gdpr_consent_version` is text with no foreign key until the notice text storage is decided. `last_activity_at` is NOT NULL with the insert time as default, so a visitor without visits ages from creation; its triggers come with the visits (unit 6). `updated_at` does not move on an update that changes nothing.
+- Access (decided 2026-10-24, Sprint 3, unit 5): `client-admins` read the whole client and delete visitors of their client (contacts and documents follow by cascade); platform admins read through a support session (`has_support_access`), read only. Site accounts get their read policies through the visits in unit 6 and read nothing before. No insert and no update from the API in unit 5: the inserts come with the visit flows of unit 6, the manual anonymization with the function of unit 7 shared with the job.
+- Audit (decided 2026-10-24, Sprint 3, unit 5): the generic trigger, with `client_id`, the three GDPR consent columns, `anonymized_at`, `last_activity_at`, `created_at` and `updated_at` in the allowlist; names, `company_name` and `preferred_language` are masked.
+
+`visitor_contacts` (decided 2026-10-24, Sprint 3, unit 5)
+
+- Columns: `visitor_id` (primary key), `client_id`, `email`, `email_normalized` (generated, `lower(trim(email))`), `phone`, `created_at`, `updated_at`. Composite foreign key `(visitor_id, client_id) -> visitors (id, client_id)` ON DELETE CASCADE. The partial unique index of docs/schema/core.md, Visitor identity, is on this table.
+- The row exists only while it holds a contact (email or phone set); anonymizing the visitor deletes it.
+- It is its own table because RLS filters rows, not columns: `security` sees no contact data (docs/modules/visitors.md, Groups and permissions), the same reason as `participant_refusals`. Read access as on `visitors`; `security` never gets a read policy on it (in unit 6 it may write the optional phone at the gate, write only).
+- Audit: the generic trigger with `client_id`, `created_at` and `updated_at` in the allowlist; `email`, `email_normalized` and `phone` are masked.
 
 Company (closes docs/schema/core.md, open question 2)
 
@@ -35,14 +45,18 @@ Company (closes docs/schema/core.md, open question 2)
 
 `visitor_identity_documents`
 
-- Columns (decided 2026-10-01, Sprint 2, task 4): `id`, `client_id`, `visitor_id` (composite foreign key with `client_id`), `type`, `number_hmac` (`bytea`, empty after the number's retention ends), `hmac_key_version` (`smallint`), `created_at`, `updated_at`. `UNIQUE (client_id, type, number_hmac)`. There is no number column.
+- Columns (decided 2026-10-01, Sprint 2, task 4): `id`, `client_id`, `visitor_id` (composite foreign key with `client_id`, ON DELETE CASCADE), `type`, `number_hmac` (`bytea`, empty after the number's retention ends), `hmac_key_version` (`smallint`), `last_entered_at`, `created_at`, `updated_at`. `UNIQUE (client_id, type, number_hmac)`. There is no number column. `last_entered_at` (`timestamptz`, NOT NULL, the insert time as default) is set at each match at entry (unit 6), and the number's retention is counted from it (changed 2026-10-24, Sprint 3, unit 5).
 - `number_hmac` is the HMAC-SHA256 of the client id, the type and the normalized number, computed in server code with a key from the server environment (docs/modules/visitors.md, Protection of the number).
+- Access (decided 2026-10-24, Sprint 3, unit 5): `client-admins` read the whole client, for the search by hash; platform admins through a support session, read only; no site account ever reads it (write only). No insert from the API in unit 5: the document at check-in comes with unit 6.
+- Audit (decided 2026-10-24, Sprint 3, unit 5): the generic trigger with `client_id`, `visitor_id`, `type`, `hmac_key_version`, `last_entered_at`, `created_at` and `updated_at` in the allowlist; `number_hmac` is masked.
 
 `visit_types` (per-client catalog)
 
 - The catalog pattern of docs/schema/core.md, Value lists: `id`, `client_id`, `code`, `label`, `is_active`, `UNIQUE (client_id, code)`.
 - Plus `zone` (`office` or `gate`) and the required fields as booleans: `requires_email`, `requires_phone`, `requires_company`, `requires_vehicle_plate`, `requires_identity_document`. Checked on the server.
-- Default types per zone stay open (docs/modules/visitors.md, open question 9).
+- A new client gets no default types; default types per zone stay open (docs/modules/visitors.md, open question 9), and the dev seed holds dev types (changed 2026-10-24, Sprint 3, unit 5).
+- `code` and `zone` cannot change after insert (trigger), so that changing a type's zone cannot turn an office visit into a gate visit (the IDEA-016 policy checks `zone = 'office'` only at insert); `label`, `is_active` and the `requires_*` flags stay editable. An entry is deleted only while unused, through the RESTRICT foreign keys of unit 6 (decided 2026-10-24, Sprint 3, unit 5).
+- Read: every account of the client; platform admins through a support session, read only. Write: `client-admins` insert, update and delete the types of their client. Audit: the generic trigger, every column in the allowlist (configuration, no personal data) (decided 2026-10-24, Sprint 3, unit 5).
 
 `visits`
 
@@ -67,7 +81,7 @@ Company (closes docs/schema/core.md, open question 2)
 
 `host_refusal_reasons` and `participant_refusals`
 
-- `host_refusal_reasons` follows the catalog pattern (docs/schema/core.md, Value lists).
+- `host_refusal_reasons` follows the catalog pattern (docs/schema/core.md, Value lists). `code` cannot change after insert (trigger). Read: `client-admins`, `site-responsibles` and hosts of the client, not `reception` or `security`; platform admins through a support session, read only. Write: `client-admins` insert, update and delete the reasons of their client. Audit: every column in the allowlist (decided 2026-10-24, Sprint 3, unit 5).
 - `participant_refusals (participant_id primary key, client_id, site_id, arrival_id, reason_id, refused_by, refused_at)`, with a composite foreign key on `(reason_id, client_id)`. It is its own table because RLS filters rows, not columns: `reception` and `security` have no policy on it and see only `visit_participants.status = 'refused'` (docs/modules/visitors.md, Host approval).
 
 `participant_access_tokens`

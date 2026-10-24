@@ -117,3 +117,37 @@ insert into public.visitor_site_settings (site_id, client_id, working_hours_star
 values ('5eed0000-0000-0000-0000-00000000d0a1', '5eed0000-0000-0000-0000-00000000c00a', '07:30', '16:30', 15);
 insert into public.visitor_site_settings (site_id, client_id, retention_months)
 values ('5eed0000-0000-0000-0000-00000000d0a2', '5eed0000-0000-0000-0000-00000000c00a', 6);
+
+-- Unit 5 visitors_people: dev catalogs (a new client gets no default types), visitors with contacts, one anonymized
+-- visitor and one identity document per client. The number_hmac values are fixed fake bytes, not the hash of any
+-- document.
+insert into public.visit_types (id, client_id, code, label, zone, requires_email, requires_company,
+                                requires_vehicle_plate, requires_identity_document) values
+  ('5eed0000-0000-0000-0000-000000001a01', '5eed0000-0000-0000-0000-00000000c00a', 'visitor', 'Visitor', 'office', false, true, false, false),
+  ('5eed0000-0000-0000-0000-000000001a02', '5eed0000-0000-0000-0000-00000000c00a', 'interview', 'Interview candidate', 'office', true, false, false, false),
+  ('5eed0000-0000-0000-0000-000000001a03', '5eed0000-0000-0000-0000-00000000c00a', 'delivery', 'Delivery', 'gate', false, true, true, true),
+  ('5eed0000-0000-0000-0000-000000001b01', '5eed0000-0000-0000-0000-00000000c00b', 'visitor', 'Visitor', 'office', false, true, false, false);
+
+insert into public.host_refusal_reasons (id, client_id, code, label) values
+  ('5eed0000-0000-0000-0000-000000002a01', '5eed0000-0000-0000-0000-00000000c00a', 'not_expected', 'Not expected'),
+  ('5eed0000-0000-0000-0000-000000002a02', '5eed0000-0000-0000-0000-00000000c00a', 'wrong_day', 'Wrong day'),
+  ('5eed0000-0000-0000-0000-000000002b01', '5eed0000-0000-0000-0000-00000000c00b', 'not_expected', 'Not expected');
+
+insert into public.visitors (id, client_id, first_name, last_name, company_name, preferred_language,
+                             gdpr_consent_version, gdpr_consent_at, gdpr_accepted_via) values
+  ('5eed0000-0000-0000-0000-00000000aa01', '5eed0000-0000-0000-0000-00000000c00a', 'Ana', 'Example', 'Example Ltd', 'en', 'v1', now(), 'visitor'),
+  ('5eed0000-0000-0000-0000-00000000aa02', '5eed0000-0000-0000-0000-00000000c00a', 'Bogdan', 'Sample', 'Sample Transport', 'ro', 'v1', now(), 'agent'),
+  ('5eed0000-0000-0000-0000-00000000ab01', '5eed0000-0000-0000-0000-00000000c00b', 'Carla', 'Example', null, null, null, null, null);
+insert into public.visitors (id, client_id, anonymized_at)
+values ('5eed0000-0000-0000-0000-00000000aa03', '5eed0000-0000-0000-0000-00000000c00a', now());
+
+insert into public.visitor_contacts (visitor_id, client_id, email, phone) values
+  ('5eed0000-0000-0000-0000-00000000aa01', '5eed0000-0000-0000-0000-00000000c00a', 'ana.example@example.test', '+00 000 000 001'),
+  ('5eed0000-0000-0000-0000-00000000aa02', '5eed0000-0000-0000-0000-00000000c00a', null, '+00 000 000 002'),
+  ('5eed0000-0000-0000-0000-00000000ab01', '5eed0000-0000-0000-0000-00000000c00b', 'carla.example@example.test', null);
+
+insert into public.visitor_identity_documents (id, client_id, visitor_id, type, number_hmac, hmac_key_version) values
+  ('5eed0000-0000-0000-0000-000000003a01', '5eed0000-0000-0000-0000-00000000c00a', '5eed0000-0000-0000-0000-00000000aa02',
+   'drivers_license', decode(repeat('00', 31) || '01', 'hex'), 1),
+  ('5eed0000-0000-0000-0000-000000003b01', '5eed0000-0000-0000-0000-00000000c00b', '5eed0000-0000-0000-0000-00000000ab01',
+   'passport', decode(repeat('00', 31) || '02', 'hex'), 1);

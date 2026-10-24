@@ -1,7 +1,7 @@
 # Schema: platform core
 
 Status: draft
-Last updated: 2026-10-20
+Last updated: 2026-10-24
 
 Decisions only, no SQL yet (schema-first). Covers the core tables listed in docs/access-model.md, Decided, "Platform core vs. modules". Module tables are decided in their own sheets (docs/modules/) and follow the conventions set here.
 
@@ -52,7 +52,7 @@ Client ownership (working hypothesis 3)
 Visitor identity (working hypothesis 5, structural part)
 
 - Visitors are unique per client, never across clients: the same person visiting two clients is two unrelated rows, since each client is a separate controller under GDPR.
-- Email is optional in the database, with a partial unique index `UNIQUE (client_id, email_normalized) WHERE email IS NOT NULL`, consistent with docs/modules/visitors.md, Decided. Whether email is required is set per visit type and checked on the server, not by NOT NULL.
+- Email is optional in the database, with a partial unique index on `visitor_contacts` (docs/schema/visitors.md), `UNIQUE (client_id, email_normalized) WHERE email IS NOT NULL`, consistent with docs/modules/visitors.md, Decided. Whether email is required is set per visit type and checked on the server, not by NOT NULL (changed 2026-10-24, Sprint 3, unit 5).
 - `email_normalized` is lowercase and trimmed, with no provider-specific rules (no Gmail dot or plus-alias handling).
 - A change of email updates the same row. The audit log records that the email changed, not the old or the new value (changed 2026-10-02, see Audit log, Personal data in the audit log).
 - Email is not a security key: the blacklist cannot rely on it alone. Matching visitors without email, and any matching on the identity document, belongs to the sensitive-data decisions (Sprint 2, task 4). Until then a visitor with no email and no document match gets a new row. Document matching was decided 2026-10-01: a keyed hash of the number (docs/modules/visitors.md, Protection of the number).
@@ -94,7 +94,7 @@ Audit log columns and writing (decided 2026-10-13, Sprint 3, unit 1)
 - `entity_id` is `text`: the primary-key value of the audited row or, for a composite key, the values in key order joined with `/` (for example `site_shared_accounts`, `client_modules`). The generic trigger reads the key from the catalog, and key columns are not repeated in `changes`.
 - `action` is `insert`, `update` or `delete` for the generic trigger; business events use their own codes, added with the units that write them. A CHECK enforces the format (lowercase letters, digits and `_`), not a closed list.
 - `changes` is `{"values": {column: {"old": ..., "new": ...}}, "masked": [column, ...]}`: values for allowlisted columns, names only for the others. An insert records `new` and a delete `old`, leaving out null columns; an update records only the changed columns, and an update that changes nothing writes no entry.
-- Attribution: `actor_user_id` is `auth.uid()`, null for background jobs and direct SQL. `actor_kind` is `system` when there is no user or when another trigger makes the change (`pg_trigger_depth() > 1`, for example the settings row created on client insert, or a cascade), `platform_admin` when `is_platform_admin()` is true, and `client_user` otherwise.
+- Attribution: `actor_user_id` is `auth.uid()`, null for background jobs and direct SQL. `actor_kind` is `system` when there is no user or when another trigger makes the change (`pg_trigger_depth() > 1`, for example the settings row created on client insert), `platform_admin` when `is_platform_admin()` is true, and `client_user` otherwise. A row changed by a foreign-key cascade is attributed like the statement that caused it, since PostgreSQL fires its triggers at the depth of that statement (changed 2026-10-24, Sprint 3, unit 5).
 - `client_id` and `site_id` come from the row's columns; for a row of `clients` or `sites` they are the row's own id, so that a client-admin sees changes to his client and its sites.
 - Grants: `SELECT` to `authenticated` only, filtered by the read policies (unit 2); nothing to `anon` or `service_role`. Entries are inserted only by `SECURITY DEFINER` functions in `private`.
 
