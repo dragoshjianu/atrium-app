@@ -39,6 +39,11 @@ Decided 2026-10-25 (session 44, owner approval of the recommendations P1 to P5):
 - P4: `.npmrc` sets `engine-strict=true`: `npm ci` refuses a Node version outside `engines.node`.
 - P5: `database.types.ts` is generated twice: in the Claude workspace by the Linux binary of the same CLI against the unit 1 to 6 schema, and on the owner's machine by the devDependency with `--local`; the scaffold commit requires both files to be byte for byte equal.
 
+Decided 2026-10-25 (session 45, owner approval of the recommendations: "Env de proces", "Bloc remote CLI"):
+
+- Local values for the dev server: for C2 on the local stack, the two public values come from `supabase status -o env` and go only to the environment of the `npm run dev` process started by the owner's block; `.env.local` keeps the `atrium-dev` values and no other `.env` file is written. Class 1, after a workspace test: the values go to the child process, not to the PowerShell window (BACKLOG.md, Technical notes).
+- The owner's `platform_admins` row on `atrium-dev` is added by a remote block through the CLI (`db query --db-url`, the database password in a hidden prompt), as docs/schema/core.md allows (direct SQL): a count query first, the insert only for a single auth user without a `users` row, then a read-back query.
+
 ## Implementation notes (class 1)
 
 Details that change no behavior, access or data, decided during the build:
