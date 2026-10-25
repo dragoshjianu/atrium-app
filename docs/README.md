@@ -1,7 +1,7 @@
 # ATRIUM: Documentation
 
 Status: draft
-Last updated: 2026-09-30
+Last updated: 2026-10-25
 
 This folder holds the design documentation. The repo is the source of truth. The Claude project keeps only a short hand-off summary.
 
@@ -22,5 +22,6 @@ This folder holds the design documentation. The repo is the source of truth. The
 | docs/modules/ | One sheet per module: visitors, permanent-contractors, workforce, hse, security-management, compliance, emergency-response | draft |
 | docs/adr/ | One architecture decision record per file, numbered 0001, 0002, ... | not created yet |
 | docs/schema/ | Approved schema per area, before any SQL: core.md (platform core), activation.md (module and feature activation), visitors.md (Visitors module); one file per area follows | draft |
+| docs/app.md | The Next.js app: toolchain and versions, structure, sign-in and session, the actor, types, tests, the Data API check, the interface language | draft |
 
 Related files at the repo root: BACKLOG.md (backlog, ideas, open questions, technical notes) and SPRINTS.md (sprints and sprint log).

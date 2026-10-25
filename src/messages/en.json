@@ -1,0 +1,54 @@
+{
+  "metadata": {
+    "title": "ATRIUM",
+    "description": "Visitor and contractor management"
+  },
+  "signIn": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "errors": {
+      "missing": "Enter your email and password.",
+      "failed": "The email or password is not correct."
+    }
+  },
+  "app": {
+    "signOut": "Sign out",
+    "actor": {
+      "title": "Signed in",
+      "userId": "Account id",
+      "kind": "Account",
+      "client": "Client",
+      "site": "Site",
+      "roles": "Roles on the site",
+      "noSite": "No site",
+      "clientAdmin": "Client admin",
+      "kinds": {
+        "platform_admin": "Platform admin",
+        "individual": "Individual account",
+        "shared": "Shared account",
+        "unresolved": "Account not set up"
+      },
+      "role": {
+        "responsible": "Site responsible",
+        "host": "Host",
+        "hse": "HSE",
+        "reception": "Reception",
+        "security": "Security"
+      },
+      "unresolved": "This account has no complete assignment ({reason})."
+    }
+  },
+  "probe": {
+    "title": "Data API probe (development only)",
+    "session": "Session",
+    "anonymous": "No session (anon)",
+    "subject": "Signed in as {sub}",
+    "query": "Query",
+    "status": "HTTP status",
+    "code": "Error code",
+    "rows": "Rows",
+    "none": "none"
+  }
+}
