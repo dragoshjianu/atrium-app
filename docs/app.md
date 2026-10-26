@@ -1,7 +1,7 @@
 # App: Next.js scaffold
 
 Status: draft
-Last updated: 2026-10-25
+Last updated: 2026-10-26
 
 Decisions for the Next.js app, from its scaffold on (SPRINTS.md, Sprint 4 task 2). The database stays the enforcement: the app reads and writes with the user's JWT, and RLS decides. Schema decisions live in docs/schema/.
 
@@ -34,7 +34,7 @@ Class 2 items of Sprint 4 task 2, decided 2026-10-25 (session 43, owner: "aprob 
 Decided 2026-10-25 (session 44, owner approval of the recommendations P1 to P5):
 
 - P1: exact versions of the dependencies A3 does not list: `@supabase/ssr` 0.12.7, `@supabase/supabase-js` 2.118.0, `@fontsource-variable/space-grotesk` 5.3.0, `@fontsource-variable/dm-sans` 5.3.0.
-- P2 (changed 2026-10-25, Sprint 4, task 2): shadcn/ui is not in the scaffold. It was approved for the scaffold, then moved by the owner the same day, because its CLI (4.22.1) builds `init` and `add` on the server at ui.shadcn.com, which the Claude workspace cannot reach. It is initialized in its own commit before task 3. Until then `src/app/globals.css` holds the brand tokens under the variable names shadcn/ui uses (`--background`, `--foreground`, `--primary`, `--ring`, ...), so its init maps onto them.
+- P2 (changed 2026-10-25, Sprint 4, task 2): shadcn/ui is not in the scaffold. It was approved for the scaffold, then moved by the owner the same day, because its CLI (4.22.1) builds `init` and `add` on the server at ui.shadcn.com, which the Claude workspace cannot reach. It is initialized in its own commit before task 3. Until then `src/app/globals.css` holds the brand tokens under the variable names shadcn/ui uses (`--background`, `--foreground`, `--primary`, `--ring`, ...), so its init maps onto them. Initialized 2026-10-26 (session 46, D1 to D5 below).
 - P3: this document, docs/app.md.
 - P4: `.npmrc` sets `engine-strict=true`: `npm ci` refuses a Node version outside `engines.node`.
 - P5: `database.types.ts` is generated twice: in the Claude workspace by the Linux binary of the same CLI against the unit 1 to 6 schema, and on the owner's machine by the devDependency with `--local`; the scaffold commit requires both files to be byte for byte equal.
@@ -43,6 +43,14 @@ Decided 2026-10-25 (session 45, owner approval of the recommendations: "Env de p
 
 - Local values for the dev server: for C2 on the local stack, the two public values come from `supabase status -o env` and go only to the environment of the `npm run dev` process started by the owner's block; `.env.local` keeps the `atrium-dev` values and no other `.env` file is written. Class 1, after a workspace test: the values go to the child process, not to the PowerShell window (BACKLOG.md, Technical notes).
 - The owner's `platform_admins` row on `atrium-dev` is added by a remote block through the CLI (`db query --db-url`, the database password in a hidden prompt), as docs/schema/core.md allows (direct SQL): a count query first, the insert only for a single auth user without a `users` row, then a read-back query.
+
+Decided 2026-10-26 (session 46, owner approval of the recommendations D1 to D4, then D5: "aprob"):
+
+- D1 (was open question 3): the shadcn CLI runs on the owner's machine, for `init` and for every later `add`. The Claude workspace cannot reach ui.shadcn.com, and the CLI 4.22.1 builds both on the server (`/init?...` and `/r/styles/<base>-<style>/<name>.json`, files generated at deploy and not in the shadcn repository), so its `REGISTRY_URL` override has nothing local to point at. Two steps: the CLI runs without a commit, with lint, build and test as gates; the diff is extracted and reviewed in the workspace; a separate task commits it with sha256 gates.
+- D2: Base UI (`@base-ui/react`) is the component library (`--base base`), the shadcn/ui default since July 2026.
+- D3: the init preset is passed as a URL, with no questions: style `nova`, base color `neutral`, theme `violet`, Lucide icons, `dm-sans` with `space-grotesk` for headings, radius, menu color and menu accent at their defaults, no RTL.
+- D4: after the init A4 stands: fonts through `@fontsource-variable` (the init's `next/font/google` change to `src/app/layout.tsx` is reverted); the brand values in `:root` win over the theme values; the tokens the init added (card, popover, secondary, accent, chart, sidebar) keep its values as working values; its `.dark` block stays unused while the dark theme is open (open question 3).
+- D5: `shadcn` is a devDependency. The app uses it only for `@import "shadcn/tailwind.css"`, read at build time; as a dependency it put the CLI's own packages in the production graph.
 
 ## Implementation notes (class 1)
 
@@ -60,6 +68,9 @@ Details that change no behavior, access or data, decided during the build:
 - Sign-in errors show one generic message for wrong credentials (`?error=failed`), so the page never tells whether an email has an account, and one for empty fields (`?error=missing`).
 - The proxy matcher skips `_next/static`, `_next/image`, `favicon.ico` and image and font files.
 - Brand tokens: Obsidian `#1C1C2E` is the text color, Violet `#7C3AED` the primary and focus color, on a white background; the muted, border and destructive values are working values. Light theme only.
+- shadcn/ui init (session 46): `npx --yes shadcn@4.22.1 init --preset <URL> --base base --no-rtl --no-pointer -y` with its input from `/dev/null`. With a preset URL and no `--template` it asks no question and adds no component; it writes `components.json` (style `base-nova`), `src/lib/utils.ts`, `src/app/globals.css`, `src/app/layout.tsx` and the dependencies, with exact versions: `@base-ui/react` 1.9.0, `class-variance-authority` 0.7.1, `cn` 0.5.0, `lucide-react` 1.61.0, `tw-animate-css` 1.4.0 and `shadcn` 4.22.1 (moved to devDependencies, D5). The CLI adds `track=1` to the URL.
+- `src/lib/utils.ts` re-exports `cn` from the package `cn` (shadcn's, 0.x, no dependencies), which replaces clsx and tailwind-merge; components import it from `@/lib/utils` only.
+- The init overwrote the eleven brand values in `:root` and set `--font-sans` and `--font-heading` to the variables of `next/font`; both were restored (D4). Its `---break---` comments and the declarations it repeated in `@layer base` stay as written.
 
 ## Proposed (unconfirmed)
 
@@ -69,8 +80,7 @@ None.
 
 1. The supported interface languages, the locale per user and per visitor, and the languages of the GDPR notice at the gate (BACKLOG.md, open question 8; docs/modules/visitors.md, open question 10).
 2. Password reset and account management (BACKLOG.md, open question 10).
-3. Where shadcn/ui runs for its init: in the Claude workspace once ui.shadcn.com is reachable from it, or on the owner's machine with the diff checked before the commit.
-4. A return URL after sign-in, and a dark theme.
+3. A return URL after sign-in, and a dark theme.
 
 ## Links
 
