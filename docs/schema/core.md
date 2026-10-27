@@ -1,7 +1,7 @@
 # Schema: platform core
 
 Status: draft
-Last updated: 2026-10-24
+Last updated: 2026-10-27
 
 Decisions only, no SQL yet (schema-first). Covers the core tables listed in docs/access-model.md, Decided, "Platform core vs. modules". Module tables are decided in their own sheets (docs/modules/) and follow the conventions set here.
 
@@ -30,9 +30,9 @@ Accounts and site membership (working hypothesis 2; replaces the `site_members` 
 - `users.account_type` is `individual` or `shared`, with `UNIQUE (id, client_id, account_type)`.
 - `site_members (user_id primary key, site_id, client_id, account_type, is_responsible, is_host, is_hse)`: one row per individual account, so the primary key alone enforces "one account, one site". `account_type` is fixed to `individual` by a CHECK.
 - The three individual roles can be combined on the same site, in any combination. "No cross-subgroup" in docs/access-model.md rules out roles on different sites, not combining roles on one site.
-- `site_shared_accounts (site_id, kind, user_id UNIQUE, client_id, account_type)`, with `kind` in (`reception`, `security`) and primary key `(site_id, kind)`: at most one reception and one security account per site in the database. "At least one" is enforced by the application when a site is created. `account_type` is fixed to `shared` by a CHECK.
+- `site_shared_accounts (site_id, kind, user_id UNIQUE, client_id, account_type)`, with `kind` in (`reception`, `security`) and primary key `(site_id, kind)`: at most one reception and one security account per site in the database. "At least one" is enforced by the application when a site is created (changed 2026-10-27, Sprint 4, task 3: see Write paths). `account_type` is fixed to `shared` by a CHECK.
 - Both tables reference `users` through the composite foreign key `(user_id, client_id, account_type) -> users (id, client_id, account_type)`: a shared account can never become an individual member or the reverse, and every account belongs to the client of its site. No trigger is needed.
-- `client-admins` is a flag, `users.is_client_admin`: at least one per client, enforced by the application (replaces "one per client"). A client-admin can also be an individual member of one site.
+- `client-admins` is a flag, `users.is_client_admin`: at least one per client, enforced by the application (replaces "one per client"; changed 2026-10-27, Sprint 4, task 3: also a trigger, see Write paths). A client-admin can also be an individual member of one site.
 - The multi-site host exception of the original working hypothesis 2 is dropped: every individual account is tied to exactly one site (docs/access-model.md, Decided).
 
 Client-admin scope (decided 2026-10-03, Sprint 2, task 6; closes docs/access-model.md, open question 3)
@@ -141,9 +141,18 @@ Identity tables (decided 2026-10-14, Sprint 3, unit 2)
 - Columns: `clients.name`, `sites.name`, `sites.address` (one text) and `users.display_name` are NOT NULL, and a site name is unique per client. Email lives only in `auth.users`.
 - `users.is_client_admin` can be true only for an `individual` account (CHECK): a shared reception or security account is never a client-admin. A `site_members` row has at least one role (CHECK).
 - Read access for `authenticated`, through RLS. `clients` and `sites`: platform admins all rows, without a session (account configuration); client-admins their client and all its sites; site accounts their client and their own site. `users`, `site_members` and `site_shared_accounts`: the own row; client-admins the whole client; site accounts the accounts of their own site; platform admins only through `has_support_access`. `platform_admins`: each platform admin his own row. `support_access_sessions`: see Platform support access; `audit_log`: see Audit log.
-- Writes: no write path from the Data API to the identity tables in v1, except opening and closing a support session. `authenticated` gets SELECT only, `anon` and `service_role` nothing. Who creates and changes clients, sites and accounts, and how an auth account is created, is open (BACKLOG.md, open question 10).
+- Writes: no write path from the Data API to the identity tables in v1, except opening and closing a support session. `authenticated` gets SELECT only, `anon` and `service_role` nothing. Who creates and changes clients, sites and accounts, and how an auth account is created, is open (BACKLOG.md, open question 10). Changed 2026-10-27 (Sprint 4, task 3): decided for the first slice in Write paths, below, and built in unit 8; until that migration the rule above holds.
 - Deletion: deleting an `auth.users` account deletes its `users` or `platform_admins` row and its site membership (CASCADE). A client with sites or accounts, a site with members or shared accounts, a platform admin with support sessions and a client user referenced by visit history (docs/schema/visitors.md, `visits`) cannot be deleted (RESTRICT); such a user account is disabled instead (BACKLOG.md, open question 10) (changed 2026-10-24, Sprint 4, unit 6). Client offboarding is IDEA-024.
 - Audit: the generic trigger runs on the seven identity tables. Names, addresses, display names and the support reason are recorded by name only.
+
+Write paths (decided 2026-10-27, Sprint 4, task 3, session 47, owner: "aprob"; BACKLOG.md, open question 10, in part; docs/app.md, E0 to E15; built in unit 8 `identity_writes`)
+
+- Who (E2): platform admins insert and rename clients and insert the client-admin accounts of any client, also to recover a client left without one; this is account configuration and needs no support session. Client-admins insert and edit the sites of their client, insert the accounts of all its sites, edit their display names and site roles, and set the client-admin flag. Site-responsibles do the same for the accounts of their own site, without `is_responsible` or `is_client_admin`. Nobody else writes these tables; `platform_admins` stays direct SQL.
+- How (E6): column grants and RLS policies on `clients`, `sites`, `users`, `site_members` and `site_shared_accounts`. An operation that writes several rows (a client with its first client-admin, an account with its site role or its shared-account row) is one `SECURITY INVOKER` RPC in `public`, executable only by `authenticated`: it is atomic, and RLS and the audit trigger see the caller. pgTAP tests as for units 1 to 6. Removing an account from its site goes with the disable path (BACKLOG.md, open question 10).
+- Auth accounts (E3): the server creates the `auth.users` row by invitation, with the secret key, after it has checked the caller's rights with the caller's JWT, and writes the rows above with that JWT; if that write fails, it deletes the new auth account. The secret key never writes these tables.
+- Client-admins (E7): a client is created with its first client-admin in one RPC, and a trigger rejects an update or delete that would leave a client with no client-admin. Both strengthen "at least one per client, enforced by the application" (Accounts and site membership).
+- Shared accounts (E8): the site form asks for the emails of both shared accounts; the site is created, then the two invitations go out. If one fails, the site stays and is shown as incomplete, with a new invitation as its action. This relaxes "at least one ... when a site is created" (Accounts and site membership) to a transient state.
+- Email in account lists (E9): email lives only in `auth.users`. A `SECURITY DEFINER` function in `private`, behind a `SECURITY INVOKER` RPC in `public`, returns the email only for the accounts the caller can read in `users`; reads never use the secret key.
 
 ## Proposed (unconfirmed)
 

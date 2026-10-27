@@ -1,6 +1,6 @@
 # ATRIUM: Backlog
 
-Last updated: 2026-10-25
+Last updated: 2026-10-27
 
 How to read this file:
 - Decided items are approved by the owner. Proposed items are recommendations awaiting the owner's decision. Open items are unanswered questions.
@@ -68,7 +68,7 @@ Questions 1 to 6 come from the project context.
 7. Environments: are dev, staging and prod separate Supabase projects, and when are they created?
 8. UI language: the default locale and the supported languages (i18n) are not decided. Partly answered 2026-10-25, session 43 (SPRINTS.md, Sprint 4 task 2, C3): `en` is the default locale and, for now, the only catalog, through next-intl without a locale prefix in URLs; every interface text goes through the catalog. Still open: the supported languages, the locale per user and per visitor, and the languages of the GDPR notice at the gate (docs/modules/visitors.md, open question 10).
 9. The five working hypotheses in the project instructions are still unconfirmed and must be validated.
-10. Write paths for the identity tables (`clients`, `sites`, `users`, `site_members`, `site_shared_accounts`, `platform_admins`): which group creates and changes them, and how an auth account is created (invitation, Admin API on the server). Unit 2 grants `authenticated` only SELECT on them, plus opening and closing a support session (docs/schema/core.md, Identity tables). Constraint for the decision: writes go with the user's JWT, not the secret key, so that the audit log records the actor. Raised 2026-10-14, Sprint 3, unit 2. Extended 2026-10-14, Sprint 3, unit 3: the activation tables `client_modules` and `feature_activations` have no write path from the Data API either and are written by direct SQL until this is decided (docs/schema/activation.md). Extended 2026-10-24, Sprint 4, unit 6: the disable path for a client user referenced by visit history, who cannot be deleted (docs/schema/visitors.md, `visits`).
+10. Write paths for the identity tables (`clients`, `sites`, `users`, `site_members`, `site_shared_accounts`, `platform_admins`): which group creates and changes them, and how an auth account is created (invitation, Admin API on the server). Unit 2 grants `authenticated` only SELECT on them, plus opening and closing a support session (docs/schema/core.md, Identity tables). Constraint for the decision: writes go with the user's JWT, not the secret key, so that the audit log records the actor. Raised 2026-10-14, Sprint 3, unit 2. Extended 2026-10-14, Sprint 3, unit 3: the activation tables `client_modules` and `feature_activations` have no write path from the Data API either and are written by direct SQL until this is decided (docs/schema/activation.md). Extended 2026-10-24, Sprint 4, unit 6: the disable path for a client user referenced by visit history, who cannot be deleted (docs/schema/visitors.md, `visits`). Partly decided 2026-10-27 (Sprint 4, task 3, session 47): the write paths of `clients`, `sites`, `users`, `site_members` and `site_shared_accounts`, and auth accounts by invitation (docs/schema/core.md, Write paths; docs/app.md, E3). Still open: the activation tables, `platform_admins` (direct SQL), the disable path and password reset.
 
 ## Technical notes
 
@@ -104,7 +104,7 @@ Tags: Fact = verified from documentation or a test. Proposed = recommendation, n
 ### Environment variables
 
 - Fact: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are the names used in the official Supabase Next.js guides. `.env.local` holds only these two values.
-- Proposed: the secret key is named `SUPABASE_SECRET_KEY`, is never prefixed with `NEXT_PUBLIC_`, and is added only when server code needs it. Do not use `SERVICE_ROLE` names (deprecated key).
+- Proposed: the secret key is named `SUPABASE_SECRET_KEY`, is never prefixed with `NEXT_PUBLIC_`, and is added only when server code needs it (decided 2026-10-27, session 47, docs/app.md E10: one `server-only` module, used only for `auth.admin.*`). Do not use `SERVICE_ROLE` names (deprecated key).
 - Fact: some Supabase starter templates read `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY`. When copying template code, check the variable name.
 - Rule: every new variable is added to `.env.example` in the same commit as the code that uses it.
 

@@ -1,7 +1,7 @@
 # App: Next.js scaffold
 
 Status: draft
-Last updated: 2026-10-26
+Last updated: 2026-10-27
 
 Decisions for the Next.js app, from its scaffold on (SPRINTS.md, Sprint 4 task 2). The database stays the enforcement: the app reads and writes with the user's JWT, and RLS decides. Schema decisions live in docs/schema/.
 
@@ -13,7 +13,7 @@ Records how the app is built and run: toolchain and versions, structure, sign-in
 
 Class 2 items of Sprint 4 task 2, decided 2026-10-25 (session 43, owner: "aprob tot", then "aprob toate recomandarile"):
 
-- A0: the database operations of the first flows (lookup-or-create, autofill by exact email, document match, search by hash) and the path for email links without a signed-in account are not part of the scaffold. They are Sprint 4 task 3, decided with the flow.
+- A0: the database operations of the first flows (lookup-or-create, autofill by exact email, document match, search by hash) and the path for email links without a signed-in account are not part of the scaffold. They are Sprint 4 task 4 (changed 2026-10-27, session 47: task 3 is the admin cascade, E0 below), decided with the flow.
 - A1: `create-next-app` 16.4.3 refuses the repo (it lists `.env.example`, BACKLOG.md, CLAUDE.md, README.md, SPRINTS.md and `supabase/` as files that could conflict). The scaffold is generated and tested in the Claude workspace and copied into the repo as verified files, with sha256 gates.
 - A2: Node 24.x (LTS) and npm. `package.json` sets `engines.node` to `24.x`.
 - A3: exact versions, no `^` or `~`; `package-lock.json` is committed and installs use `npm ci`. next 16.4.3, react and react-dom 19.3.0, typescript 5.9.3, eslint 9.39.5, eslint-config-next 16.4.3, tailwindcss and `@tailwindcss/turbopack` 4.3.3, `@types/node` 24.19.2, `@types/react` and `@types/react-dom` 19.3.0. An upgrade (TypeScript 7, ESLint 10) is its own task.
@@ -52,6 +52,20 @@ Decided 2026-10-26 (session 46, owner approval of the recommendations D1 to D4, 
 - D4: after the init A4 stands: fonts through `@fontsource-variable` (the init's `next/font/google` change to `src/app/layout.tsx` is reverted); the brand values in `:root` win over the theme values; the tokens the init added (card, popover, secondary, accent, chart, sidebar) keep its values as working values; its `.dark` block stays unused while the dark theme is open (open question 3).
 - D5: `shadcn` is a devDependency. The app uses it only for `@import "shadcn/tailwind.css"`, read at build time; as a dependency it put the CLI's own packages in the production graph.
 
+Decided 2026-10-27 (session 47, owner approval: "aprob a" for E0, then "aprob" for E1 to E15). The schema side, E2 and E6 to E9, is in docs/schema/core.md, Write paths:
+
+- E0: the first flow is the admin cascade, from platform admins down to site-responsibles: the build order the owner set on 2026-09-24 (the admin side first). Every visitor flow needs a client, sites and accounts, which `atrium-dev` does not hold and the Data API cannot write yet (BACKLOG.md, open question 10). The visitor database operations of A0 move to Sprint 4 task 4.
+- E1: the slice. Platform admins create a client with its first client-admin. Client-admins create and edit the sites of their client (name, address, time zone) and its accounts (individual accounts with their site roles and the client-admin flag, and the reception and security accounts of each site), and manage visit types, refusal reasons and the client settings. Site-responsibles manage the accounts of their own site (docs/schema/core.md, Write paths) and its setting overrides. Not in the slice: module activation (no optional module is built; direct SQL stays, docs/schema/activation.md); the account disable path (BACKLOG.md, open question 10), needed before the first real client; password reset (open question 2); feature toggles (the registry stays empty: the operations of the slice are core, not features).
+- E3: an account is created by invitation. The server checks the caller's rights with the caller's JWT, calls `auth.admin.inviteUserByEmail` with the secret key, then writes the account rows with the caller's JWT (docs/schema/core.md, Write paths); if that write fails, it deletes the new auth account (`auth.admin.deleteUser`). An email is unique across the platform, so an invitation to an address that already has an account, at any client, fails; the interface then shows a generic message.
+- E4: the invitation link opens `/auth/confirm`, a route handler that calls `verifyOtp` with the `token_hash` and the type `invite`, then `/set-password` (at least 12 characters, B1b). The invite email template carries the `token_hash`: in `supabase/config.toml` for the local stack and in the dashboard on `atrium-dev`. The email link expiry (`otp_expiry`) goes from the default 3600 seconds to 86400, its limit checked at build.
+- E5: email. On the local stack, the Mailpit of `supabase start` (port 54324), with nothing to configure. On `atrium-dev`, the custom SMTP of Resend, set in the dashboard, with a verified sending domain (open question 4): the default Supabase SMTP delivers only to the project's team, 2 messages per hour, and the `resend.dev` testing domain only to the Resend account's own address. Until then `atrium-dev` is tested with the owner's address only.
+- E10: `SUPABASE_SECRET_KEY` enters `.env.example`, empty, in the commit of the code that uses it (BACKLOG.md, Technical notes, Environment variables). One `server-only` module reads it, and it is used only for `auth.admin.*` (the invitation and the deletion after a failed write), never to read or write tables.
+- E11: forms are validated on the server, in the Server Actions, with zod 4.6.7 (exact version, A3); the messages go through the `en` catalog (C3).
+- E12: route areas `/platform/*`, `/client/*` and `/site/*`. The protected layout shows the navigation of the resolved actor; this is interface only, and RLS decides. The look (sidebar or top bar) follows the owner's design sketches.
+- E13: the first shadcn/ui components come in one `add` batch on the D1 path, after the sketches. Candidates: button, input, label, field, select, table, dialog, sonner.
+- E14: tests. pgTAP for the new migration; Vitest for pure logic (C1); Playwright 1.64.1 (exact version) for the cascade end to end on the local stack, with the invitation link read from the Mailpit API, run in the Claude workspace first, then on the owner's machine.
+- E15: Sprint 4 task 3 is redefined as this slice, and the former task 3 becomes task 4 (SPRINTS.md). Order inside task 3: this docs commit; unit 8 `identity_writes` on the local stack with its pgTAP tests (unit 7 stays `jobs`); the shadcn/ui batch; the app code and Playwright; the push to `atrium-dev`, the auth settings in its dashboard and a smoke test.
+
 ## Implementation notes (class 1)
 
 Details that change no behavior, access or data, decided during the build:
@@ -81,6 +95,7 @@ None.
 1. The supported interface languages, the locale per user and per visitor, and the languages of the GDPR notice at the gate (BACKLOG.md, open question 8; docs/modules/visitors.md, open question 10).
 2. Password reset and account management (BACKLOG.md, open question 10).
 3. A return URL after sign-in, and a dark theme.
+4. The sending domain for email on `atrium-dev` and later environments (E5).
 
 ## Links
 
