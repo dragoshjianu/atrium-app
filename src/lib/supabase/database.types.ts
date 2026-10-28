@@ -575,7 +575,21 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "visitor_site_effective_settings":
+            "account_emails":
+{ Args: { "p_user_ids": (string)[] }; Returns: {
+              "email": string,"invitation_pending": boolean,"user_id": string
+            }[]
+                           },
+"create_client":
+{ Args: { "p_admin_display_name": string,"p_admin_user_id": string,"p_name": string }; Returns: string
+                           },
+"create_individual_account":
+{ Args: { "p_client_id": string,"p_display_name": string,"p_is_client_admin"?: boolean,"p_is_host"?: boolean,"p_is_hse"?: boolean,"p_is_responsible"?: boolean,"p_site_id"?: string,"p_user_id": string }; Returns: undefined
+                           },
+"create_shared_account":
+{ Args: { "p_client_id": string,"p_display_name": string,"p_kind": string,"p_site_id": string,"p_user_id": string }; Returns: undefined
+                           },
+"visitor_site_effective_settings":
 { Args: { "p_site_id": string }; Returns: {
               "auto_checkout_time": string,"client_id": string,"host_wait_minutes": number,"number_retention_months": number,"retention_months": number,"site_id": string,"working_hours_end": string,"working_hours_start": string
             }[]

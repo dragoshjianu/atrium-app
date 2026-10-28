@@ -48,6 +48,8 @@ insert into public.platform_admins (user_id) values
   ('5eed0000-0000-0000-0000-00000000e002'),
   ('5eed0000-0000-0000-0000-00000000e003');
 
+-- Unit 8 (N1, N2): clients, sites and accounts in one transaction, checked at its commit.
+begin;
 insert into public.clients (id, name) values
   ('5eed0000-0000-0000-0000-00000000c00a', 'Client A'),
   ('5eed0000-0000-0000-0000-00000000c00b', 'Client B');
@@ -91,6 +93,7 @@ insert into public.site_shared_accounts (site_id, kind, user_id, client_id) valu
   ('5eed0000-0000-0000-0000-00000000d0a2', 'security', '5eed0000-0000-0000-0000-00000000e033', '5eed0000-0000-0000-0000-00000000c00a'),
   ('5eed0000-0000-0000-0000-00000000d0b1', 'reception', '5eed0000-0000-0000-0000-00000000e043', '5eed0000-0000-0000-0000-00000000c00b'),
   ('5eed0000-0000-0000-0000-00000000d0b1', 'security', '5eed0000-0000-0000-0000-00000000e044', '5eed0000-0000-0000-0000-00000000c00b');
+commit;
 
 -- Support sessions: e002 has one open on client A until 4 hours after the reset; e003 has a closed one.
 -- An expired session cannot be seeded without disabling the guard; the tests cover it.
