@@ -1,7 +1,7 @@
 # App: Next.js scaffold
 
 Status: draft
-Last updated: 2026-10-27
+Last updated: 2026-10-28
 
 Decisions for the Next.js app, from its scaffold on (SPRINTS.md, Sprint 4 task 2). The database stays the enforcement: the app reads and writes with the user's JWT, and RLS decides. Schema decisions live in docs/schema/.
 
@@ -64,7 +64,7 @@ Decided 2026-10-27 (session 47, owner approval: "aprob a" for E0, then "aprob" f
 - E12: route areas `/platform/*`, `/client/*` and `/site/*`. The protected layout shows the navigation of the resolved actor; this is interface only, and RLS decides. The look (sidebar or top bar) follows the owner's design sketches.
 - E13: the first shadcn/ui components come in one `add` batch on the D1 path, after the sketches. Candidates: button, input, label, field, select, table, dialog, sonner.
 - E14: tests. pgTAP for the new migration; Vitest for pure logic (C1); Playwright 1.64.1 (exact version) for the cascade end to end on the local stack, with the invitation link read from the Mailpit API, run in the Claude workspace first, then on the owner's machine.
-- E15: Sprint 4 task 3 is redefined as this slice, and the former task 3 becomes task 4 (SPRINTS.md). Order inside task 3: this docs commit; unit 8 `identity_writes` on the local stack with its pgTAP tests (unit 7 stays `jobs`); the shadcn/ui batch; the app code and Playwright; the push to `atrium-dev`, the auth settings in its dashboard and a smoke test.
+- E15: Sprint 4 task 3 is redefined as this slice, and the former task 3 becomes task 4 (SPRINTS.md). Order inside task 3: this docs commit; unit 8 `identity_writes` on the local stack with its pgTAP tests (unit 7 stays `jobs`); the shadcn/ui batch; the app code and Playwright; the push to `atrium-dev`, the auth settings in its dashboard and a smoke test. Changed 2026-10-28 (session 49, owner approval: "Aprob recomandarile tale"): unit 8 is pushed to `atrium-dev` right after the unit, as the build rule says (SPRINTS.md, Migration order: a unit is pushed after the unit, not at the end of the slice), and was pushed the same day; the last step keeps the auth settings and the smoke test. The push blocks also read, on the local stack and on `atrium-dev`, whether `postgres` has USAGE on `auth` and SELECT on `auth.users`, since `private.account_email` reads `auth.users` as SECURITY DEFINER and a missing privilege would show only at the first call: it has both on both.
 
 ## Implementation notes (class 1)
 
