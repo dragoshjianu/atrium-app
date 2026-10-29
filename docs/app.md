@@ -1,7 +1,7 @@
 # App: Next.js scaffold
 
 Status: draft
-Last updated: 2026-10-28
+Last updated: 2026-10-29
 
 Decisions for the Next.js app, from its scaffold on (SPRINTS.md, Sprint 4 task 2). The database stays the enforcement: the app reads and writes with the user's JWT, and RLS decides. Schema decisions live in docs/schema/.
 
@@ -61,10 +61,21 @@ Decided 2026-10-27 (session 47, owner approval: "aprob a" for E0, then "aprob" f
 - E5: email. On the local stack, the Mailpit of `supabase start` (port 54324), with nothing to configure. On `atrium-dev`, the custom SMTP of Resend, set in the dashboard, with a verified sending domain (open question 4): the default Supabase SMTP delivers only to the project's team, 2 messages per hour, and the `resend.dev` testing domain only to the Resend account's own address. Until then `atrium-dev` is tested with the owner's address only.
 - E10: `SUPABASE_SECRET_KEY` enters `.env.example`, empty, in the commit of the code that uses it (BACKLOG.md, Technical notes, Environment variables). One `server-only` module reads it, and it is used only for `auth.admin.*` (the invitation and the deletion after a failed write), never to read or write tables.
 - E11: forms are validated on the server, in the Server Actions, with zod 4.6.7 (exact version, A3); the messages go through the `en` catalog (C3).
-- E12: route areas `/platform/*`, `/client/*` and `/site/*`. The protected layout shows the navigation of the resolved actor; this is interface only, and RLS decides. The look (sidebar or top bar) follows the owner's design sketches.
-- E13: the first shadcn/ui components come in one `add` batch on the D1 path, after the sketches. Candidates: button, input, label, field, select, table, dialog, sonner.
+- E12: route areas `/platform/*`, `/client/*` and `/site/*`. The protected layout shows the navigation of the resolved actor; this is interface only, and RLS decides. The look (sidebar or top bar) follows the owner's design sketches. Changed 2026-10-28 (session 50): the shell is G1 below, and forms are pages of their own (G2).
+- E13: the first shadcn/ui components come in one `add` batch on the D1 path, after the sketches. Candidates: button, input, label, field, select, table, dialog, sonner. Changed 2026-10-28 (session 50): the batch is G4 below, without `sonner` (G3).
 - E14: tests. pgTAP for the new migration; Vitest for pure logic (C1); Playwright 1.64.1 (exact version) for the cascade end to end on the local stack, with the invitation link read from the Mailpit API, run in the Claude workspace first, then on the owner's machine.
 - E15: Sprint 4 task 3 is redefined as this slice, and the former task 3 becomes task 4 (SPRINTS.md). Order inside task 3: this docs commit; unit 8 `identity_writes` on the local stack with its pgTAP tests (unit 7 stays `jobs`); the shadcn/ui batch; the app code and Playwright; the push to `atrium-dev`, the auth settings in its dashboard and a smoke test. Changed 2026-10-28 (session 49, owner approval: "Aprob recomandarile tale"): unit 8 is pushed to `atrium-dev` right after the unit, as the build rule says (SPRINTS.md, Migration order: a unit is pushed after the unit, not at the end of the slice), and was pushed the same day; the last step keeps the auth settings and the smoke test. The push blocks also read, on the local stack and on `atrium-dev`, whether `postgres` has USAGE on `auth` and SELECT on `auth.users`, since `private.account_email` reads `auth.users` as SECURITY DEFINER and a missing privilege would show only at the first call: it has both on both.
+
+Decided 2026-10-28 (session 50, owner approval of the recommendations G1 to G5: "aprob tot", then of K1: "Aprob K1"; H1 and H2 are class 1, from the same review):
+
+- G1 (E12): the shell of the protected area is a light left sidebar (the shadcn/ui `sidebar`), with the client and site switcher at its top and the user menu at its bottom, and a slim header with a breadcrumb. It follows the owner's sketches, for the layout only; the proposal is the Design canvas "ATRIUM admin shell" (Accounts list, Invite account form, Sign in), in the ATRIUM brand.
+- G2: create and edit forms are pages of their own (for example `/client/accounts/new`), not dialogs; `dialog` is only for short confirmations.
+- G3: the feedback after a successful form is a redirect to the list with an `alert`. No `sonner`: it pulls in `next-themes` and follows the system theme by default, while the app has a light theme only (open question 3).
+- G4 (E13): the batch is 22 components: button, input, label, field, select, combobox, checkbox, switch, textarea, input-group, table, badge, pagination, empty, alert, spinner, dialog, dropdown-menu, card, sidebar, breadcrumb, avatar. The CLI adds their registry dependencies `separator`, `sheet`, `skeleton` and `tooltip` and the hook `use-mobile`. No new npm dependency: all of them build on `@base-ui/react` 1.9.0 and `lucide-react` (names and dependencies checked in the shadcn source at the tag `shadcn@4.22.1`, `apps/v4/registry/bases/base/ui/_registry.ts`).
+- G5: the batch uses the shadcn CLI 4.22.1 of the devDependency; 4.23.0 exists, and an upgrade is its own task.
+- H1 (class 1): the `add` runs the CLI of the devDependency by its path, `node node_modules/shadcn/dist/index.js`, not through `npx`: its version and integrity come from the lockfile, and the CLAUDE.md rule "never `npx`" stands. The task file states its exception to "Claude Code runs only `npm ci`, `npm run lint`, `npm run build` and `npm test`".
+- H2 (class 1): `eslint.config.mjs` turns the rule `react-hooks/set-state-in-effect` (eslint-config-next 16.4.3) off for `src/hooks/use-mobile.ts` only, so the generated files stay as the CLI wrote them. The generated hook is byte for byte its registry source.
+- K1: the CLI writes `import { cn } from "cn"` in the 26 component files that use it, not the `utils` alias of `components.json` (`@/lib/utils`). They are kept as generated; `src/lib/utils.ts` only re-exports `cn` from that package, so both paths give the same function (implementation notes).
 
 ## Implementation notes (class 1)
 
@@ -83,8 +94,11 @@ Details that change no behavior, access or data, decided during the build:
 - The proxy matcher skips `_next/static`, `_next/image`, `favicon.ico` and image and font files.
 - Brand tokens: Obsidian `#1C1C2E` is the text color, Violet `#7C3AED` the primary and focus color, on a white background; the muted, border and destructive values are working values. Light theme only.
 - shadcn/ui init (session 46): `npx --yes shadcn@4.22.1 init --preset <URL> --base base --no-rtl --no-pointer -y` with its input from `/dev/null`. With a preset URL and no `--template` it asks no question and adds no component; it writes `components.json` (style `base-nova`), `src/lib/utils.ts`, `src/app/globals.css`, `src/app/layout.tsx` and the dependencies, with exact versions: `@base-ui/react` 1.9.0, `class-variance-authority` 0.7.1, `cn` 0.5.0, `lucide-react` 1.61.0, `tw-animate-css` 1.4.0 and `shadcn` 4.22.1 (moved to devDependencies, D5). The CLI adds `track=1` to the URL.
-- `src/lib/utils.ts` re-exports `cn` from the package `cn` (shadcn's, 0.x, no dependencies), which replaces clsx and tailwind-merge; components import it from `@/lib/utils` only.
+- `src/lib/utils.ts` re-exports `cn` from the package `cn` (shadcn's, 0.x, no dependencies), which replaces clsx and tailwind-merge; app code imports it from `@/lib/utils`, and the shadcn/ui components import it from the package `cn` directly, as the CLI writes them (corrected 2026-10-28, session 50, K1: this line said "components import it from `@/lib/utils` only").
 - The init overwrote the eleven brand values in `:root` and set `--font-sans` and `--font-heading` to the variables of `next/font`; both were restored (D4). Its `---break---` comments and the declarations it repeated in `@layer base` stay as written.
+- shadcn/ui add batch (session 50, G4, H1): `node node_modules/shadcn/dist/index.js add button input label field select combobox checkbox switch textarea input-group table badge pagination empty alert spinner dialog dropdown-menu card sidebar breadcrumb avatar --yes`, with its input from `/dev/null`, on the owner's machine (D1). It created 27 files: the 22 components, their registry dependencies (`separator`, `sheet`, `skeleton`, `tooltip`) and `src/hooks/use-mobile.ts`. The CLI 4.22.1 skips the npm dependencies `package.json` already declares, so `package.json` and the lockfile stayed as they were. 15 of the files are client components (`"use client"`).
+- The `sidebar` component writes one cookie from the browser when the sidebar is toggled: `sidebar_state` (`true` or `false`, the sidebar open or collapsed; `path=/`, max-age 7 days). It is an interface preference with no personal data, and the only cookie of the batch.
+- `tooltip` needs a `TooltipProvider` above it, and the Base UI `SidebarProvider` does not include one (the `sidebar` shows a `Tooltip` on its menu buttons when collapsed). It goes in the protected `(app)` layout with the app code (E15 step 4), not in the root layout.
 
 ## Proposed (unconfirmed)
 
