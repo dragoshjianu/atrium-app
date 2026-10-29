@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { signIn } from "./actions";
 
-const ERRORS = ["missing", "failed"] as const;
+const ERRORS = ["missing", "failed", "link"] as const;
 type SignInError = (typeof ERRORS)[number];
 
 function asError(value: string | string[] | undefined): SignInError | null {

@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+
+import { E, inviteErrorKey, passwordErrorKey, sqlstateKey } from "./errors";
+
+describe("sqlstateKey", () => {
+  it("maps the five SQLSTATEs of L3", () => {
+    expect(sqlstateKey("23514")).toBe(E.invariant);
+    expect(sqlstateKey("42501")).toBe(E.forbidden);
+    expect(sqlstateKey("23505")).toBe(E.duplicate);
+    expect(sqlstateKey("22023")).toBe(E.invalid);
+    expect(sqlstateKey("23503")).toBe(E.reference);
+  });
+
+  it("gives every other code the generic message", () => {
+    expect(sqlstateKey("P0001")).toBe(E.generic);
+    expect(sqlstateKey("PGRST116")).toBe(E.generic);
+    expect(sqlstateKey("toString")).toBe(E.generic);
+    expect(sqlstateKey("")).toBe(E.generic);
+    expect(sqlstateKey(null)).toBe(E.generic);
+    expect(sqlstateKey(undefined)).toBe(E.generic);
+  });
+});
+
+describe("inviteErrorKey and passwordErrorKey", () => {
+  it("map the GoTrue codes they know", () => {
+    expect(inviteErrorKey("email_exists")).toBe(E.cannotInvite);
+    expect(inviteErrorKey("over_email_send_rate_limit")).toBe(E.generic);
+    expect(inviteErrorKey(undefined)).toBe(E.generic);
+    expect(passwordErrorKey("weak_password")).toBe(E.passwordRejected);
+    expect(passwordErrorKey("same_password")).toBe(E.generic);
+  });
+});

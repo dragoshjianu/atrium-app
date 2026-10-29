@@ -10,11 +10,62 @@
     "submit": "Sign in",
     "errors": {
       "missing": "Enter your email and password.",
-      "failed": "The email or password is not correct."
+      "failed": "The email or password is not correct.",
+      "link": "This link has expired or was already used. Ask your administrator to invite you again."
     }
   },
-  "app": {
+  "setPassword": {
+    "title": "Set your password",
+    "intro": "Choose a password of at least 12 characters for {email}.",
+    "password": "Password",
+    "confirm": "Repeat the password",
+    "submit": "Save the password"
+  },
+  "validation": {
+    "required": "Fill in this field.",
+    "tooLong": "This text is too long.",
+    "email": "Enter a valid email address.",
+    "invalid": "This value is not valid.",
+    "passwordTooShort": "Use at least 12 characters.",
+    "passwordTooLong": "Use at most 72 characters.",
+    "passwordMismatch": "The two passwords are not the same."
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "invariant": "This change would leave the client without a client-admin or an account without a site.",
+    "forbidden": "You do not have the rights for this change.",
+    "duplicate": "This record already exists.",
+    "invalid": "Some values do not fit together.",
+    "reference": "A linked record does not exist.",
+    "notFound": "This record does not exist or you cannot see it.",
+    "cannotInvite": "This email address cannot be invited. Check it, or use another address.",
+    "passwordRejected": "This password cannot be used. Use at least 12 characters."
+  },
+  "common": {
+    "cancel": "Cancel",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {pages}"
+  },
+  "shell": {
+    "brand": "ATRIUM",
+    "context": {
+      "platform": "Platform",
+      "client": "Client",
+      "site": "Site",
+      "none": "No assignment"
+    },
+    "nav": {
+      "label": "Navigation",
+      "clients": "Clients",
+      "home": "Home"
+    },
+    "account": "Account",
     "signOut": "Sign out",
+    "breadcrumb": "Breadcrumb",
+    "toggleSidebar": "Show or hide the sidebar"
+  },
+  "app": {
     "actor": {
       "title": "Signed in",
       "userId": "Account id",
@@ -38,6 +89,40 @@
         "security": "Security"
       },
       "unresolved": "This account has no complete assignment ({reason})."
+    }
+  },
+  "platform": {
+    "area": "Platform",
+    "clients": {
+      "title": "Clients",
+      "new": "New client",
+      "name": "Name",
+      "created": "Created (UTC)",
+      "open": "Open",
+      "emptyTitle": "No clients yet",
+      "emptyText": "Create the first client with its first client-admin.",
+      "done": {
+        "created": "The client was created and its client-admin was invited.",
+        "renamed": "The client was renamed.",
+        "invited": "The client-admin was invited."
+      }
+    },
+    "newClient": {
+      "title": "New client",
+      "intro": "The client is created with its first client-admin, who receives an invitation by email.",
+      "name": "Client name",
+      "adminDisplayName": "Client-admin name",
+      "adminEmail": "Client-admin email",
+      "submit": "Create and invite"
+    },
+    "client": {
+      "renameTitle": "Rename the client",
+      "rename": "Rename",
+      "inviteTitle": "Invite a client-admin",
+      "inviteText": "The account is a client-admin of this client and receives an invitation by email.",
+      "displayName": "Name",
+      "email": "Email",
+      "invite": "Send the invitation"
     }
   },
   "probe": {

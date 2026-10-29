@@ -1,17 +1,18 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { getActor } from "@/lib/auth/get-actor";
-import { createClient } from "@/lib/supabase/server";
+import { AppPage } from "@/components/app-page";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { getCurrent } from "@/lib/auth/current";
+import { homeFor } from "@/lib/auth/nav";
 
-// Shows who the signed-in account is (docs/app.md, B1e). Group areas come with the flows.
+// `/` sends an actor to its area (docs/app.md, L2); every other account sees who it is (B1e).
 export default async function HomePage() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  if (!data?.claims) {
-    redirect("/sign-in");
+  const { actor } = await getCurrent();
+  const home = homeFor(actor);
+  if (home !== null) {
+    redirect(home);
   }
-  const actor = await getActor(supabase, data.claims.sub);
   const t = await getTranslations("app.actor");
 
   const rows: [string, string][] = [
@@ -40,21 +41,22 @@ export default async function HomePage() {
   }
 
   return (
-    <section className="flex max-w-2xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      {actor.kind === "unresolved" && (
-        <p role="alert" className="text-sm text-destructive">
-          {t("unresolved", { reason: actor.reason })}
-        </p>
-      )}
-      <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
-        {rows.map(([label, value]) => (
-          <div key={label} className="contents">
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd className="font-mono break-all">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <AppPage crumbs={[{ label: t("title") }]} title={t("title")}>
+      <section className="flex max-w-2xl flex-col gap-4">
+        {actor.kind === "unresolved" && (
+          <Alert variant="destructive">
+            <AlertDescription>{t("unresolved", { reason: actor.reason })}</AlertDescription>
+          </Alert>
+        )}
+        <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
+          {rows.map(([label, value]) => (
+            <div key={label} className="contents">
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="font-mono break-all">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </AppPage>
   );
 }
