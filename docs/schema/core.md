@@ -1,7 +1,7 @@
 # Schema: platform core
 
 Status: draft
-Last updated: 2026-10-27
+Last updated: 2026-10-30
 
 Decisions only, no SQL yet (schema-first). Covers the core tables listed in docs/access-model.md, Decided, "Platform core vs. modules". Module tables are decided in their own sheets (docs/modules/) and follow the conventions set here.
 
@@ -141,7 +141,7 @@ Identity tables (decided 2026-10-14, Sprint 3, unit 2)
 - Columns: `clients.name`, `sites.name`, `sites.address` (one text) and `users.display_name` are NOT NULL, and a site name is unique per client; none of them is blank (CHECK; changed 2026-10-27, Sprint 4, unit 8, N5). Email lives only in `auth.users`.
 - `users.is_client_admin` can be true only for an `individual` account (CHECK): a shared reception or security account is never a client-admin. A `site_members` row has at least one role (CHECK).
 - Read access for `authenticated`, through RLS. `clients` and `sites`: platform admins all rows, without a session (account configuration); client-admins their client and all its sites; site accounts their client and their own site. `users`, `site_members` and `site_shared_accounts`: the own row; client-admins the whole client; site accounts the accounts of their own site; platform admins only through `has_support_access`. `platform_admins`: each platform admin his own row. `support_access_sessions`: see Platform support access; `audit_log`: see Audit log.
-- Writes: no write path from the Data API to the identity tables in v1, except opening and closing a support session. `authenticated` gets SELECT only, `anon` and `service_role` nothing. Who creates and changes clients, sites and accounts, and how an auth account is created, is open (BACKLOG.md, open question 10). Changed 2026-10-27 (Sprint 4, task 3): decided for the first slice in Write paths, below, and built in unit 8; until that migration the rule above held for all of them, and it still holds for `platform_admins` and the activation tables (changed 2026-10-27, Sprint 4, unit 8).
+- Writes: no write path from the Data API to the identity tables in v1, except opening and closing a support session. `authenticated` gets SELECT only, `anon` and `service_role` nothing. Who creates and changes clients, sites and accounts, and how an auth account is created, is open (BACKLOG.md, open question 10). Changed 2026-10-27 (Sprint 4, task 3): decided for the first slice in Write paths, below, and built in unit 8; until that migration the rule above held for all of them, and it still holds for `platform_admins` (changed 2026-10-27, Sprint 4, unit 8); the activation tables have their write path since unit 9 (changed 2026-10-30, Sprint 5, unit 9; docs/schema/activation.md, Unit 9 build).
 - Deletion: deleting an `auth.users` account deletes its `users` or `platform_admins` row and its site membership (CASCADE), except for the last client-admin of a client (changed 2026-10-27, Sprint 4, unit 8, N1). A client with sites or accounts, a site with members or shared accounts, a platform admin with support sessions and a client user referenced by visit history (docs/schema/visitors.md, `visits`) cannot be deleted (RESTRICT); such a user account is disabled instead (BACKLOG.md, open question 10) (changed 2026-10-24, Sprint 4, unit 6). Client offboarding is IDEA-024.
 - Audit: the generic trigger runs on the seven identity tables. Names, addresses, display names and the support reason are recorded by name only.
 

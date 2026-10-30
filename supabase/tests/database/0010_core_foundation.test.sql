@@ -19,11 +19,11 @@ select is(
   'platform constants are STABLE'
 );
 select is_empty(
-  $$ select f from unnest(array['private.platform_audit_retention_months()', 'private.platform_module_grace_days()',
+  $$ select f from unnest(array['private.platform_audit_retention_months()',
                                  'private.audit_log_guard()', 'private.audit_row_change()',
                                  'private.ownership_immutable()']) as f
       where has_function_privilege('authenticated', f, 'EXECUTE') $$,
-  'authenticated cannot execute the unit 1 functions'
+  'authenticated cannot execute the unit 1 functions other than platform_module_grace_days (unit 9)'
 );
 
 -- audit_log grants

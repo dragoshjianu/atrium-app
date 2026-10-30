@@ -580,6 +580,11 @@ isOneToOne: false
               "email": string,"invitation_pending": boolean,"user_id": string
             }[]
                            },
+"client_module_states":
+{ Args: { "p_client_id": string }; Returns: {
+              "activated_at": string,"deactivated_at": string,"is_active": boolean,"is_mandatory": boolean,"label": string,"module_code": string,"purge_deadline": string,"purged_at": string
+            }[]
+                           },
 "create_client":
 { Args: { "p_admin_display_name": string,"p_admin_user_id": string,"p_name": string }; Returns: string
                            },
@@ -588,6 +593,12 @@ isOneToOne: false
                            },
 "create_shared_account":
 { Args: { "p_client_id": string,"p_display_name": string,"p_kind": string,"p_site_id": string,"p_user_id": string }; Returns: undefined
+                           },
+"set_client_feature_active":
+{ Args: { "p_client_id": string,"p_feature_code": string,"p_is_active": boolean }; Returns: undefined
+                           },
+"set_client_module_active":
+{ Args: { "p_client_id": string,"p_is_active": boolean,"p_module_code": string }; Returns: undefined
                            },
 "visitor_site_effective_settings":
 { Args: { "p_site_id": string }; Returns: {

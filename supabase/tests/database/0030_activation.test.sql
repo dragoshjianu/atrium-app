@@ -54,9 +54,9 @@ select is_empty(
 );
 select is_empty(
   $$ select r || ' ' || f from unnest(array['anon', 'authenticated', 'service_role']) as r
-      cross join unnest(array['private.is_module_active(uuid, text)', 'private.module_purge_deadline(uuid, text)']) as f
+      cross join unnest(array['private.is_module_active(uuid, text)']) as f
       where has_function_privilege(r, f, 'EXECUTE') $$,
-  'no API role can execute is_module_active or module_purge_deadline in this unit'
+  'no API role can execute is_module_active (module_purge_deadline: unit 9)'
 );
 select results_eq(
   $$ select p.proname::text collate "default", p.prosecdef, p.provolatile::text from pg_catalog.pg_proc p
