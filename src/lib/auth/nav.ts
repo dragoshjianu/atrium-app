@@ -3,22 +3,37 @@
 
 import type { Actor } from "./actor";
 
-export type NavItem = { href: string; label: "clients" | "home" };
+export type NavItem = { href: string; label: "clients" | "accounts" | "sites" | "home" };
 
 export const PLATFORM_CLIENTS_PATH = "/platform/clients";
+export const CLIENT_ACCOUNTS_PATH = "/client/accounts";
+export const CLIENT_SITES_PATH = "/client/sites";
 
-// Step 4a builds the /platform area; the /client and /site areas come with steps 4b and 4c (L1), and
-// their accounts keep the actor page of B1e until then.
+// A client-admin of the client (the /client area, L2).
+export function isClientAdmin(actor: Actor): boolean {
+  return actor.kind === "individual" && actor.isClientAdmin;
+}
+
+// Steps 4a and 4b build the /platform and /client areas; the /site area comes with step 4c (L1), and its
+// accounts keep the actor page of B1e until then.
 export function navFor(actor: Actor): NavItem[] {
   if (actor.kind === "platform_admin") {
     return [{ href: PLATFORM_CLIENTS_PATH, label: "clients" }];
+  }
+  if (isClientAdmin(actor)) {
+    return [
+      { href: CLIENT_ACCOUNTS_PATH, label: "accounts" },
+      { href: CLIENT_SITES_PATH, label: "sites" },
+    ];
   }
   return [{ href: "/", label: "home" }];
 }
 
 // Where `/` sends the actor, or null to show the actor page there (L2).
 export function homeFor(actor: Actor): string | null {
-  return actor.kind === "platform_admin" ? PLATFORM_CLIENTS_PATH : null;
+  if (actor.kind === "platform_admin") return PLATFORM_CLIENTS_PATH;
+  if (isClientAdmin(actor)) return CLIENT_ACCOUNTS_PATH;
+  return null;
 }
 
 // The nav item a path belongs to: `/` only exactly, the others with their sub-paths.

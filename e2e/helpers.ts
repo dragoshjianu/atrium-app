@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { expect, type Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 
 // Helpers of the end-to-end specs (docs/app.md, L10).
 
@@ -75,4 +75,31 @@ export async function openClient(page: Page, name: string) {
     if (!page.url().includes(`page=${p}`) || (await page.getByRole("row").count()) === 0) break;
   }
   throw new Error(`client not listed: ${name}`);
+}
+
+// Opens an invitation link in a new browser context and sets the password (E4); returns the signed-in page.
+export async function acceptInvitation(browser: Browser, to: string, password: string, count = 1): Promise<Page> {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto(await inviteLink(to, count));
+  await expect(page).toHaveURL(/\/set-password$/);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Repeat the password").fill(password);
+  await page.getByRole("button", { name: "Save the password" }).click();
+  await expect(page).not.toHaveURL(/\/set-password$/);
+  return page;
+}
+
+// Chooses an option of a Base UI select by the label of its field.
+export async function pickOption(page: Page, label: string, option: string) {
+  await page.getByLabel(label, { exact: true }).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+}
+
+// Types into the time zone combobox and chooses the zone.
+export async function pickTimeZone(page: Page, zone: string) {
+  const input = page.getByLabel("Time zone", { exact: true });
+  await input.fill(zone);
+  await page.getByRole("option", { name: zone, exact: true }).click();
+  await expect(input).toHaveValue(zone);
 }

@@ -28,7 +28,12 @@
     "invalid": "This value is not valid.",
     "passwordTooShort": "Use at least 12 characters.",
     "passwordTooLong": "Use at most 72 characters.",
-    "passwordMismatch": "The two passwords are not the same."
+    "passwordMismatch": "The two passwords are not the same.",
+    "timeZone": "Choose a time zone from the list.",
+    "sameEmail": "Use a different address for each account.",
+    "siteRequired": "Choose a site, or make the account a client-admin.",
+    "roleRequired": "Choose at least one role on the site.",
+    "rolesNeedSite": "Roles need a site. Choose a site, or clear the roles."
   },
   "errors": {
     "generic": "Something went wrong. Try again.",
@@ -58,6 +63,8 @@
     "nav": {
       "label": "Navigation",
       "clients": "Clients",
+      "accounts": "Accounts",
+      "sites": "Sites",
       "home": "Home"
     },
     "account": "Account",
@@ -121,6 +128,104 @@
       "inviteTitle": "Invite a client-admin",
       "inviteText": "The account is a client-admin of this client and receives an invitation by email.",
       "displayName": "Name",
+      "email": "Email",
+      "invite": "Send the invitation"
+    }
+  },
+  "client": {
+    "area": "Client",
+    "pending": "Invitation pending",
+    "roles": {
+      "clientAdmin": "Client-admin",
+      "responsible": "Site responsible",
+      "host": "Host",
+      "hse": "HSE",
+      "reception": "Reception",
+      "security": "Security"
+    },
+    "accounts": {
+      "title": "Accounts",
+      "new": "New account",
+      "name": "Name",
+      "email": "Email",
+      "site": "Site",
+      "roles": "Roles",
+      "noSite": "No site",
+      "emptyTitle": "No accounts",
+      "emptyText": "Invite the first account of the client.",
+      "done": {
+        "invited": "The account was invited.",
+        "updated": "The account was updated."
+      }
+    },
+    "newAccount": {
+      "title": "New account",
+      "intro": "The account receives an invitation by email. An account that is not a client-admin belongs to one site, which cannot be changed later. Reception and security accounts are created with their site.",
+      "displayName": "Name",
+      "email": "Email",
+      "clientAdmin": "Client-admin",
+      "clientAdminText": "Manages the sites and the accounts of the client.",
+      "site": "Site",
+      "noSite": "No site",
+      "roles": "Roles on the site",
+      "submit": "Send the invitation"
+    },
+    "account": {
+      "nameTitle": "Name",
+      "displayName": "Name",
+      "rename": "Save the name",
+      "adminTitle": "Client-admin",
+      "adminText": "A client-admin manages the sites and the accounts of the client. The client keeps at least one.",
+      "adminSelf": "You are a client-admin of this client. Another client-admin can change this.",
+      "adminNo": "This account is not a client-admin.",
+      "adminSave": "Save",
+      "siteTitle": "Site and roles",
+      "siteText": "Site: {site}. The site of an account cannot be changed.",
+      "rolesSave": "Save the roles",
+      "assignTitle": "Place on a site",
+      "assignText": "This account has no site. Once placed on a site, the account stays on it: the site cannot be changed or removed later.",
+      "sitePlaceholder": "Choose a site",
+      "assign": "Place on the site",
+      "sharedText": "{kind} account of the site {site}. Its site and its kind cannot be changed.",
+      "emailLabel": "Email"
+    },
+    "sites": {
+      "title": "Sites",
+      "new": "New site",
+      "name": "Name",
+      "address": "Address",
+      "timeZone": "Time zone",
+      "status": "Shared accounts",
+      "complete": "Complete",
+      "incomplete": "Incomplete",
+      "emptyTitle": "No sites yet",
+      "emptyText": "Create the first site with its reception and security accounts.",
+      "done": {
+        "created": "The site was created, and its reception and security accounts were invited.",
+        "createdIncomplete": "The site was created, but at least one invitation could not be sent. The site is marked Incomplete: open it to invite the missing account.",
+        "updated": "The site was updated.",
+        "invited": "The account was invited."
+      }
+    },
+    "newSite": {
+      "title": "New site",
+      "intro": "The site is created with its reception and security accounts, which receive an invitation by email.",
+      "name": "Site name",
+      "address": "Address",
+      "timeZone": "Time zone",
+      "timeZonePlaceholder": "Search a time zone",
+      "timeZoneEmpty": "No time zone found.",
+      "receptionEmail": "Reception account email",
+      "securityEmail": "Security account email",
+      "submit": "Create and invite"
+    },
+    "site": {
+      "detailsTitle": "Site details",
+      "timeZoneText": "A new time zone changes how the recurring times of the site are read from now on, not past times.",
+      "save": "Save the site",
+      "sharedTitle": "Reception and security accounts",
+      "missing": "Missing",
+      "missingText": "This site has no {kind} account. Invite one.",
       "email": "Email",
       "invite": "Send the invitation"
     }

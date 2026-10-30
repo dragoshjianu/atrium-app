@@ -13,6 +13,11 @@ export const V = {
   passwordTooShort: "validation.passwordTooShort",
   passwordTooLong: "validation.passwordTooLong",
   passwordMismatch: "validation.passwordMismatch",
+  timeZone: "validation.timeZone",
+  sameEmail: "validation.sameEmail",
+  siteRequired: "validation.siteRequired",
+  roleRequired: "validation.roleRequired",
+  rolesNeedSite: "validation.rolesNeedSite",
 } as const;
 
 export type ValidationKey = (typeof V)[keyof typeof V];
@@ -45,6 +50,13 @@ export const emailAddress = z
   .max(EMAIL_MAX, { error: V.tooLong })
   .toLowerCase()
   .pipe(z.email({ error: V.email }));
+
+// The id of a row: any 8-4-4-4-12 hex value, as PostgreSQL's uuid accepts it. z.uuid() would refuse the seed ids
+// (prefix 5eed0000-), which are not RFC 9562 UUIDs.
+export const rowId = z.guid({ error: V.invalid });
+
+// A checkbox as a form submits it: "on" when checked; formValues gives "" when it is not.
+export const checkbox = z.enum(["", "on"], { error: V.invalid }).transform((value) => value === "on");
 
 // The first message of each field, as a catalog key; a message outside the set becomes `invalid`.
 export function fieldErrors(error: z.ZodError): Record<string, ValidationKey> {

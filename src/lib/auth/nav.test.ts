@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Actor } from "./actor";
-import { homeFor, isActive, navFor } from "./nav";
+import { homeFor, isActive, isClientAdmin, navFor } from "./nav";
 
 const platformAdmin: Actor = { kind: "platform_admin", userId: "u1" };
 const clientAdmin: Actor = {
@@ -12,6 +12,12 @@ const clientAdmin: Actor = {
   isClientAdmin: true,
   site: null,
 };
+const adminAndResponsible: Actor = {
+  ...clientAdmin,
+  userId: "u5",
+  site: { siteId: "s1", isResponsible: true, isHost: false, isHse: false },
+};
+const responsible: Actor = { ...adminAndResponsible, userId: "u6", isClientAdmin: false };
 const reception: Actor = {
   kind: "shared",
   userId: "u3",
@@ -22,13 +28,32 @@ const reception: Actor = {
 };
 const unresolved: Actor = { kind: "unresolved", userId: "u4", reason: "no_rows" };
 
+describe("isClientAdmin", () => {
+  it("is true only for an individual account with the flag", () => {
+    expect(isClientAdmin(clientAdmin)).toBe(true);
+    expect(isClientAdmin(adminAndResponsible)).toBe(true);
+    for (const actor of [platformAdmin, responsible, reception, unresolved]) {
+      expect(isClientAdmin(actor)).toBe(false);
+    }
+  });
+});
+
 describe("navFor", () => {
   it("gives a platform admin the clients of the platform", () => {
     expect(navFor(platformAdmin)).toEqual([{ href: "/platform/clients", label: "clients" }]);
   });
 
+  it("gives a client-admin the accounts and the sites of the client", () => {
+    for (const actor of [clientAdmin, adminAndResponsible]) {
+      expect(navFor(actor)).toEqual([
+        { href: "/client/accounts", label: "accounts" },
+        { href: "/client/sites", label: "sites" },
+      ]);
+    }
+  });
+
   it("gives every other actor the home page until their areas exist", () => {
-    for (const actor of [clientAdmin, reception, unresolved]) {
+    for (const actor of [responsible, reception, unresolved]) {
       expect(navFor(actor)).toEqual([{ href: "/", label: "home" }]);
     }
   });
@@ -39,8 +64,13 @@ describe("homeFor", () => {
     expect(homeFor(platformAdmin)).toBe("/platform/clients");
   });
 
+  it("sends a client-admin to the accounts list, also when he is site-responsible", () => {
+    expect(homeFor(clientAdmin)).toBe("/client/accounts");
+    expect(homeFor(adminAndResponsible)).toBe("/client/accounts");
+  });
+
   it("keeps every other actor on the actor page", () => {
-    expect(homeFor(clientAdmin)).toBeNull();
+    expect(homeFor(responsible)).toBeNull();
     expect(homeFor(reception)).toBeNull();
     expect(homeFor(unresolved)).toBeNull();
   });
@@ -48,12 +78,15 @@ describe("homeFor", () => {
 
 describe("isActive", () => {
   const clients = { href: "/platform/clients", label: "clients" } as const;
+  const accounts = { href: "/client/accounts", label: "accounts" } as const;
   const home = { href: "/", label: "home" } as const;
 
   it("matches an item and its sub-paths", () => {
     expect(isActive(clients, "/platform/clients")).toBe(true);
     expect(isActive(clients, "/platform/clients/new")).toBe(true);
     expect(isActive(clients, "/platform/clientsx")).toBe(false);
+    expect(isActive(accounts, "/client/accounts/new")).toBe(true);
+    expect(isActive(accounts, "/client/sites")).toBe(false);
   });
 
   it("matches home only exactly", () => {

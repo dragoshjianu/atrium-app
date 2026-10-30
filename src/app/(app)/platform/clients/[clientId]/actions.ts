@@ -17,7 +17,7 @@ import { E, sqlstateKey } from "@/lib/validation/errors";
 import { fieldErrors, formValues, type FormState } from "@/lib/validation/fields";
 import { failedForm } from "@/lib/validation/translate";
 
-const clientIdSchema = z.uuid();
+const clientIdSchema = z.guid();
 
 // The rename of a client: one-row edit through the column grant and RLS (docs/app.md, E2, L9).
 export async function renameClientAction(

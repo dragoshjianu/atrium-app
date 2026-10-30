@@ -66,9 +66,8 @@ test("the client-admin accepts the invitation and sets a password", async ({ bro
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Repeat the password").fill(PASSWORD);
   await page.getByRole("button", { name: "Save the password" }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByText("Individual account", { exact: true })).toBeVisible();
-  await expect(page.getByText("Client admin", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/client\/accounts$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Accounts" })).toBeVisible();
   await expect(page.getByTestId("shell-context")).toHaveText(`Client: ${CLIENT}`);
   await context.close();
 });
@@ -83,12 +82,11 @@ test("a used invitation link is refused with one generic message", async ({ page
 
 test("the client-admin signs in with the new password and has no /platform area", async ({ page }) => {
   await signIn(page, address("ca"), PASSWORD);
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByText("Individual account", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/client\/accounts$/);
   const response = await page.goto("/platform/clients");
   expect(response?.status()).toBe(404);
   await page.goto("/set-password");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/client\/accounts$/);
   await page.goto("/");
   await signOut(page);
 });
