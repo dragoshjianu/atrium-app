@@ -1,6 +1,6 @@
 # ATRIUM: Sprints
 
-Last updated: 2026-10-29
+Last updated: 2026-10-30
 
 Conventions:
 - A sprint has a goal, a start date and tasks with a status. It closes when the goal is met, or after at most 2 weeks, after which it is re-planned.
@@ -10,7 +10,7 @@ Conventions:
 
 ## Current sprint
 
-Sprint 4, Build (see the Sprint log).
+Sprint 5, Admin cascade (see the Sprint log).
 
 ## Planned sprints
 
@@ -18,6 +18,7 @@ Sprint 4, Build (see the Sprint log).
 - Build strategy (owner decision 2026-10-03): slice by slice, not the whole schema first. The first migration is core + activation + module settings + Visitors; every other module gets its schema session right before its own migration. Schema-first still applies per unit: no migration without its complete schema.
 - Re-planned from Sprint 2: NDA/induction text and version storage (compliance.md open question 4, hse.md open question 7, docs/schema/visitors.md open question 3 for BACKLOG.md IDEA-014), before the Compliance/HSE migration.
 - Moved from Sprint 3 task 10 (owner decision 2026-10-24, session 37): unit 7 `jobs` (pg_cron jobs for audit log retention, Visitors retention and anonymization, and the automatic check-out), after the Next.js scaffold and before any environment other than dev holds real data (BACKLOG.md, open question 7).
+- Moved from Sprint 4 task 4 (owner decision 2026-10-30, session 56): the visitor flows, after Sprint 5 (a candidate for Sprint 6): the database operations of the first visitor flows, including those that see more than the caller, and the path for email links without a signed-in account (docs/schema/visitors.md), with their class 2 list decided before any code.
 
 ## Sprint log
 
@@ -135,6 +136,7 @@ Retro:
 
 Goal: finish the Visitors schema with unit 6 `visitors_visits` (local stack, pgTAP tests, dev seed, pushed to `atrium-dev`), then scaffold the Next.js app on it (BACKLOG.md, Backlog 4).
 Started: 2026-10-24
+Closed: 2026-10-30
 Planned: session 37, 2026-10-24.
 
 Build rules: those of Sprint 3, unchanged.
@@ -151,4 +153,25 @@ Build rules: those of Sprint 3, unchanged.
   - Step 4 planned 2026-10-29 (session 52): class 2 items L1 to L13 decided the same day (owner: "aprob recomandarile tale"; docs/app.md): four commits, 4a to 4d, each with its Playwright spec. The Claude workspace rehearsed R1 (units 1 to 6 and 8 with the seed, pgTAP 490 of 490) and R2 (the invitation at the GoTrue level on the versions of the CLI 2.120.0: invite, Mailpit, `verifyOtp`, password, sign-in, the RPCs of unit 8 and the failure path with `deleteUser`). The code of 4a is next (session 53).
   - Step 4a done 2026-10-29 (sessions 53 and 54; docs/app.md L1 to L13, M1, M2): the invitation path (E3, E4) with the M1 guard, `/auth/confirm` and `/set-password`, the shell (G1) and `/platform/clients` (the list, a new client with its first client-admin, the rename and the invitation of another client-admin), with Playwright and a Mailpit helper. In the Claude workspace (R3, session 53) lint, build, 45 Vitest tests in 7 files and the 8 Playwright tests passed, twice without a db reset; the client bundle held no secret key, and a mutation with the M1 guard off failed the spec. On the owner's machine (session 54) `npm ci`, lint, build and test passed; after `supabase stop` and `supabase start` his block (M2) ran `npm run build` and `npm run e2e` against the local stack with the values of `supabase status -o env` only in a child process: 8 of 8, and the secret key nowhere in `.next/static`. Committed with this record; 4b is next.
   - Step 4b done 2026-10-29 (session 55; docs/app.md L2, L9, Q1 to Q4): `/` sends client-admins to `/client/accounts`, and the `/client` area lists, creates and edits the accounts of the client (the invitation of an individual account with its site roles and the client-admin flag; its name, its roles, its flag, and a site once for an account without one) and its sites (with the invitations of their reception and security accounts, E8, and of a missing one), with its Playwright spec. In the Claude workspace (R3) lint, build, 71 Vitest tests in 10 files and the 19 Playwright tests of both specs passed, twice without a db reset; the client bundle held no secret key, and a mutation that opened the `/client` area to other accounts failed the spec. On the owner's machine `npm ci`, lint, build and test passed; after `supabase stop` and `supabase start` his block (M2) ran `npm run build` and `npm run e2e` against the local stack: 19 of 19, and the secret key nowhere in `.next/static`. Committed with this record; the close of Sprint 4 is next (retro, re-plan of 4c, 4d and step 5).
-- [ ] 4. Visitor flows (was task 3, moved 2026-10-27, session 47, docs/app.md E0; first moved from task 2, owner decision 2026-10-25, session 43): the database operations of the first visitor flows, including those that see more than the caller (the lookup-or-create, the autofill by exact email, the document match at entry and the search by hash; docs/schema/visitors.md), and the path for email links without a signed-in account. Its class 2 list is decided with the flow, before any code.
+  - Moved out 2026-10-30 (session 56; owner decisions S1 to S3, "aprob tot"): Sprint 4 closed with its goal met; steps 4c, 4d and 5 re-planned as Sprint 5 tasks 1 to 3.
+- [ ] 4. Visitor flows (was task 3, moved 2026-10-27, session 47, docs/app.md E0; first moved from task 2, owner decision 2026-10-25, session 43): the database operations of the first visitor flows, including those that see more than the caller (the lookup-or-create, the autofill by exact email, the document match at entry and the search by hash; docs/schema/visitors.md), and the path for email links without a signed-in account. Its class 2 list is decided with the flow, before any code. Moved out 2026-10-30 (session 56): re-planned after Sprint 5 (see Planned sprints).
+
+Retro:
+- Worked: the Claude workspace rehearsed each step of task 3 on the versions the CLI 2.120.0 pins (docs/app.md L12: R1 to R3) before the owner's machine, where 4a and 4b then passed. The rehearsals caught three faults before a commit: the re-sent invitation of GoTrue to a pending address, whose failure path would have deleted that account (M1); the Base UI checkbox after a form reset; and `z.uuid()` refusing the seed ids.
+- Worked: mutations checked the end-to-end specs: with the M1 guard off, or with the `/client` area open to other accounts, the specs failed; and only a Playwright test that submits a form twice after an error caught the checkbox fault.
+- Worked: the local secret key stayed out of the chat and of Claude Code: the owner's block (M2) put the values of `supabase status -o env` only into a child process and checked that the key is nowhere in `.next/static`. Since session 55 the owner's actions come as PowerShell blocks with a sha256 gate, a block kept in a file run through `[scriptblock]::Create`.
+- Change: the goal (unit 6, then the scaffold) was met by 2026-10-26, but the sprint stayed open and took the admin cascade (task 3, redefined 2026-10-27) and task 4. A sprint closes when its goal is met; new work goes to the next sprint.
+- Change: one UI step of task 3 (a route area with its Playwright spec) took one or two sessions (4a: sessions 53 and 54; 4b: session 55); Sprint 5 is sized by that: three steps.
+- Change: the base extract was not attached at the start of sessions 53 and 56, and the rebuild of the base grew by one commit each session (`s52-extract` at `971b6d9`, then `be51b46`, `6ade88e`, `eacfeee`). Session 57 starts with a new extraction at the close commit, and from then on the tools pack carries the extract, so a session needs one attachment (owner decision S5).
+
+### Sprint 5, Admin cascade
+
+Goal: finish the admin cascade of Sprint 4 task 3, locally and on `atrium-dev`: steps 4c and 4d of E15 step 4, each end to end with its Playwright spec, then step 5, the auth settings of `atrium-dev` and a smoke test of the cascade there (docs/app.md E15, L1).
+Started: 2026-10-30
+Planned: session 56, 2026-10-30 (owner decisions S1 to S5, "aprob tot": Sprint 4 closed, this goal with task 4 after it, the order of the tasks, the sending domain before task 3, and a new extraction at the start of session 57).
+
+Build rules: those of Sprint 3, and the step 4 decisions of docs/app.md (L1 to L13, M1, M2, Q1 to Q4), unchanged.
+
+- [ ] 1. Step 4c (was Sprint 4 task 3): `/site/[siteId]/accounts`, where site-responsibles manage the accounts of their own site (docs/app.md E1, L1, L2; docs/schema/core.md, Write paths), with its Playwright spec. Its class 2 list is decided before the code. Session 57 starts with a new extraction at the close commit of Sprint 4, which replaces `s52-extract` and the chain of finals (S5).
+- [ ] 2. Step 4d (was Sprint 4 task 3): visit types, refusal reasons, the client settings and the site overrides, whose write grants exist since units 4 and 5, so 4d needs no migration (docs/app.md E1, L1), with its Playwright spec.
+- [ ] 3. Step 5 (was Sprint 4 task 3; docs/app.md E15): the auth settings of `atrium-dev` in its dashboard (`otp_expiry` 86400, the invite template with the `token_hash` and the custom SMTP of Resend; E4, E5, L7) and a smoke test of the cascade there. Before it, an owner action: a sending domain he controls, verified in Resend (docs/app.md, open question 4). The invitation test needs a second address that receives mail, since the owner's address holds the platform admin of `atrium-dev` and an email is unique across the platform (E3); the default Supabase SMTP delivers only to the project's team, and the `resend.dev` testing domain only to the Resend account's own address (E5).
