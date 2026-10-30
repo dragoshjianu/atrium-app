@@ -1,7 +1,7 @@
 # Schema: module and feature activation
 
 Status: draft
-Last updated: 2026-10-14
+Last updated: 2026-10-30
 
 Decisions only, no SQL yet (schema-first). Follows the conventions in docs/schema/core.md (client ownership, value lists, timestamps, audit log). Closes docs/access-model.md, open question 7.
 
@@ -20,13 +20,13 @@ Registries
   - `platform`: `platform_admins`, per client; account configuration, no support session needed (docs/schema/core.md).
   - `client`: `client-admins`, per client.
   - `site`: `site-responsibles`, per site.
-- The feature registry is empty in v1. A feature enters it by migration only when its idea is promoted in BACKLOG.md.
+- The feature registry is empty in v1. A feature enters it by migration only when its idea is promoted in BACKLOG.md. The first features are decided with the visitor flows (V4 below).
 
 Module activation per client
 
 - `client_modules (client_id, module_code, is_active, activated_at, deactivated_at, purged_at, created_at)`, primary key `(client_id, module_code)`. CHECKs: `is_active = (deactivated_at IS NULL)`; `purged_at IS NULL OR NOT is_active`. On deactivation the row is kept (`is_active = false`, `deactivated_at` set). On reactivation `activated_at` is set again and `deactivated_at` and `purged_at` are cleared. `purged_at` is set by the purge job (see Module deactivation and reactivation). The full history is in `audit_log`.
 - Mandatory modules (Visitors) have no row: a trigger rejects a row for a module with `is_mandatory`. `is_module_active(client_id, module_code)`, STABLE, returns true when the module is mandatory or its row exists and is active. No row means inactive.
-- Only `platform_admins` write `client_modules` (docs/access-model.md, Decided). In v1 the Data API has no write path to `client_modules` or `feature_activations`: they are written by direct SQL until BACKLOG.md, open question 10 decides the write paths, and their triggers set `activated_at`, `deactivated_at` and `purged_at` to server time and reject any other change. Read access: `platform_admins` every row, without a support session (account configuration); `client-admins` every row of their own client; the other accounts of the client only the active rows, so that the interface knows which modules to show. Every activation, deactivation and purge is recorded by the generic audit trigger (docs/schema/core.md, Audit log) with every column in the allowlist; the registries change only by migration and are not audited (changed 2026-10-14, Sprint 3, unit 3).
+- Only `platform_admins` write `client_modules` (docs/access-model.md, Decided). In v1 the Data API has no write path to `client_modules` or `feature_activations`: they are written by direct SQL until BACKLOG.md, open question 10 decides the write paths, and their triggers set `activated_at`, `deactivated_at` and `purged_at` to server time and reject any other change. Read access: `platform_admins` every row, without a support session (account configuration); `client-admins` every row of their own client; the other accounts of the client only the active rows, so that the interface knows which modules to show. Every activation, deactivation and purge is recorded by the generic audit trigger (docs/schema/core.md, Audit log) with every column in the allowlist; the registries change only by migration and are not audited (changed 2026-10-14, Sprint 3, unit 3). Changed 2026-10-30 (Sprint 5, session 58): platform admins get a write path through RPCs, V3 below, built in unit 9 `activation_writes`; until that unit, direct SQL stays.
 - No module dependency rules in the v1 schema. The only hard dependency of an optional module is Visitors, which is always active (module sheets, Dependencies). If IDEA-011 is promoted, the block it describes is added then.
 
 Feature activation
@@ -58,6 +58,14 @@ Grace period and purge (decided 2026-10-02, Sprint 2, task 4; closes open questi
 - Anonymization does not cascade, so the function that anonymizes a subject also deletes its dependent records explicitly, with the same result as a deletion. This applies to `contractor_hse_records` whatever docs/modules/permanent-contractors.md, open question 1 decides, and to `visitor_hse_records` when a visitor is anonymized (docs/modules/visitors.md, Retention and anonymization).
 - Purging HSE while Permanent Contractors stays active deletes `contractor_hse_records` and `certification_types`; the contractors stay.
 
+Switches and write paths (decided 2026-10-30, Sprint 5, session 58, owner: "aprob V1-V5"; from the owner's request after the test of step 4d: the platform admin switches on and off what a client uses)
+
+- V1: the switches are per business capability, a module or a feature of the registries above, not per database action. Configuration values stay settings and catalogs, as in step 4d (docs/schema/core.md, Module settings; docs/app.md, U1 to U10). The invariants are never switchable: host approval, the audit log and client isolation.
+- V2: `/platform/clients/[clientId]` gets "Modules and features": the six optional modules, each with its switch and, on deactivation, a warning of the 30-day grace period and the purge after it (Grace period and purge, above), and the features with `toggle_level = platform`. The features with `toggle_level` `client` or `site` go into the client or site area only when such a feature needs it (docs/app.md, E1 and L2).
+- V3: a new migration, unit 9 `activation_writes`: RPCs for platform admins, called with their JWT so that the audit log records the actor, write `client_modules` and `feature_activations`. It closes the activation part of BACKLOG.md, open question 10. Constraint: the purge job (unit 7 `jobs`) exists before the first optional module that holds data; none does yet (SPRINTS.md, Planned sprints).
+- V4: the first features are decided in the class 2 list of the visitor flows (Sprint 6). Candidates: scheduled visits, pre-registration by link (BACKLOG.md, IDEA-013), check-out on the tablet and check-out by email. HSE induction is the `hse` module, not a feature.
+- V5: the activation is Sprint 5 task 4, before the visitor flows; while the sending domain is not verified in Resend, it goes before step 5, task 3 (SPRINTS.md).
+
 ## Proposed (unconfirmed)
 
 Registry candidates, all deferred; none is seeded until its idea is promoted:
@@ -80,4 +88,6 @@ Registry candidates, all deferred; none is seeded until its idea is promoted:
 - docs/schema/core.md
 - docs/access-model.md
 - docs/modules/visitors.md
-- BACKLOG.md, IDEA-011, IDEA-012, IDEA-018, IDEA-019, IDEA-020, IDEA-021, IDEA-024, IDEA-025
+- BACKLOG.md, open question 10, IDEA-011, IDEA-012, IDEA-013, IDEA-018, IDEA-019, IDEA-020, IDEA-021, IDEA-024, IDEA-025
+- docs/app.md, E1 and L2
+- SPRINTS.md, Sprint 5, task 4
