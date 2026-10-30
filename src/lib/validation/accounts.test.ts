@@ -5,8 +5,10 @@ import {
   accountNameSchema,
   assignSiteSchema,
   clientAdminSchema,
+  memberRolesSchema,
   newAccountSchema,
   NO_SITE,
+  siteAccountSchema,
   siteRolesSchema,
 } from "./accounts";
 import { checkbox, fieldErrors, V } from "./fields";
@@ -86,5 +88,35 @@ describe("the edit forms", () => {
     expect(errorsOf(assignSiteSchema, { siteId: "", ...none, isHost: "on" })).toEqual({ siteId: V.required });
     expect(errorsOf(assignSiteSchema, { siteId: SITE, ...none })).toEqual({ roles: V.roleRequired });
     expect(assignSiteSchema.parse({ siteId: SITE, ...none, isHost: "on" }).siteId).toBe(SITE);
+  });
+});
+
+describe("siteAccountSchema (T4)", () => {
+  const base = { displayName: " Ana Pop ", email: " Ana@Example.TEST ", isHost: "on", isHse: "" };
+
+  it("accepts a host or an HSE account and normalizes the text", () => {
+    expect(siteAccountSchema.parse(base)).toEqual({ displayName: "Ana Pop", email: "ana@example.test", isHost: true, isHse: false });
+    expect(siteAccountSchema.safeParse({ ...base, isHost: "", isHse: "on" }).success).toBe(true);
+  });
+
+  it("needs a role, a name and an email", () => {
+    expect(errorsOf(siteAccountSchema, { ...base, isHost: "" })).toEqual({ roles: V.roleRequired });
+    expect(errorsOf(siteAccountSchema, { ...base, displayName: " ", email: "x" })).toEqual({
+      displayName: V.required,
+      email: V.email,
+    });
+  });
+
+  it("has no responsible role and no client-admin flag", () => {
+    const parsed = siteAccountSchema.parse({ ...base, isResponsible: "on", isClientAdmin: "on" });
+    expect(parsed).not.toHaveProperty("isResponsible");
+    expect(parsed).not.toHaveProperty("isClientAdmin");
+  });
+});
+
+describe("memberRolesSchema (T5)", () => {
+  it("keeps at least one of host and HSE", () => {
+    expect(memberRolesSchema.parse({ isHost: "", isHse: "on" })).toEqual({ isHost: false, isHse: true });
+    expect(errorsOf(memberRolesSchema, { isHost: "", isHse: "" })).toEqual({ roles: V.roleRequired });
   });
 });

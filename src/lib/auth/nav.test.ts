@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Actor } from "./actor";
-import { homeFor, isActive, isClientAdmin, navFor } from "./nav";
+import { homeFor, isActive, isClientAdmin, isSiteResponsible, navFor } from "./nav";
 
 const platformAdmin: Actor = { kind: "platform_admin", userId: "u1" };
 const clientAdmin: Actor = {
@@ -18,6 +18,7 @@ const adminAndResponsible: Actor = {
   site: { siteId: "s1", isResponsible: true, isHost: false, isHse: false },
 };
 const responsible: Actor = { ...adminAndResponsible, userId: "u6", isClientAdmin: false };
+const host: Actor = { ...responsible, userId: "u7", site: { siteId: "s1", isResponsible: false, isHost: true, isHse: false } };
 const reception: Actor = {
   kind: "shared",
   userId: "u3",
@@ -38,6 +39,15 @@ describe("isClientAdmin", () => {
   });
 });
 
+describe("isSiteResponsible", () => {
+  it("is true only for a site-responsible who is not a client-admin (T2)", () => {
+    expect(isSiteResponsible(responsible)).toBe(true);
+    for (const actor of [platformAdmin, clientAdmin, adminAndResponsible, host, reception, unresolved]) {
+      expect(isSiteResponsible(actor)).toBe(false);
+    }
+  });
+});
+
 describe("navFor", () => {
   it("gives a platform admin the clients of the platform", () => {
     expect(navFor(platformAdmin)).toEqual([{ href: "/platform/clients", label: "clients" }]);
@@ -52,8 +62,12 @@ describe("navFor", () => {
     }
   });
 
-  it("gives every other actor the home page until their areas exist", () => {
-    for (const actor of [responsible, reception, unresolved]) {
+  it("gives a site-responsible the accounts of his site", () => {
+    expect(navFor(responsible)).toEqual([{ href: "/site/accounts", label: "accounts" }]);
+  });
+
+  it("gives every other actor the home page", () => {
+    for (const actor of [host, reception, unresolved]) {
       expect(navFor(actor)).toEqual([{ href: "/", label: "home" }]);
     }
   });
@@ -69,8 +83,12 @@ describe("homeFor", () => {
     expect(homeFor(adminAndResponsible)).toBe("/client/accounts");
   });
 
+  it("sends a site-responsible to the accounts of his site", () => {
+    expect(homeFor(responsible)).toBe("/site/accounts");
+  });
+
   it("keeps every other actor on the actor page", () => {
-    expect(homeFor(responsible)).toBeNull();
+    expect(homeFor(host)).toBeNull();
     expect(homeFor(reception)).toBeNull();
     expect(homeFor(unresolved)).toBeNull();
   });

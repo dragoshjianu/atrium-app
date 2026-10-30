@@ -8,14 +8,19 @@ export type NavItem = { href: string; label: "clients" | "accounts" | "sites" | 
 export const PLATFORM_CLIENTS_PATH = "/platform/clients";
 export const CLIENT_ACCOUNTS_PATH = "/client/accounts";
 export const CLIENT_SITES_PATH = "/client/sites";
+export const SITE_ACCOUNTS_PATH = "/site/accounts";
 
 // A client-admin of the client (the /client area, L2).
 export function isClientAdmin(actor: Actor): boolean {
   return actor.kind === "individual" && actor.isClientAdmin;
 }
 
-// Steps 4a and 4b build the /platform and /client areas; the /site area comes with step 4c (L1), and its
-// accounts keep the actor page of B1e until then.
+// A site-responsible who is not a client-admin (the /site area, T2): a client-admin manages his site from /client.
+export function isSiteResponsible(actor: Actor): boolean {
+  return actor.kind === "individual" && !actor.isClientAdmin && actor.site !== null && actor.site.isResponsible;
+}
+
+// Steps 4a to 4c build the /platform, /client and /site areas (L1); the other accounts keep the actor page of B1e.
 export function navFor(actor: Actor): NavItem[] {
   if (actor.kind === "platform_admin") {
     return [{ href: PLATFORM_CLIENTS_PATH, label: "clients" }];
@@ -26,6 +31,9 @@ export function navFor(actor: Actor): NavItem[] {
       { href: CLIENT_SITES_PATH, label: "sites" },
     ];
   }
+  if (isSiteResponsible(actor)) {
+    return [{ href: SITE_ACCOUNTS_PATH, label: "accounts" }];
+  }
   return [{ href: "/", label: "home" }];
 }
 
@@ -33,6 +41,7 @@ export function navFor(actor: Actor): NavItem[] {
 export function homeFor(actor: Actor): string | null {
   if (actor.kind === "platform_admin") return PLATFORM_CLIENTS_PATH;
   if (isClientAdmin(actor)) return CLIENT_ACCOUNTS_PATH;
+  if (isSiteResponsible(actor)) return SITE_ACCOUNTS_PATH;
   return null;
 }
 

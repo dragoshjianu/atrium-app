@@ -230,6 +230,47 @@
       "invite": "Send the invitation"
     }
   },
+  "site": {
+    "area": "Site",
+    "accounts": {
+      "title": "Accounts",
+      "new": "New account",
+      "name": "Name",
+      "email": "Email",
+      "roles": "Roles",
+      "emptyTitle": "No accounts",
+      "emptyText": "Invite the first account of the site.",
+      "readOnly": "Client-admins and site responsibles are managed by a client-admin.",
+      "done": {
+        "invited": "The account was invited.",
+        "updated": "The account was updated."
+      }
+    },
+    "newAccount": {
+      "title": "New account",
+      "intro": "The account receives an invitation by email and belongs to this site, which cannot be changed later. Here you invite hosts and HSE accounts; a client-admin invites the other roles.",
+      "displayName": "Name",
+      "email": "Email",
+      "roles": "Roles on the site",
+      "submit": "Send the invitation"
+    },
+    "account": {
+      "nameTitle": "Name",
+      "displayName": "Name",
+      "rename": "Save the name",
+      "rolesTitle": "Roles on the site",
+      "rolesText": "Host and HSE. A client-admin changes the other roles.",
+      "rolesSave": "Save the roles",
+      "sharedText": "{kind} account of this site. Its site and its kind cannot be changed.",
+      "emailLabel": "Email"
+    },
+    "shared": {
+      "title": "Reception and security accounts",
+      "missingText": "This site has no {kind} account. Invite one.",
+      "email": "Email",
+      "invite": "Send the invitation"
+    }
+  },
   "probe": {
     "title": "Data API probe (development only)",
     "session": "Session",

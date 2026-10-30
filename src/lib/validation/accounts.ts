@@ -1,4 +1,4 @@
-// Forms of the /client/accounts area (docs/app.md, E1, E2, L2, L3, Q2, Q3).
+// Forms of the /client/accounts and /site/accounts areas (docs/app.md, E1, E2, L2, L3, Q2, Q3, T4, T5).
 
 import { z } from "zod";
 
@@ -72,3 +72,22 @@ export const assignSiteSchema = z
   })
   .refine(hasRole, { path: ["roles"], error: V.roleRequired });
 export const ASSIGN_SITE_FIELDS = ["siteId", ...ROLE_FIELDS] as const;
+
+// The roles a site-responsible gives on his own site (N3, T4, T5): host and HSE, at least one; never
+// responsible, never client-admin.
+const memberRoles = { isHost: checkbox, isHse: checkbox };
+const MEMBER_ROLE_FIELDS = ["isHost", "isHse"] as const;
+
+function hasMemberRole(r: { isHost: boolean; isHse: boolean }): boolean {
+  return r.isHost || r.isHse;
+}
+
+// A new individual account of the site-responsible's own site (create_individual_account, T4).
+export const siteAccountSchema = z
+  .object({ displayName: requiredText(NAME_MAX), email: emailAddress, ...memberRoles })
+  .refine(hasMemberRole, { path: ["roles"], error: V.roleRequired });
+export const SITE_ACCOUNT_FIELDS = ["displayName", "email", ...MEMBER_ROLE_FIELDS] as const;
+
+// The roles of an account of the site-responsible's own site (site_members_update, T5).
+export const memberRolesSchema = z.object(memberRoles).refine(hasMemberRole, { path: ["roles"], error: V.roleRequired });
+export const MEMBER_ROLES_FIELDS = MEMBER_ROLE_FIELDS;
