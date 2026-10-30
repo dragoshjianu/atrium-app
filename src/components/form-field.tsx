@@ -28,18 +28,27 @@ export function TextField({
   autoComplete,
   maxLength,
   minLength,
+  required = true,
+  inputMode,
+  description,
 }: {
   name: string;
   id?: string;
   label: string;
-  type?: "text" | "email" | "password";
+  type?: "text" | "email" | "password" | "time";
   defaultValue?: string;
   error?: string;
   autoComplete?: string;
   maxLength?: number;
   minLength?: number;
+  required?: boolean;
+  inputMode?: "numeric";
+  description?: string;
 }) {
   const fieldId = id ?? `field-${name}`;
+  const describedBy = [description ? `${fieldId}-description` : null, error ? `${fieldId}-error` : null]
+    .filter((value) => value !== null)
+    .join(" ");
   return (
     <Field data-invalid={error ? true : undefined}>
       <FieldLabel htmlFor={fieldId}>{label}</FieldLabel>
@@ -51,10 +60,12 @@ export function TextField({
         autoComplete={autoComplete}
         maxLength={maxLength}
         minLength={minLength}
-        required
+        required={required}
+        inputMode={inputMode}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${fieldId}-error` : undefined}
+        aria-describedby={describedBy || undefined}
       />
+      {description && <FieldDescription id={`${fieldId}-description`}>{description}</FieldDescription>}
       {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
     </Field>
   );

@@ -1,6 +1,6 @@
 # ATRIUM: Backlog
 
-Last updated: 2026-10-29
+Last updated: 2026-10-30
 
 How to read this file:
 - Decided items are approved by the owner. Proposed items are recommendations awaiting the owner's decision. Open items are unanswered questions.
@@ -55,6 +55,7 @@ Rejected ideas stay listed so they are not proposed again.
 - [IDEA-030] A ninth invariant in `0000_invariants`: every view in `public` has `security_invoker = true`. Without it a view reads its base tables with the privileges and the row security of its owner, not of the caller, and the owner `postgres` has BYPASSRLS. Checked 2026-10-20 (session 30) on a local PostgreSQL 16 with a non-superuser `postgres`, rolled back: through a view on `visitor_site_settings` an `authenticated` host of client B saw the row of client A, which the table itself and the same view with `security_invoker = true` did not show. No view exists yet: the effective settings of Visitors are a SECURITY INVOKER function, `public.visitor_site_effective_settings` (decided 2026-10-20, Sprint 3, unit 4) | module: general | source: 2026-10-20, session 30 | status: proposed
 - [IDEA-031] Upgrade ESLint 9.39.5, which npm flags as no longer supported (ESLint 10 is current), and TypeScript 5.9.3 to 7.x, each as its own task with lint, build and test (docs/app.md, A3) | module: general | source: 2026-10-25, session 44 | status: proposed
 - [IDEA-032] A "send the invitation again" action for accounts whose invitation is pending: `inviteUserByEmail` to such an address sends a new email for the same account (BACKLOG.md, Technical notes, Next.js app, session 52), which renews a link after its 24 hours (docs/app.md L6, L7). It does not help an account that opened its link without setting a password (L6, accepted risk) | module: general | source: 2026-10-29, session 52 | status: proposed (not part of 4b: owner, 2026-10-29, session 55, docs/app.md Q4)
+- [IDEA-033] A CHECK on the format of `code` in `visit_types` and `host_refusal_reasons` (`^[a-z][a-z0-9_]*$`, at most 40 characters), so that the database enforces the rule of docs/app.md U3, which only zod checks now: a new migration, since unit 5 is on `atrium-dev`, after a check that no existing code breaks it | module: visitors | source: 2026-10-30, session 58 | status: proposed
 
 ## Open questions
 

@@ -18,6 +18,14 @@ export const V = {
   siteRequired: "validation.siteRequired",
   roleRequired: "validation.roleRequired",
   rolesNeedSite: "validation.rolesNeedSite",
+  code: "validation.code",
+  codeTaken: "validation.codeTaken",
+  time: "validation.time",
+  workingHours: "validation.workingHours",
+  workingHoursPair: "validation.workingHoursPair",
+  waitMinutes: "validation.waitMinutes",
+  retention: "validation.retention",
+  retentionAboveClient: "validation.retentionAboveClient",
 } as const;
 
 export type ValidationKey = (typeof V)[keyof typeof V];

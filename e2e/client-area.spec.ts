@@ -49,7 +49,7 @@ test("the client-admin lands on the accounts list of the client", async ({ brows
   await expect(page).toHaveURL(/\/client\/accounts$/);
   await expect(page.getByRole("heading", { level: 1, name: "Accounts" })).toBeVisible();
   await expect(page.getByTestId("shell-context")).toHaveText(`Client: ${CLIENT}`);
-  await expect(page.locator("a[data-sidebar=menu-button]")).toHaveText(["Accounts", "Sites"]);
+  await expect(page.locator("a[data-sidebar=menu-button]")).toHaveText(["Accounts", "Sites", "Visit types", "Refusal reasons", "Settings"]);
   const me = row(page, "E2E client admin");
   await expect(me).toContainText(address("ca"));
   await expect(me).toContainText("No site");

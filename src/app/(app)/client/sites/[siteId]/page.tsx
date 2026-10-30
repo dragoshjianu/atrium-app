@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 
 import { AppPage } from "@/components/app-page";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SHARED_KINDS } from "@/lib/accounts/roles";
 import { getCurrent } from "@/lib/auth/current";
@@ -13,7 +14,7 @@ import { rowId } from "@/lib/validation/fields";
 import { SharedInviteForm, SiteForm } from "./site-forms";
 
 // A site of the client, for a client-admin: its fields, and its reception and security accounts, with a new
-// invitation for a missing one (docs/app.md, E1, E8, L2, L9).
+// invitation for a missing one (docs/app.md, E1, E8, L2, L9), and the link to its setting overrides (U2).
 export default async function SitePage({ params }: PageProps<"/client/sites/[siteId]">) {
   const { siteId } = await params;
   if (!rowId.safeParse(siteId).success) {
@@ -45,6 +46,11 @@ export default async function SitePage({ params }: PageProps<"/client/sites/[sit
     <AppPage
       crumbs={[{ label: t("area") }, { label: t("sites.title"), href: CLIENT_SITES_PATH }, { label: siteRow.name }]}
       title={siteRow.name}
+      actions={
+        <Link href={`${CLIENT_SITES_PATH}/${siteRow.id}/settings`} className={buttonVariants({ variant: "outline" })}>
+          {t("site.settings")}
+        </Link>
+      }
     >
       <div className="grid max-w-4xl gap-6 lg:grid-cols-2">
         <Card>

@@ -3,12 +3,19 @@
 
 import type { Actor } from "./actor";
 
-export type NavItem = { href: string; label: "clients" | "accounts" | "sites" | "home" };
+export type NavItem = {
+  href: string;
+  label: "clients" | "accounts" | "sites" | "visitTypes" | "refusalReasons" | "settings" | "home";
+};
 
 export const PLATFORM_CLIENTS_PATH = "/platform/clients";
 export const CLIENT_ACCOUNTS_PATH = "/client/accounts";
 export const CLIENT_SITES_PATH = "/client/sites";
+export const CLIENT_VISIT_TYPES_PATH = "/client/visit-types";
+export const CLIENT_REFUSAL_REASONS_PATH = "/client/refusal-reasons";
+export const CLIENT_SETTINGS_PATH = "/client/settings";
 export const SITE_ACCOUNTS_PATH = "/site/accounts";
+export const SITE_SETTINGS_PATH = "/site/settings";
 
 // A client-admin of the client (the /client area, L2).
 export function isClientAdmin(actor: Actor): boolean {
@@ -20,7 +27,7 @@ export function isSiteResponsible(actor: Actor): boolean {
   return actor.kind === "individual" && !actor.isClientAdmin && actor.site !== null && actor.site.isResponsible;
 }
 
-// Steps 4a to 4c build the /platform, /client and /site areas (L1); the other accounts keep the actor page of B1e.
+// Steps 4a to 4d build the /platform, /client and /site areas (L1, U1); the other accounts keep the actor page of B1e.
 export function navFor(actor: Actor): NavItem[] {
   if (actor.kind === "platform_admin") {
     return [{ href: PLATFORM_CLIENTS_PATH, label: "clients" }];
@@ -29,10 +36,16 @@ export function navFor(actor: Actor): NavItem[] {
     return [
       { href: CLIENT_ACCOUNTS_PATH, label: "accounts" },
       { href: CLIENT_SITES_PATH, label: "sites" },
+      { href: CLIENT_VISIT_TYPES_PATH, label: "visitTypes" },
+      { href: CLIENT_REFUSAL_REASONS_PATH, label: "refusalReasons" },
+      { href: CLIENT_SETTINGS_PATH, label: "settings" },
     ];
   }
   if (isSiteResponsible(actor)) {
-    return [{ href: SITE_ACCOUNTS_PATH, label: "accounts" }];
+    return [
+      { href: SITE_ACCOUNTS_PATH, label: "accounts" },
+      { href: SITE_SETTINGS_PATH, label: "settings" },
+    ];
   }
   return [{ href: "/", label: "home" }];
 }

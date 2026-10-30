@@ -53,17 +53,23 @@ describe("navFor", () => {
     expect(navFor(platformAdmin)).toEqual([{ href: "/platform/clients", label: "clients" }]);
   });
 
-  it("gives a client-admin the accounts and the sites of the client", () => {
+  it("gives a client-admin the accounts, the sites, the two catalogs and the settings of the client", () => {
     for (const actor of [clientAdmin, adminAndResponsible]) {
       expect(navFor(actor)).toEqual([
         { href: "/client/accounts", label: "accounts" },
         { href: "/client/sites", label: "sites" },
+        { href: "/client/visit-types", label: "visitTypes" },
+        { href: "/client/refusal-reasons", label: "refusalReasons" },
+        { href: "/client/settings", label: "settings" },
       ]);
     }
   });
 
-  it("gives a site-responsible the accounts of his site", () => {
-    expect(navFor(responsible)).toEqual([{ href: "/site/accounts", label: "accounts" }]);
+  it("gives a site-responsible the accounts and the settings of his site", () => {
+    expect(navFor(responsible)).toEqual([
+      { href: "/site/accounts", label: "accounts" },
+      { href: "/site/settings", label: "settings" },
+    ]);
   });
 
   it("gives every other actor the home page", () => {
@@ -105,6 +111,8 @@ describe("isActive", () => {
     expect(isActive(clients, "/platform/clientsx")).toBe(false);
     expect(isActive(accounts, "/client/accounts/new")).toBe(true);
     expect(isActive(accounts, "/client/sites")).toBe(false);
+    const settings = { href: "/client/settings", label: "settings" } as const;
+    expect(isActive(settings, "/client/sites/s1/settings")).toBe(false);
   });
 
   it("matches home only exactly", () => {

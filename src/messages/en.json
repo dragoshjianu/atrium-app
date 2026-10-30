@@ -33,7 +33,15 @@
     "sameEmail": "Use a different address for each account.",
     "siteRequired": "Choose a site, or make the account a client-admin.",
     "roleRequired": "Choose at least one role on the site.",
-    "rolesNeedSite": "Roles need a site. Choose a site, or clear the roles."
+    "rolesNeedSite": "Roles need a site. Choose a site, or clear the roles.",
+    "code": "Use lower case letters, digits and underscores, starting with a letter.",
+    "codeTaken": "The client already has an entry with this code.",
+    "time": "Enter a time as HH:MM, on 24 hours.",
+    "workingHours": "The working hours must end after they start.",
+    "workingHoursPair": "Set both the start and the end of the working hours, or neither.",
+    "waitMinutes": "Enter a whole number of minutes from 5 to 120.",
+    "retention": "Enter a whole number of months, at least 1.",
+    "retentionAboveClient": "A site can only shorten a retention: use a value no higher than the client value."
   },
   "errors": {
     "generic": "Something went wrong. Try again.",
@@ -44,7 +52,9 @@
     "reference": "A linked record does not exist.",
     "notFound": "This record does not exist or you cannot see it.",
     "cannotInvite": "This email address cannot be invited. Check it, or use another address.",
-    "passwordRejected": "This password cannot be used. Use at least 12 characters."
+    "passwordRejected": "This password cannot be used. Use at least 12 characters.",
+    "inUse": "This entry is in use and cannot be deleted. Deactivate it instead.",
+    "outOfRange": "A value is outside its allowed range, or above the client value."
   },
   "common": {
     "cancel": "Cancel",
@@ -65,6 +75,9 @@
       "clients": "Clients",
       "accounts": "Accounts",
       "sites": "Sites",
+      "visitTypes": "Visit types",
+      "refusalReasons": "Refusal reasons",
+      "settings": "Settings",
       "home": "Home"
     },
     "account": "Account",
@@ -142,6 +155,29 @@
       "hse": "HSE",
       "reception": "Reception",
       "security": "Security"
+    },
+    "zones": {
+      "office": "Office",
+      "gate": "Gate"
+    },
+    "requirements": {
+      "requiresEmail": "Email",
+      "requiresPhone": "Phone",
+      "requiresCompany": "Company",
+      "requiresVehiclePlate": "Vehicle plate",
+      "requiresIdentityDocument": "Identity document"
+    },
+    "catalog": {
+      "code": "Code",
+      "codeText": "Lower case letters, digits and underscores, such as courier or wrong_day. The code cannot be changed later.",
+      "label": "Label",
+      "active": "Active",
+      "inactive": "Inactive",
+      "activeLabel": "Active",
+      "save": "Save",
+      "delete": "Delete",
+      "deleteText": "An entry that a visit or a refusal uses cannot be deleted; deactivate it instead. This cannot be undone.",
+      "deleteConfirm": "Delete"
     },
     "accounts": {
       "title": "Accounts",
@@ -227,7 +263,71 @@
       "missing": "Missing",
       "missingText": "This site has no {kind} account. Invite one.",
       "email": "Email",
-      "invite": "Send the invitation"
+      "invite": "Send the invitation",
+      "settings": "Setting overrides"
+    },
+    "visitTypes": {
+      "title": "Visit types",
+      "new": "New visit type",
+      "label": "Label",
+      "code": "Code",
+      "zone": "Zone",
+      "requirements": "Required fields",
+      "status": "Status",
+      "emptyTitle": "No visit types yet",
+      "emptyText": "Create the visit types of the client. A new client has none.",
+      "done": {
+        "created": "The visit type was created.",
+        "updated": "The visit type was updated.",
+        "deleted": "The visit type was deleted."
+      }
+    },
+    "newVisitType": {
+      "title": "New visit type",
+      "intro": "The zone decides who registers the visit: office visits at reception, gate visits at the gate. The code and the zone cannot be changed later.",
+      "zonePlaceholder": "Choose a zone",
+      "submit": "Create the visit type"
+    },
+    "visitType": {
+      "editTitle": "Label, required fields and state",
+      "fixedText": "The code and the zone were set at creation and cannot be changed.",
+      "activeText": "An inactive type stays on past visits but is not offered for new ones.",
+      "deleteTitle": "Delete this visit type?"
+    },
+    "reasons": {
+      "title": "Refusal reasons",
+      "new": "New refusal reason",
+      "emptyTitle": "No refusal reasons yet",
+      "emptyText": "Create the reasons a host can give when refusing a visitor.",
+      "done": {
+        "created": "The refusal reason was created.",
+        "updated": "The refusal reason was updated.",
+        "deleted": "The refusal reason was deleted."
+      }
+    },
+    "newReason": {
+      "title": "New refusal reason",
+      "intro": "Hosts, site responsibles and client-admins see the reason. Reception, security and the visitor never see it. The code cannot be changed later.",
+      "submit": "Create the refusal reason"
+    },
+    "reason": {
+      "editTitle": "Label and state",
+      "fixedText": "The code was set at creation and cannot be changed.",
+      "activeText": "An inactive reason stays on past refusals but is not offered for new ones.",
+      "deleteTitle": "Delete this refusal reason?"
+    },
+    "settings": {
+      "title": "Settings",
+      "formTitle": "Visitor settings",
+      "formText": "The values of every site of the client. A site can override them, and can only shorten the two retentions.",
+      "save": "Save the settings",
+      "done": {
+        "updated": "The settings were saved."
+      }
+    },
+    "siteSettings": {
+      "crumb": "Settings",
+      "title": "Settings: {site}"
     }
   },
   "site": {
@@ -269,6 +369,39 @@
       "missingText": "This site has no {kind} account. Invite one.",
       "email": "Email",
       "invite": "Send the invitation"
+    },
+    "settings": {
+      "title": "Settings"
+    }
+  },
+  "settings": {
+    "fields": {
+      "autoCheckoutTime": "Automatic check-out time",
+      "workingHoursStart": "Working hours start",
+      "workingHoursEnd": "Working hours end",
+      "hostWaitMinutes": "Host waiting period (minutes)",
+      "numberRetentionMonths": "Document number retention (months)",
+      "retentionMonths": "Visitor data retention (months)"
+    },
+    "timeText": "Site-local time, HH:MM on 24 hours.",
+    "waitText": "From {min} to {max} minutes.",
+    "retentionText": "Whole months, at least 1.",
+    "clientValue": "Client value: {value}. Leave empty to use it.",
+    "clientRetention": "Client value: {value}. Leave empty to use it, or set a lower value.",
+    "summaryTitle": "Values in force",
+    "summaryText": "The client value, the override of the site, and the value that applies.",
+    "setting": "Setting",
+    "client": "Client",
+    "site": "Site",
+    "effective": "In force",
+    "none": "None",
+    "noEffect": "No effect: the client value is lower",
+    "overridesTitle": "Overrides of the site",
+    "overridesText": "An empty field uses the client value. The waiting period goes from {min} to {max} minutes. Clearing every field removes the overrides of the site.",
+    "save": "Save the overrides",
+    "done": {
+      "updated": "The overrides were saved.",
+      "cleared": "The site has no overrides: it uses the client values."
     }
   },
   "probe": {

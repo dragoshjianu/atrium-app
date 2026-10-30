@@ -5,3 +5,7 @@ export const ADDRESS_MAX = 500;
 export const EMAIL_MAX = 254;
 export const PASSWORD_MIN = 12; // B1b
 export const PASSWORD_MAX = 72; // GoTrue refuses longer passwords
+export const CODE_MAX = 40; // catalog codes (docs/app.md, U3)
+export const WAIT_MINUTES_MIN = 5; // host_wait_minutes BETWEEN 5 AND 120 (unit 4)
+export const WAIT_MINUTES_MAX = 120;
+export const RETENTION_MONTHS_MAX = 32767; // smallint: no business limit before the legal review (U7)

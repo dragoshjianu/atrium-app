@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { E, inviteErrorKey, passwordErrorKey, sqlstateKey } from "./errors";
+import { deleteErrorKey, E, inviteErrorKey, passwordErrorKey, settingsErrorKey, sqlstateKey } from "./errors";
 
 describe("sqlstateKey", () => {
   it("maps the five SQLSTATEs of L3", () => {
@@ -18,6 +18,18 @@ describe("sqlstateKey", () => {
     expect(sqlstateKey("")).toBe(E.generic);
     expect(sqlstateKey(null)).toBe(E.generic);
     expect(sqlstateKey(undefined)).toBe(E.generic);
+  });
+});
+
+describe("deleteErrorKey and settingsErrorKey", () => {
+  it("give a used catalog entry and an out-of-range setting their own message", () => {
+    expect(deleteErrorKey("23503")).toBe(E.inUse);
+    expect(deleteErrorKey("42501")).toBe(E.forbidden);
+    expect(deleteErrorKey(undefined)).toBe(E.generic);
+    expect(settingsErrorKey("23514")).toBe(E.outOfRange);
+    expect(settingsErrorKey("23505")).toBe(E.duplicate);
+    expect(settingsErrorKey("42501")).toBe(E.forbidden);
+    expect(settingsErrorKey(null)).toBe(E.generic);
   });
 });
 

@@ -11,6 +11,8 @@ export const E = {
   notFound: "errors.notFound",
   cannotInvite: "errors.cannotInvite",
   passwordRejected: "errors.passwordRejected",
+  inUse: "errors.inUse",
+  outOfRange: "errors.outOfRange",
 } as const;
 
 export type ErrorKey = (typeof E)[keyof typeof E];
@@ -25,6 +27,16 @@ const SQLSTATE: ReadonlyMap<string, ErrorKey> = new Map([
 
 export function sqlstateKey(code: string | null | undefined): ErrorKey {
   return SQLSTATE.get(code ?? "") ?? E.generic;
+}
+
+// The delete of a catalog entry that a visit or a refusal uses: the RESTRICT foreign keys give 23503 (U5).
+export function deleteErrorKey(code: string | null | undefined): ErrorKey {
+  return code === "23503" ? E.inUse : sqlstateKey(code);
+}
+
+// A settings write: 23514 comes from the CHECKs and the shorten-only trigger of unit 4, not from N1 or N2 (U7, U8).
+export function settingsErrorKey(code: string | null | undefined): ErrorKey {
+  return code === "23514" ? E.outOfRange : sqlstateKey(code);
 }
 
 // An invitation GoTrue refuses because the address has a confirmed account (422 `email_exists`), or
