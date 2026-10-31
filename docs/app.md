@@ -1,7 +1,7 @@
 # App: Next.js scaffold
 
 Status: draft
-Last updated: 2026-10-30
+Last updated: 2026-10-31
 
 Decisions for the Next.js app, from its scaffold on (SPRINTS.md, Sprint 4 task 2). The database stays the enforcement: the app reads and writes with the user's JWT, and RLS decides. Schema decisions live in docs/schema/.
 
@@ -175,6 +175,7 @@ Details that change no behavior, access or data, decided during the build:
 - Task 4 interface (W8 to W11): the section is in `/platform/clients/[clientId]/page.tsx`, below the two cards: the heading "Modules and features", the table "Modules" from `client_module_states`, and the table "Features" of the features with `toggle_level = platform`, by label, then code, with the label of their module or "Core", or its empty state; the `?done=` alert is at the top of the page. Activate, and the switch of a feature, are a `SwitchForm` (one button and a Server Action, the error under it); the deactivation of a module reuses `DeleteDialog` of 4d with the warning of W9, whose 30 days are catalog text, so a change of `platform_module_grace_days` changes that text too. The texts are in the catalog namespace `platform.modules`.
 - States and switches (W10, W12): `moduleState`, `featureState` and `formatUtc` (`src/lib/modules/states.ts`) are pure and tested with Vitest; the generated types mark every column of `client_module_states` as not null, so the page types its rows itself (`ModuleStateRow`). Times cut the seconds; a purged module (no purge job yet) shows no deadline; an active row without its time throws. The actions bind the client, the code and the state on the server and check them again with `switchSchema` (`src/lib/validation/modules.ts`: a row id, the code format of the registries with at most 63 characters, a boolean); the `?done=` key comes from `switchDone`, and `switchErrorKey` gives 23514 (the mandatory Visitors, which has no button) the invalid message, not the one of N1 and N2.
 - End to end (W12): `e2e/platform-modules.spec.ts`, 5 tests. The feature path runs only when `E2E_PLATFORM_FEATURE` names the label of a feature with `toggle_level = platform`; unset, the same test checks the empty state. In R3 (session 60) a test feature on HSE, added by direct SQL in the workspace only, ran that path, and three mutations each failed the spec: the dialog skipped, the action inverted, and the deadline taken from the time of the deactivation.
+- Sign-out menu item (fix, session 60, found in the owner's test of task 4): the item of the user menu renders the submit `<button>` of the sign-out form, so it sets `nativeButton`; without it Base UI 1.9.0 (`MenuItem`, `nativeButton` false by default) logged a console error in development. Its role stays `menuitem`. The other console line of that test, a 404, is the browser asking for `/favicon.ico`: the app has no icon since A4.
 
 ## Proposed (unconfirmed)
 

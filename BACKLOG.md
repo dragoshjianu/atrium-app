@@ -1,6 +1,6 @@
 # ATRIUM: Backlog
 
-Last updated: 2026-10-30
+Last updated: 2026-10-31
 
 How to read this file:
 - Decided items are approved by the owner. Proposed items are recommendations awaiting the owner's decision. Open items are unanswered questions.
@@ -58,6 +58,7 @@ Rejected ideas stay listed so they are not proposed again.
 - [IDEA-033] A CHECK on the format of `code` in `visit_types` and `host_refusal_reasons` (`^[a-z][a-z0-9_]*$`, at most 40 characters), so that the database enforces the rule of docs/app.md U3, which only zod checks now: a new migration, since unit 5 is on `atrium-dev`, after a check that no existing code breaks it | module: visitors | source: 2026-10-30, session 58 | status: proposed
 - [IDEA-034] A map of the client's sites in the client-admin area, each site opening a dashboard of its information. `sites.address` is free text with no coordinates, so the map needs a migration or geocoding, with a provider decision (cost, keys, GDPR); the dashboard needs visit data, so it is designed with the visitor flows (Sprint 6), not before | module: general | source: 2026-10-30, session 58 | status: proposed
 - [IDEA-035] `module_purge_deadline` (unit 3) adds 30 days to `deactivated_at` in the time zone of the session, so across a change of daylight saving time the deadline moves by one hour when a session sets a time zone other than UTC (workspace, session 60: from 2026-03-20 12:00 UTC, Europe/Brussels gives 2026-04-19 11:00 UTC, UTC gives 12:00). Supabase databases default to UTC, so `atrium-dev` and the interface are not affected now; a new migration could compute the deadline in UTC before the purge job (unit 7) and the notifications rely on it | module: general | source: 2026-10-30, session 60 | status: proposed
+- [IDEA-036] A client may refuse unscheduled visits (walk-ins), for all its sites or for some of them (owner's request, 2026-10-31). Classified as a Visitors setting, not a feature (owner approved the recommendation the same day, session 60): `walk_ins_allowed`, true by default, a client value with a site override, as the settings of U7 and U8, changed by client-admins and by site-responsibles for their site; scheduled visits always stay possible. Not a feature: a feature has no default (no row means off, so walk-ins would stop at every client) and one toggle level only. Built with the visitor flows (Sprint 6, docs/schema/activation.md, V4), since the walk-in check-in does not exist yet | module: visitors | source: 2026-10-31, session 60 | status: proposed
 
 ## Open questions
 
