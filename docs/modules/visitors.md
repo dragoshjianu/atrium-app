@@ -30,13 +30,14 @@ Visits
 - A visit is active while at least one participant is checked in; once none are, it is no longer active (owner decision 2026-09-28).
 - `client-admins` pre-register office-zone visits at any site of their client, with the host chosen from that site's hosts (decided 2026-10-03, BACKLOG.md, IDEA-016). The host is notified at creation, including by whom; invitations go out at once. A client-admin edits and cancels only the visits they created, under the same rules as the host; a change of host notifies the old and the new host. Approving or refusing an arrival stays with the host, and check-in and the other on-site operations stay with `reception`, `security` and `site-responsibles`. Gate visits stay walk-in only, for every group (changed 2026-10-24, Sprint 4, unit 6).
 - Office walk-ins (decided 2026-10-31, Sprint 6 planning, docs/app.md F4; BACKLOG.md, IDEA-036): a client may refuse office walk-ins at all its sites or at some of them, with the setting `office_walk_ins_allowed` (a client value with a site override). A walk-in is an office visit that `reception` creates with `start_date` today (site-local); scheduled visits stay possible for every creator. Gate visits are not affected.
+- Required fields (decided 2026-10-31, Sprint 6 step 6a, docs/app.md Y8; moved from Proposed): the `requires_*` flags of a visit type are enforced by the database, not only by the form; the identity document is checked at check-in.
 
 Visitor data
 
 - Visitors are unique per client. Email is optional in the database and unique per client when filled.
 - `visitors` also holds preferred language, GDPR consent (version, date, `accepted_via`), `anonymized_at` and `last_activity_at` (decided 2026-10-01, replaces `delete_after`; see Retention and anonymization).
 - The visitor accepts the NDA and the GDPR notice before the visit or at walk-in. The GDPR notice is recorded as consent in `visitors`. The NDA acceptance is recorded in `visitor_compliance_records`.
-- A visitor who has been to site A has their data reused at site B: the host enters the email, and a server-side lookup on the exact email fills in only name, company, phone and language.
+- A visitor who has been to site A has their data reused at site B: the host enters the email, and a server-side lookup on the exact email fills in only name, company, phone and language. On a match the stored names stay, the company becomes the one given and a missing phone or language is filled, never overwritten (changed 2026-10-31, Sprint 6 step 6a, docs/app.md Y6).
 - Visitor data is visible through visits at the user's own site only. Only client-admins see the whole client.
 - Read scope of the site accounts (decided 2026-10-24, Sprint 4, unit 6): `site-responsibles` the visits of their site; hosts their own visits; `reception` the visits of its site whose dates touch today or tomorrow (site-local), gate visits included; `security` today's gate visits and anyone with an arrival today, never contact data. Visitors are read through these visits (docs/schema/visitors.md, `visits`).
 
@@ -105,7 +106,7 @@ Tables
 
 ## Proposed (unconfirmed)
 
-- The email requirement per visit type is checked on the server, not only in the form.
+- The email requirement per visit type is checked on the server, not only in the form. -- Moved to Decided 2026-10-31 (Visits, Required fields; docs/app.md Y8).
 - Whoever receives a parcel at the gate needs an account in `hosts` at that site, including warehouse staff.
 - On a document match where the name differs, the system flags the case for review and does not link automatically.
 - Tablet hygiene: the number field is masked, never echoed back after saving, and the screen is cleared between visitors.
@@ -164,6 +165,8 @@ Visitors depends on no other module and can run without any of them. Compliance,
 ## Main flows
 
 Built in Sprint 6 in steps, each with its own class 2 list (docs/app.md, F1): 6a scheduled visits, 6b the arrival at reception with host approval, 6c the office walk-in, 6d the gate walk-in; later the link (6e), the tablet (6f) and the jobs (unit 7). Each step records its flow here.
+
+- 6a, scheduled visits (decided 2026-10-31, docs/app.md Y4 to Y12): a host, a site-responsible or a client-admin creates an office visit at `/visits/new` with one to 20 participants, each found or created by exact email (the autofill fills the form); the visitors with an email get the invitation, and the host is told when someone else acts on his visit. Editors change the dates, times, type (within its zone), purpose and, except a host, the host; they add or cancel participants and cancel the visit.
 
 ## Links
 
