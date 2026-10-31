@@ -39,6 +39,12 @@ export function settingsErrorKey(code: string | null | undefined): ErrorKey {
   return code === "23514" ? E.outOfRange : sqlstateKey(code);
 }
 
+// A switch of a module or a feature (set_client_module_active, set_client_feature_active; docs/app.md, W8, W11):
+// 23514 is the mandatory Visitors, which has no button, not N1 or N2.
+export function switchErrorKey(code: string | null | undefined): ErrorKey {
+  return code === "23514" ? E.invalid : sqlstateKey(code);
+}
+
 // An invitation GoTrue refuses because the address has a confirmed account (422 `email_exists`), or
 // one it re-sent to an account that already existed (M1), gets one generic message (E3).
 export function inviteErrorKey(code: string | null | undefined): ErrorKey {

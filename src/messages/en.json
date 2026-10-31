@@ -143,6 +143,35 @@
       "displayName": "Name",
       "email": "Email",
       "invite": "Send the invitation"
+    },
+    "modules": {
+      "title": "Modules and features",
+      "intro": "What this client uses. Visitors is always active; the other modules and the features below are switched on and off here.",
+      "modulesTitle": "Modules",
+      "module": "Module",
+      "state": "State",
+      "action": "Action",
+      "always": "Always active",
+      "active": "Active",
+      "inactive": "Inactive",
+      "since": "Since {time}",
+      "deletedAfter": "Data deleted after {deadline}",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "deactivateTitle": "Deactivate {module}?",
+      "deactivateText": "The data of {module} will be hidden from the sites of this client and kept for 30 days, then deleted for good. Activating the module again within the 30 days restores it.",
+      "featuresTitle": "Features",
+      "featuresIntro": "The features platform admins switch for this client. A feature of an inactive module takes effect when its module is active.",
+      "feature": "Feature",
+      "core": "Core",
+      "emptyTitle": "No features yet",
+      "emptyText": "No feature is switched by platform admins yet.",
+      "done": {
+        "moduleActivated": "The module was activated.",
+        "moduleDeactivated": "The module was deactivated.",
+        "featureActivated": "The feature was activated.",
+        "featureDeactivated": "The feature was deactivated."
+      }
     }
   },
   "client": {

@@ -13,8 +13,9 @@ import {
   RENAME_CLIENT_FIELDS,
   renameClientSchema,
 } from "@/lib/validation/clients";
-import { E, sqlstateKey } from "@/lib/validation/errors";
+import { E, sqlstateKey, switchErrorKey } from "@/lib/validation/errors";
 import { fieldErrors, formValues, type FormState } from "@/lib/validation/fields";
+import { switchDone, switchSchema, type SwitchTarget } from "@/lib/validation/modules";
 import { failedForm } from "@/lib/validation/translate";
 
 const clientIdSchema = z.guid();
@@ -85,4 +86,33 @@ export async function inviteClientAdminAction(
     return failedForm(values, {}, result.key);
   }
   redirect(`${PLATFORM_CLIENTS_PATH}?done=invited`);
+}
+
+// A switch of a module or a feature of the client (docs/app.md, W8, W11; docs/schema/activation.md, W2, W3): the RPC
+// with the platform admin's JWT, so that the audit log records him (W6), then the same page with `?done=` (W11).
+async function switchAction(target: SwitchTarget, clientId: string, code: string, active: boolean): Promise<FormState> {
+  const parsed = switchSchema.safeParse({ clientId, code, active });
+  if (!parsed.success) {
+    return failedForm({}, {}, E.invalid);
+  }
+  const { supabase } = await getCurrent();
+  const args = { p_client_id: parsed.data.clientId, p_is_active: parsed.data.active };
+  const { error } =
+    target === "module"
+      ? await supabase.rpc("set_client_module_active", { ...args, p_module_code: parsed.data.code })
+      : await supabase.rpc("set_client_feature_active", { ...args, p_feature_code: parsed.data.code });
+  if (error !== null) {
+    return failedForm({}, {}, switchErrorKey(error.code));
+  }
+  redirect(`${PLATFORM_CLIENTS_PATH}/${parsed.data.clientId}?done=${switchDone(target, parsed.data.active)}`);
+}
+
+// An optional module on or off (set_client_module_active). The page binds the client, the module and the state.
+export async function setModuleActiveAction(clientId: string, moduleCode: string, active: boolean): Promise<FormState> {
+  return switchAction("module", clientId, moduleCode, active);
+}
+
+// A feature with toggle_level platform on or off (set_client_feature_active), bound in the same way.
+export async function setFeatureActiveAction(clientId: string, featureCode: string, active: boolean): Promise<FormState> {
+  return switchAction("feature", clientId, featureCode, active);
 }

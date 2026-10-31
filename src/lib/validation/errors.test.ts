@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { deleteErrorKey, E, inviteErrorKey, passwordErrorKey, settingsErrorKey, sqlstateKey } from "./errors";
+import {
+  deleteErrorKey,
+  E,
+  inviteErrorKey,
+  passwordErrorKey,
+  settingsErrorKey,
+  sqlstateKey,
+  switchErrorKey,
+} from "./errors";
 
 describe("sqlstateKey", () => {
   it("maps the five SQLSTATEs of L3", () => {
@@ -30,6 +38,17 @@ describe("deleteErrorKey and settingsErrorKey", () => {
     expect(settingsErrorKey("23505")).toBe(E.duplicate);
     expect(settingsErrorKey("42501")).toBe(E.forbidden);
     expect(settingsErrorKey(null)).toBe(E.generic);
+  });
+});
+
+describe("switchErrorKey", () => {
+  it("gives the mandatory module the invalid message, not the one of N1 and N2, and the other codes their usual one", () => {
+    expect(switchErrorKey("23514")).toBe(E.invalid);
+    expect(switchErrorKey("42501")).toBe(E.forbidden);
+    expect(switchErrorKey("23503")).toBe(E.reference);
+    expect(switchErrorKey("23505")).toBe(E.duplicate);
+    expect(switchErrorKey("22023")).toBe(E.invalid);
+    expect(switchErrorKey(undefined)).toBe(E.generic);
   });
 });
 
