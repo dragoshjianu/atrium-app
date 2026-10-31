@@ -1,7 +1,7 @@
 # Module: Visitors
 
 Status: draft
-Last updated: 2026-10-24
+Last updated: 2026-10-31
 
 ## Purpose
 
@@ -29,6 +29,7 @@ Visits
 - Host approval and the check-in gates run again at each arrival of a multi-day visit (see Host approval).
 - A visit is active while at least one participant is checked in; once none are, it is no longer active (owner decision 2026-09-28).
 - `client-admins` pre-register office-zone visits at any site of their client, with the host chosen from that site's hosts (decided 2026-10-03, BACKLOG.md, IDEA-016). The host is notified at creation, including by whom; invitations go out at once. A client-admin edits and cancels only the visits they created, under the same rules as the host; a change of host notifies the old and the new host. Approving or refusing an arrival stays with the host, and check-in and the other on-site operations stay with `reception`, `security` and `site-responsibles`. Gate visits stay walk-in only, for every group (changed 2026-10-24, Sprint 4, unit 6).
+- Office walk-ins (decided 2026-10-31, Sprint 6 planning, docs/app.md F4; BACKLOG.md, IDEA-036): a client may refuse office walk-ins at all its sites or at some of them, with the setting `office_walk_ins_allowed` (a client value with a site override). A walk-in is an office visit that `reception` creates with `start_date` today (site-local); scheduled visits stay possible for every creator. Gate visits are not affected.
 
 Visitor data
 
@@ -74,7 +75,7 @@ Gate and reception
 
 Check-in order
 
-- Gates run in this order at check-in: blacklist check (Security Management, if active), then NDA acceptance (Compliance, if active), then Host approval (Visitors, always active - see below), then HSE induction/certification validity check (HSE, if active), then check-in. Each optional module's gate runs only if that module is active (decided 2026-09-28).
+- Gates run in this order at check-in: blacklist check (Security Management, if active), then the GDPR notice (Visitors, always active: the current version of the client's notice, accepted in one step with the NDA; changed 2026-10-31, Sprint 6 planning, docs/app.md F5), then NDA acceptance (Compliance, if active), then Host approval (Visitors, always active - see below), then HSE induction/certification validity check (HSE, if active), then check-in. Each optional module's gate runs only if that module is active (decided 2026-09-28).
 
 Host approval
 
@@ -131,8 +132,8 @@ Tables
 | Group | Can do | Cannot do |
 |---|---|---|
 | platform_admins | Access to all data, strictly for support. Limits are contractual. | See the document number, in any interface or in the database: only its keyed hash is stored. |
-| client-admins | Global module settings: visit types, required fields, message templates, default automatic check-out time and working hours, number retention, the retention R of visitor and visit data. Manage the per-site overrides of every site of the client (added 2026-10-03). Read all visits of the client. Pre-register office-zone visits at any site of the client, with the host chosen from that site's hosts; edit and cancel the visits they created (added 2026-10-03, BACKLOG.md, IDEA-016). Anonymize or delete a visitor, export. Search by document number and receive the visitor and their visits, without the number. | Modify visits they did not create. Approve or refuse an arrival. Check in or check out a visitor. See other clients. See the stored number. |
-| site-responsibles | Manage visits at their sites (create, edit, cancel, check-in, check-out). Read visitors who have visits at their sites. Override per site the number retention and the retention R of visits, only by shortening, and the automatic check-out time and working hours, freely within the limits (changed 2026-10-03, docs/schema/core.md, Module settings). Override per site the host-approval waiting period. See the reason for a refused arrival at their site. | Change client-level defaults. See visitors or visits of other sites. Approve or refuse an arrival on the host's behalf. |
+| client-admins | Global module settings: visit types, required fields, message templates, default automatic check-out time and working hours, number retention, the retention R of visitor and visit data, whether office walk-ins are allowed, the text of the GDPR notice (added 2026-10-31, docs/app.md F4 and F5). Manage the per-site overrides of every site of the client (added 2026-10-03). Read all visits of the client. Pre-register office-zone visits at any site of the client, with the host chosen from that site's hosts; edit and cancel the visits they created (added 2026-10-03, BACKLOG.md, IDEA-016). Anonymize or delete a visitor, export. Search by document number and receive the visitor and their visits, without the number. | Modify visits they did not create. Approve or refuse an arrival. Check in or check out a visitor. See other clients. See the stored number. |
+| site-responsibles | Manage visits at their sites (create, edit, cancel, check-in, check-out). Read visitors who have visits at their sites. Override per site the number retention and the retention R of visits, only by shortening, and the automatic check-out time and working hours, freely within the limits (changed 2026-10-03, docs/schema/core.md, Module settings). Override per site the host-approval waiting period, and whether office walk-ins are allowed (added 2026-10-31, docs/app.md F4). See the reason for a refused arrival at their site. | Change client-level defaults. See visitors or visits of other sites. Approve or refuse an arrival on the host's behalf. |
 | reception | Office-zone visits: pre-registration, walk-in, check-in, badge, check-out for a visitor who forgot. See today's and tomorrow's visits and who is on site, including gate visitors. Register gate-type visits at their own site. | Edit or cancel a visit (changed 2026-10-24, Sprint 4, unit 6). Enter the document (the visitor does). Read the number. See old history. Export. Anonymize. Approve or refuse an arrival, or see a refusal reason (sees only that the participant was refused). |
 | security | Gate-type visits: walk-in, check-in and check-out by the agent. Enter name, company, plate, mandatory host (from the site's hosts), optional phone and the driver's document number (write only). The driver ticks the GDPR notice on the post screen, with `accepted_via`. See the full on-site list (name, company, host, times), without contact data. | Read the number after saving. See email or phone of office visitors. Create office-zone visits. Edit or cancel a visit (changed 2026-10-24, Sprint 4, unit 6). Export. Approve or refuse an arrival, or see a refusal reason (sees only that the participant was refused). |
 | hosts | Create and pre-register visits where they are host. Edit and cancel their own visits. Receive notifications, including at gate check-in. Autofill by exact email (name, company, phone, language only). Approve or refuse an arrival for their own visits, with a reason required on refusal. | See other hosts' visits. See visitors with no visit to them. Read documents. |
@@ -162,7 +163,7 @@ Visitors depends on no other module and can run without any of them. Compliance,
 
 ## Main flows
 
-Not written yet. Candidate flows to detail: pre-registered office visit, office walk-in, gate walk-in, check-out (tablet, email, automatic).
+Built in Sprint 6 in steps, each with its own class 2 list (docs/app.md, F1): 6a scheduled visits, 6b the arrival at reception with host approval, 6c the office walk-in, 6d the gate walk-in; later the link (6e), the tablet (6f) and the jobs (unit 7). Each step records its flow here.
 
 ## Links
 

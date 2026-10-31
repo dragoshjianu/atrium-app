@@ -1,7 +1,7 @@
 # Schema: module and feature activation
 
 Status: draft
-Last updated: 2026-10-30
+Last updated: 2026-10-31
 
 Decisions only, no SQL yet (schema-first). Follows the conventions in docs/schema/core.md (client ownership, value lists, timestamps, audit log). Closes docs/access-model.md, open question 7.
 
@@ -63,7 +63,7 @@ Switches and write paths (decided 2026-10-30, Sprint 5, session 58, owner: "apro
 - V1: the switches are per business capability, a module or a feature of the registries above, not per database action. Configuration values stay settings and catalogs, as in step 4d (docs/schema/core.md, Module settings; docs/app.md, U1 to U10). The invariants are never switchable: host approval, the audit log and client isolation.
 - V2: `/platform/clients/[clientId]` gets "Modules and features": the six optional modules, each with its switch and, on deactivation, a warning of the 30-day grace period and the purge after it (Grace period and purge, above), and the features with `toggle_level = platform`. The features with `toggle_level` `client` or `site` go into the client or site area only when such a feature needs it (docs/app.md, E1 and L2).
 - V3: a new migration, unit 9 `activation_writes`: RPCs for platform admins, called with their JWT so that the audit log records the actor, write `client_modules` and `feature_activations`. It closes the activation part of BACKLOG.md, open question 10. Constraint: the purge job (unit 7 `jobs`) exists before the first optional module that holds data; none does yet (SPRINTS.md, Planned sprints).
-- V4: the first features are decided in the class 2 list of the visitor flows (Sprint 6). Candidates: scheduled visits, pre-registration by link (BACKLOG.md, IDEA-013), check-out on the tablet and check-out by email. HSE induction is the `hse` module, not a feature.
+- V4: the first features are decided in the class 2 list of the visitor flows (Sprint 6). Candidates: scheduled visits, pre-registration by link (BACKLOG.md, IDEA-013), check-out on the tablet and check-out by email. HSE induction is the `hse` module, not a feature. Decided 2026-10-31 (Sprint 6 planning, docs/app.md F3): scheduled visits are the base of Visitors, not a feature; pre-registration by link is a feature with `toggle_level = platform` and `module_code = 'visitors'`, entered into the registry by migration in step 6e; check-out on the tablet and check-out by email are decided with the steps that build them.
 - V5: the activation is Sprint 5 task 4, before the visitor flows; while the sending domain is not verified in Resend, it goes before step 5, task 3 (SPRINTS.md).
 
 Unit 9 build (decided 2026-10-30, Sprint 5, session 59, owner: "Aprob toate recomandarile"; built in unit 9 `activation_writes`):
