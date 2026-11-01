@@ -580,6 +580,9 @@ isOneToOne: false
               "email": string,"invitation_pending": boolean,"user_id": string
             }[]
                            },
+"add_visit_participant":
+{ Args: { "p_participant": Json,"p_visit_id": string }; Returns: string
+                           },
 "client_module_states":
 { Args: { "p_client_id": string }; Returns: {
               "activated_at": string,"deactivated_at": string,"is_active": boolean,"is_mandatory": boolean,"label": string,"module_code": string,"purge_deadline": string,"purged_at": string
@@ -594,11 +597,19 @@ isOneToOne: false
 "create_shared_account":
 { Args: { "p_client_id": string,"p_display_name": string,"p_kind": string,"p_site_id": string,"p_user_id": string }; Returns: undefined
                            },
+"create_visit":
+{ Args: { "p_expected_end_date": string,"p_expected_end_time"?: string,"p_expected_start_time"?: string,"p_host_user_id": string,"p_participants": Json,"p_purpose": string,"p_site_id": string,"p_start_date": string,"p_visit_type_id": string }; Returns: string
+                           },
 "set_client_feature_active":
 { Args: { "p_client_id": string,"p_feature_code": string,"p_is_active": boolean }; Returns: undefined
                            },
 "set_client_module_active":
 { Args: { "p_client_id": string,"p_is_active": boolean,"p_module_code": string }; Returns: undefined
+                           },
+"visitor_autofill":
+{ Args: { "p_email": string }; Returns: {
+              "company_name": string,"first_name": string,"last_name": string,"phone": string,"preferred_language": string
+            }[]
                            },
 "visitor_site_effective_settings":
 { Args: { "p_site_id": string }; Returns: {

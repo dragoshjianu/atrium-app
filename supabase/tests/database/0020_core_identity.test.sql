@@ -103,8 +103,8 @@ select is(
   array['account_email', 'account_is_client_admin', 'current_client_id', 'current_site_id', 'has_support_access', 'is_client_admin', 'is_host',
         'is_platform_admin', 'is_reception', 'is_security', 'is_site_responsible', 'module_purge_deadline', 'participant_host',
         'participant_insertable', 'participant_readable', 'platform_module_grace_days', 'visit_readable', 'visit_writable',
-        'visitor_readable'],
-  'authenticated can execute the seventeen RLS helpers (is_site_responsible from unit 4, is_host from unit 5, eight from unit 6, two from unit 8), module_purge_deadline and platform_module_grace_days (unit 9), and no other function in private'
+        'visitor_autofill_match', 'visitor_for_visit', 'visitor_readable'],
+  'authenticated can execute the seventeen RLS helpers (is_site_responsible from unit 4, is_host from unit 5, eight from unit 6, two from unit 8), module_purge_deadline and platform_module_grace_days (unit 9), visitor_autofill_match and visitor_for_visit (unit 10), and no other function in private'
 );
 select ok(has_schema_privilege('authenticated', 'private', 'USAGE'), 'authenticated has USAGE on the schema private');
 select is(private.platform_support_session_max_hours(), 4, 'a support session lasts at most 4 hours');

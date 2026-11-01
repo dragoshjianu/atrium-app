@@ -126,10 +126,10 @@ values ('5eed0000-0000-0000-0000-00000000d0a2', '5eed0000-0000-0000-0000-0000000
 -- document.
 insert into public.visit_types (id, client_id, code, label, zone, requires_email, requires_company,
                                 requires_vehicle_plate, requires_identity_document) values
-  ('5eed0000-0000-0000-0000-000000001a01', '5eed0000-0000-0000-0000-00000000c00a', 'visitor', 'Visitor', 'office', false, true, false, false),
+  ('5eed0000-0000-0000-0000-000000001a01', '5eed0000-0000-0000-0000-00000000c00a', 'visitor', 'Visitor', 'office', false, false, false, false),
   ('5eed0000-0000-0000-0000-000000001a02', '5eed0000-0000-0000-0000-00000000c00a', 'interview', 'Interview candidate', 'office', true, false, false, false),
   ('5eed0000-0000-0000-0000-000000001a03', '5eed0000-0000-0000-0000-00000000c00a', 'delivery', 'Delivery', 'gate', false, true, true, true),
-  ('5eed0000-0000-0000-0000-000000001b01', '5eed0000-0000-0000-0000-00000000c00b', 'visitor', 'Visitor', 'office', false, true, false, false);
+  ('5eed0000-0000-0000-0000-000000001b01', '5eed0000-0000-0000-0000-00000000c00b', 'visitor', 'Visitor', 'office', false, false, false, false);
 
 insert into public.host_refusal_reasons (id, client_id, code, label) values
   ('5eed0000-0000-0000-0000-000000002a01', '5eed0000-0000-0000-0000-00000000c00a', 'not_expected', 'Not expected'),
@@ -278,5 +278,20 @@ select '5eed0000-0000-0000-0000-000000006b01', '5eed0000-0000-0000-0000-00000000
        '5eed0000-0000-0000-0000-000000005b01', d
   from private.site_today('5eed0000-0000-0000-0000-00000000d0b1') d;
 update public.visit_arrivals set status = 'awaiting_host' where id = '5eed0000-0000-0000-0000-000000006b01';
+
+-- Unit 10 visit_writes: admins A and B now require a company for the Visitor type; the participants above keep
+-- theirs without one (not retroactive). Host A1 schedules a demo for tomorrow through create_visit: Ana is found by
+-- her email and her company becomes the one given; Eva, without an email, is a new visitor. Its ids are random.
+select set_config('request.jwt.claims', '{"sub": "5eed0000-0000-0000-0000-00000000e011", "role": "authenticated"}', false);
+update public.visit_types set requires_company = true where id = '5eed0000-0000-0000-0000-000000001a01';
+select set_config('request.jwt.claims', '{"sub": "5eed0000-0000-0000-0000-00000000e041", "role": "authenticated"}', false);
+update public.visit_types set requires_company = true where id = '5eed0000-0000-0000-0000-000000001b01';
+select set_config('request.jwt.claims', '{"sub": "5eed0000-0000-0000-0000-00000000e022", "role": "authenticated"}', false);
+select public.create_visit('5eed0000-0000-0000-0000-00000000d0a1', '5eed0000-0000-0000-0000-000000001a01',
+                           '5eed0000-0000-0000-0000-00000000e022', 'Seed: product demo', d + 1, d + 1,
+                           '[{"email": " Ana.Example@example.test", "company_name": "Example Group"},
+                             {"first_name": "Eva", "last_name": "Sample", "company_name": "Sample Studio",
+                              "phone": "+00 000 000 005"}]', '09:30', '11:00')
+  from private.site_today('5eed0000-0000-0000-0000-00000000d0a1') d;
 
 select set_config('request.jwt.claims', '', false);

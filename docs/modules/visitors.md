@@ -1,7 +1,7 @@
 # Module: Visitors
 
 Status: draft
-Last updated: 2026-10-31
+Last updated: 2026-11-01
 
 ## Purpose
 
@@ -30,14 +30,14 @@ Visits
 - A visit is active while at least one participant is checked in; once none are, it is no longer active (owner decision 2026-09-28).
 - `client-admins` pre-register office-zone visits at any site of their client, with the host chosen from that site's hosts (decided 2026-10-03, BACKLOG.md, IDEA-016). The host is notified at creation, including by whom; invitations go out at once. A client-admin edits and cancels only the visits they created, under the same rules as the host; a change of host notifies the old and the new host. Approving or refusing an arrival stays with the host, and check-in and the other on-site operations stay with `reception`, `security` and `site-responsibles`. Gate visits stay walk-in only, for every group (changed 2026-10-24, Sprint 4, unit 6).
 - Office walk-ins (decided 2026-10-31, Sprint 6 planning, docs/app.md F4; BACKLOG.md, IDEA-036): a client may refuse office walk-ins at all its sites or at some of them, with the setting `office_walk_ins_allowed` (a client value with a site override). A walk-in is an office visit that `reception` creates with `start_date` today (site-local); scheduled visits stay possible for every creator. Gate visits are not affected.
-- Required fields (decided 2026-10-31, Sprint 6 step 6a, docs/app.md Y8; moved from Proposed): the `requires_*` flags of a visit type are enforced by the database, not only by the form; the identity document is checked at check-in.
+- Required fields (decided 2026-10-31, Sprint 6 step 6a, docs/app.md Y8; moved from Proposed): the `requires_*` flags of a visit type are enforced by the database, not only by the form; the identity document is checked at check-in. A flag switched on later is not retroactive, and an inactive visit type is refused for a new visit (added 2026-11-01, Sprint 6, unit 10, docs/app.md Z5 and Z6).
 
 Visitor data
 
 - Visitors are unique per client. Email is optional in the database and unique per client when filled.
 - `visitors` also holds preferred language, GDPR consent (version, date, `accepted_via`), `anonymized_at` and `last_activity_at` (decided 2026-10-01, replaces `delete_after`; see Retention and anonymization).
 - The visitor accepts the NDA and the GDPR notice before the visit or at walk-in. The GDPR notice is recorded as consent in `visitors`. The NDA acceptance is recorded in `visitor_compliance_records`.
-- A visitor who has been to site A has their data reused at site B: the host enters the email, and a server-side lookup on the exact email fills in only name, company, phone and language. On a match the stored names stay, the company becomes the one given and a missing phone or language is filled, never overwritten (changed 2026-10-31, Sprint 6 step 6a, docs/app.md Y6).
+- A visitor who has been to site A has their data reused at site B: the host enters the email, and a server-side lookup on the exact email fills in only name, company, phone and language. On a match the stored names stay, the company becomes the one given (an empty one leaves it; changed 2026-11-01, Sprint 6, unit 10, Z3) and a missing phone or language is filled, never overwritten (changed 2026-10-31, Sprint 6 step 6a, docs/app.md Y6).
 - Visitor data is visible through visits at the user's own site only. Only client-admins see the whole client.
 - Read scope of the site accounts (decided 2026-10-24, Sprint 4, unit 6): `site-responsibles` the visits of their site; hosts their own visits; `reception` the visits of its site whose dates touch today or tomorrow (site-local), gate visits included; `security` today's gate visits and anyone with an arrival today, never contact data. Visitors are read through these visits (docs/schema/visitors.md, `visits`).
 
