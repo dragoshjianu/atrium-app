@@ -39,6 +39,21 @@ export async function inviteLink(to: string, count = 1): Promise<string> {
   throw new Error(`no invitation email to ${to}`);
 }
 
+// The subject and the plain text of the newest email to an address, once there are at least `count` of them (Y12).
+export async function latestMail(to: string, count: number): Promise<{ subject: string; text: string }> {
+  const deadline = Date.now() + 15_000;
+  while (Date.now() < deadline) {
+    const messages = await search(to);
+    if (messages.length >= count) {
+      const response = await fetch(`${MAILPIT}/api/v1/message/${messages[0].ID}`);
+      const message = (await response.json()) as { Subject: string; Text: string };
+      return { subject: message.Subject, text: message.Text };
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error(`fewer than ${count} emails to ${to}`);
+}
+
 // The seed accounts sign in locally with the password in the header of supabase/seed.sql; it is read from
 // there, not copied into the specs.
 export function seedPassword(): string {

@@ -63,6 +63,8 @@ Rejected ideas stay listed so they are not proposed again.
 - [IDEA-038] Audit the autofill by exact email: record who looked up which visitor, since a host, a site-responsible or a client-admin who knows an email learns the names, company, phone and language of a visitor of the client (docs/app.md Y7). A STABLE function cannot write: it needs a volatile RPC and a decision on what the audit log keeps | module: visitors | source: 2026-10-31, session 62 | status: proposed
 - [IDEA-039] Correct the data of a visitor (names, email, phone, language) through a write path for client-admins: a match by email keeps the stored names and never overwrites a phone (docs/app.md Y6, Y11), so a typo stays until then | module: visitors | source: 2026-10-31, session 62 | status: proposed
 - [IDEA-040] Send an email of a visit again (the invitation, an update, a host notification) when it did not go out: in step 6a a failed send only shows an alert (docs/app.md Y12, Y13) | module: visitors | source: 2026-10-31, session 62 | status: proposed
+- [IDEA-041] The dry run of a push cannot be skipped: the dry-run block writes a marker after a successful dry run, and the push block refuses to run without it (session 63: unit 10 was pushed without its dry run, and the confirmation of the CLI was the only guard left) | module: general | source: 2026-11-01, session 63 | status: proposed
+- [IDEA-042] Edit the company and the vehicle plate of a participant of a visit: the column grant and the trigger of Y8 allow it, and a cancelled participant cannot be added again, so a wrong plate stays until then (docs/app.md X12, Y11) | module: visitors | source: 2026-11-01, session 64 | status: proposed
 
 ## Open questions
 

@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 
 // One labelled text input with its error, for the forms of the app (docs/app.md, G2, L3).
 export function TextField({
@@ -31,11 +32,12 @@ export function TextField({
   required = true,
   inputMode,
   description,
+  min,
 }: {
   name: string;
   id?: string;
   label: string;
-  type?: "text" | "email" | "password" | "time";
+  type?: "text" | "email" | "password" | "time" | "date";
   defaultValue?: string;
   error?: string;
   autoComplete?: string;
@@ -44,6 +46,7 @@ export function TextField({
   required?: boolean;
   inputMode?: "numeric";
   description?: string;
+  min?: string;
 }) {
   const fieldId = id ?? `field-${name}`;
   const describedBy = [description ? `${fieldId}-description` : null, error ? `${fieldId}-error` : null]
@@ -62,10 +65,43 @@ export function TextField({
         minLength={minLength}
         required={required}
         inputMode={inputMode}
+        min={min}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
       />
       {description && <FieldDescription id={`${fieldId}-description`}>{description}</FieldDescription>}
+      {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
+    </Field>
+  );
+}
+
+// One labelled multi-line text with its error, such as the purpose of a visit (docs/app.md, Y10).
+export function TextAreaField({
+  name,
+  label,
+  defaultValue,
+  error,
+  maxLength,
+}: {
+  name: string;
+  label: string;
+  defaultValue?: string;
+  error?: string;
+  maxLength?: number;
+}) {
+  const fieldId = `field-${name}`;
+  return (
+    <Field data-invalid={error ? true : undefined}>
+      <FieldLabel htmlFor={fieldId}>{label}</FieldLabel>
+      <Textarea
+        id={fieldId}
+        name={name}
+        defaultValue={defaultValue}
+        maxLength={maxLength}
+        required
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${fieldId}-error` : undefined}
+      />
       {error && <FieldError id={`${fieldId}-error`}>{error}</FieldError>}
     </Field>
   );
@@ -144,6 +180,8 @@ export function SelectField({
   placeholder,
   defaultValue,
   error,
+  description,
+  onValueChange,
 }: {
   name: string;
   label: string;
@@ -151,12 +189,19 @@ export function SelectField({
   placeholder?: string;
   defaultValue?: string;
   error?: string;
+  description?: string;
+  onValueChange?: (value: string | null) => void;
 }) {
   const id = `field-${name}`;
   return (
     <Field data-invalid={error ? true : undefined}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <Select name={name} items={items} defaultValue={defaultValue || null}>
+      <Select
+        name={name}
+        items={items}
+        defaultValue={defaultValue || null}
+        onValueChange={onValueChange ? (value) => onValueChange(typeof value === "string" ? value : null) : undefined}
+      >
         <SelectTrigger
           id={id}
           className="w-full"
@@ -173,6 +218,7 @@ export function SelectField({
           ))}
         </SelectContent>
       </Select>
+      {description && <FieldDescription>{description}</FieldDescription>}
       {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </Field>
   );

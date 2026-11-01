@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Actor } from "./actor";
-import { homeFor, isActive, isClientAdmin, isSiteResponsible, navFor } from "./nav";
+import { canScheduleVisits, homeFor, isActive, isClientAdmin, isSiteResponsible, navFor } from "./nav";
 
 const platformAdmin: Actor = { kind: "platform_admin", userId: "u1" };
 const clientAdmin: Actor = {
@@ -28,6 +28,7 @@ const reception: Actor = {
   sharedKind: "reception",
 };
 const unresolved: Actor = { kind: "unresolved", userId: "u4", reason: "no_rows" };
+const hse: Actor = { ...responsible, userId: "u8", site: { siteId: "s1", isResponsible: false, isHost: false, isHse: true } };
 
 describe("isClientAdmin", () => {
   it("is true only for an individual account with the flag", () => {
@@ -48,14 +49,26 @@ describe("isSiteResponsible", () => {
   });
 });
 
+describe("canScheduleVisits", () => {
+  it("is true for client-admins, site-responsibles and hosts (Y4)", () => {
+    for (const actor of [clientAdmin, adminAndResponsible, responsible, host]) {
+      expect(canScheduleVisits(actor)).toBe(true);
+    }
+    for (const actor of [platformAdmin, reception, unresolved, hse]) {
+      expect(canScheduleVisits(actor)).toBe(false);
+    }
+  });
+});
+
 describe("navFor", () => {
   it("gives a platform admin the clients of the platform", () => {
     expect(navFor(platformAdmin)).toEqual([{ href: "/platform/clients", label: "clients" }]);
   });
 
-  it("gives a client-admin the accounts, the sites, the two catalogs and the settings of the client", () => {
+  it("gives a client-admin the visits, the accounts, the sites, the two catalogs and the settings of the client", () => {
     for (const actor of [clientAdmin, adminAndResponsible]) {
       expect(navFor(actor)).toEqual([
+        { href: "/visits", label: "visits" },
         { href: "/client/accounts", label: "accounts" },
         { href: "/client/sites", label: "sites" },
         { href: "/client/visit-types", label: "visitTypes" },
@@ -65,15 +78,20 @@ describe("navFor", () => {
     }
   });
 
-  it("gives a site-responsible the accounts and the settings of his site", () => {
+  it("gives a site-responsible the visits, the accounts and the settings of his site", () => {
     expect(navFor(responsible)).toEqual([
+      { href: "/visits", label: "visits" },
       { href: "/site/accounts", label: "accounts" },
       { href: "/site/settings", label: "settings" },
     ]);
   });
 
+  it("gives a host the visits only (Y4)", () => {
+    expect(navFor(host)).toEqual([{ href: "/visits", label: "visits" }]);
+  });
+
   it("gives every other actor the home page", () => {
-    for (const actor of [host, reception, unresolved]) {
+    for (const actor of [reception, unresolved, hse]) {
       expect(navFor(actor)).toEqual([{ href: "/", label: "home" }]);
     }
   });
@@ -93,8 +111,12 @@ describe("homeFor", () => {
     expect(homeFor(responsible)).toBe("/site/accounts");
   });
 
+  it("sends a host who is neither site-responsible nor client-admin to the visits (Y4)", () => {
+    expect(homeFor(host)).toBe("/visits");
+  });
+
   it("keeps every other actor on the actor page", () => {
-    expect(homeFor(host)).toBeNull();
+    expect(homeFor(hse)).toBeNull();
     expect(homeFor(reception)).toBeNull();
     expect(homeFor(unresolved)).toBeNull();
   });

@@ -26,6 +26,18 @@ export const V = {
   waitMinutes: "validation.waitMinutes",
   retention: "validation.retention",
   retentionAboveClient: "validation.retentionAboveClient",
+  date: "validation.date",
+  dateOrder: "validation.dateOrder",
+  startPast: "validation.startPast",
+  visitTimesPair: "validation.visitTimesPair",
+  visitTimesOrder: "validation.visitTimesOrder",
+  sameParticipant: "validation.sameParticipant",
+  typeRequires: "validation.typeRequires",
+  participantTaken: "validation.participantTaken",
+  typeInactive: "validation.typeInactive",
+  typeParticipants: "validation.typeParticipants",
+  datesArrivals: "validation.datesArrivals",
+  hostNotOnSite: "validation.hostNotOnSite",
 } as const;
 
 export type ValidationKey = (typeof V)[keyof typeof V];

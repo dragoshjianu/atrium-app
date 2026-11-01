@@ -8,7 +8,9 @@ import {
   settingsErrorKey,
   sqlstateKey,
   switchErrorKey,
+  visitErrorKey,
 } from "./errors";
+import { V } from "./fields";
 
 describe("sqlstateKey", () => {
   it("maps the five SQLSTATEs of L3", () => {
@@ -59,5 +61,39 @@ describe("inviteErrorKey and passwordErrorKey", () => {
     expect(inviteErrorKey(undefined)).toBe(E.generic);
     expect(passwordErrorKey("weak_password")).toBe(E.passwordRejected);
     expect(passwordErrorKey("same_password")).toBe(E.generic);
+  });
+});
+
+describe("visitErrorKey", () => {
+  it("puts the same visitor twice on the email field (Y11)", () => {
+    expect(visitErrorKey("23505", "duplicate key")).toEqual({ field: "email", key: V.participantTaken, missing: [] });
+  });
+
+  it("reads the fields the visit type requires from the Y8 message", () => {
+    expect(visitErrorKey("23514", "the visit type requires: email, phone, company, vehicle_plate")).toEqual({
+      field: null,
+      key: E.typeRequires,
+      missing: ["email", "phone", "company", "vehicle_plate"],
+    });
+    expect(visitErrorKey("23514", "the visit type requires: company").missing).toEqual(["company"]);
+  });
+
+  it("puts the rules of the triggers on their fields or their dialogs", () => {
+    expect(visitErrorKey("23514", "a visit cannot start before today at its site")).toEqual({ field: "startDate", key: V.startPast, missing: [] });
+    expect(visitErrorKey("23514", "an inactive visit type cannot be used").field).toBe("visitTypeId");
+    expect(visitErrorKey("23514", "an expected participant lacks a field the new visit type requires").key).toBe(V.typeParticipants);
+    expect(visitErrorKey("23514", "the dates of a visit must keep every arrival within them").field).toBe("endDate");
+    expect(visitErrorKey("23514", "the host of a visit must be a host of its site").field).toBe("hostUserId");
+    expect(visitErrorKey("23514", "a visit with a participant checked in cannot be cancelled").key).toBe(E.visitCheckedIn);
+    expect(visitErrorKey("23514", "a participant with an arrival in progress cannot be cancelled").key).toBe(E.participantArriving);
+    expect(visitErrorKey("23514", "a cancelled visit cannot change").key).toBe(E.visitCancelled);
+    expect(visitErrorKey("23514", "a cancelled visit takes no participant").key).toBe(E.visitCancelled);
+  });
+
+  it("gives any other 23514 the generic rule of a visit, and the other codes their usual keys", () => {
+    expect(visitErrorKey("23514", "something else")).toEqual({ field: null, key: E.visitRule, missing: [] });
+    expect(visitErrorKey("42501", "denied").key).toBe(E.forbidden);
+    expect(visitErrorKey("22023", null).key).toBe(E.invalid);
+    expect(visitErrorKey(undefined, undefined).key).toBe(E.generic);
   });
 });

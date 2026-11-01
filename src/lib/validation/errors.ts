@@ -1,6 +1,8 @@
 // Database and auth errors as catalog keys under `errors` (docs/app.md, L3, L5, M1). Pure, so that
 // Vitest covers them. Anything not listed gets the generic message.
 
+import { V, type ValidationKey } from "./fields";
+
 export const E = {
   generic: "errors.generic",
   invariant: "errors.invariant",
@@ -13,6 +15,13 @@ export const E = {
   passwordRejected: "errors.passwordRejected",
   inUse: "errors.inUse",
   outOfRange: "errors.outOfRange",
+  visitRule: "errors.visitRule",
+  typeRequires: "errors.typeRequires",
+  visitCancelled: "errors.visitCancelled",
+  visitCheckedIn: "errors.visitCheckedIn",
+  participantArriving: "errors.participantArriving",
+  participantFinal: "errors.participantFinal",
+  participantsCount: "errors.participantsCount",
 } as const;
 
 export type ErrorKey = (typeof E)[keyof typeof E];
@@ -54,4 +63,41 @@ export function inviteErrorKey(code: string | null | undefined): ErrorKey {
 // A password GoTrue refuses (422 `weak_password`, B1b) gets its own message.
 export function passwordErrorKey(code: string | null | undefined): ErrorKey {
   return code === "weak_password" ? E.passwordRejected : E.generic;
+}
+
+// A visit write (create_visit, add_visit_participant and the updates of visits and visit_participants; docs/app.md,
+// X6): the error on a field of the form, or on the form, or in a dialog. The 23514 of the triggers of units 6 and 10
+// are matched by their exact text, which the pgTAP tests pin with throws_ok; the Y8 message lists the missing fields
+// in a fixed order (email, phone, company, vehicle_plate). Any other 23514 is the generic rule of a visit.
+export type VisitError = { field: string | null; key: ErrorKey | ValidationKey; missing: string[] };
+
+const REQUIRES = "the visit type requires: ";
+
+const VISIT_RULES: ReadonlyMap<string, { field: string | null; key: ErrorKey | ValidationKey }> = new Map([
+  ["a visit cannot start before today at its site", { field: "startDate", key: V.startPast }],
+  ["an inactive visit type cannot be used", { field: "visitTypeId", key: V.typeInactive }],
+  ["an expected participant lacks a field the new visit type requires", { field: "visitTypeId", key: V.typeParticipants }],
+  ["the dates of a visit must keep every arrival within them", { field: "endDate", key: V.datesArrivals }],
+  ["the host of a visit must be a host of its site", { field: "hostUserId", key: V.hostNotOnSite }],
+  ["a visit with a participant checked in cannot be cancelled", { field: null, key: E.visitCheckedIn }],
+  ["a participant with an arrival in progress cannot be cancelled", { field: null, key: E.participantArriving }],
+  ["only an expected participant of an active visit can change", { field: null, key: E.participantFinal }],
+  ["a cancelled visit cannot change", { field: null, key: E.visitCancelled }],
+  ["a cancelled visit takes no participant", { field: null, key: E.visitCancelled }],
+]);
+
+export function visitErrorKey(code: string | null | undefined, message: string | null | undefined): VisitError {
+  const text = message ?? "";
+  if (code === "23505") {
+    // Y11: the same visitor is already on the visit, also when cancelled.
+    return { field: "email", key: V.participantTaken, missing: [] };
+  }
+  if (code === "23514") {
+    if (text.startsWith(REQUIRES)) {
+      return { field: null, key: E.typeRequires, missing: text.slice(REQUIRES.length).split(", ") };
+    }
+    const rule = VISIT_RULES.get(text);
+    return rule === undefined ? { field: null, key: E.visitRule, missing: [] } : { ...rule, missing: [] };
+  }
+  return { field: null, key: sqlstateKey(code), missing: [] };
 }

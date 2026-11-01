@@ -41,7 +41,19 @@
     "workingHoursPair": "Set both the start and the end of the working hours, or neither.",
     "waitMinutes": "Enter a whole number of minutes from 5 to 120.",
     "retention": "Enter a whole number of months, at least 1.",
-    "retentionAboveClient": "A site can only shorten a retention: use a value no higher than the client value."
+    "retentionAboveClient": "A site can only shorten a retention: use a value no higher than the client value.",
+    "date": "Enter a date.",
+    "dateOrder": "The visit must end on or after its start date.",
+    "startPast": "The visit cannot start before today at its site.",
+    "visitTimesPair": "Set both times, or neither.",
+    "visitTimesOrder": "The end time must be after the start time.",
+    "sameParticipant": "This email is already in the form.",
+    "typeRequires": "The visit type requires this field.",
+    "participantTaken": "This person is already on this visit. A cancelled participant cannot be added again.",
+    "typeInactive": "This visit type is no longer active. Choose another one.",
+    "typeParticipants": "Some participants lack a field this visit type requires.",
+    "datesArrivals": "The dates must keep every arrival of the visit within them.",
+    "hostNotOnSite": "This account is not a host of the site."
   },
   "errors": {
     "generic": "Something went wrong. Try again.",
@@ -54,7 +66,14 @@
     "cannotInvite": "This email address cannot be invited. Check it, or use another address.",
     "passwordRejected": "This password cannot be used. Use at least 12 characters.",
     "inUse": "This entry is in use and cannot be deleted. Deactivate it instead.",
-    "outOfRange": "A value is outside its allowed range, or above the client value."
+    "outOfRange": "A value is outside its allowed range, or above the client value.",
+    "visitRule": "This change breaks a rule of the visit.",
+    "typeRequires": "The visit type requires: {fields}.",
+    "visitCancelled": "This visit is cancelled and cannot change.",
+    "visitCheckedIn": "A participant is checked in, so the visit cannot be cancelled.",
+    "participantArriving": "This participant is arriving or on site, so the participation cannot be cancelled.",
+    "participantFinal": "Only an expected participant of an active visit can change.",
+    "participantsCount": "Add 1 to 20 participants."
   },
   "common": {
     "cancel": "Cancel",
@@ -72,6 +91,7 @@
     },
     "nav": {
       "label": "Navigation",
+      "visits": "Visits",
       "clients": "Clients",
       "accounts": "Accounts",
       "sites": "Sites",
@@ -443,5 +463,162 @@
     "code": "Error code",
     "rows": "Rows",
     "none": "none"
+  },
+  "visits": {
+    "title": "Visits",
+    "new": "New visit",
+    "emptyTitle": "No visits yet",
+    "emptyText": "The visits you can see show here: those you schedule, and those where you are the host.",
+    "dates": "Dates",
+    "times": "Times",
+    "site": "Site",
+    "host": "Host",
+    "type": "Visit type",
+    "participants": "Participants",
+    "status": "Status",
+    "cancelled": "Cancelled",
+    "gate": "Gate",
+    "noTimes": "No set times",
+    "dateRange": "{start} to {end}",
+    "timeRange": "{start} to {end}",
+    "participantCount": "{count, plural, one {# participant} other {# participants}}",
+    "done": {
+      "created": "The visit is created.",
+      "updated": "The visit is saved.",
+      "cancelled": "The visit is cancelled.",
+      "participantAdded": "The participant is added.",
+      "participantCancelled": "The participation is cancelled."
+    },
+    "mailFailed": "{count, plural, one {An email did not go out.} other {# emails did not go out.}} The change is saved, and the email is not sent again.",
+    "newVisit": {
+      "title": "New visit",
+      "chooseSite": "Choose the site of the visit.",
+      "noSites": "The client has no site yet.",
+      "intro": "The visitors with an email get an invitation, without a link. The host gets an email when you are not the host.",
+      "noHosts": "This site has no host yet. A host must be assigned before a visit can be scheduled.",
+      "noTypes": "The client has no active office visit type yet.",
+      "submit": "Create the visit"
+    },
+    "form": {
+      "host": "Host",
+      "hostPlaceholder": "Choose the host",
+      "type": "Visit type",
+      "typePlaceholder": "Choose the visit type",
+      "requires": "This visit type requires: {fields}.",
+      "purpose": "Purpose",
+      "startDate": "Start date",
+      "endDate": "End date",
+      "startTime": "Start time",
+      "endTime": "End time",
+      "timesText": "Optional: both or neither, in the time of the site.",
+      "participants": "Participants",
+      "participant": "Participant {number}",
+      "addParticipant": "Add a participant",
+      "removeParticipant": "Remove participant {number}",
+      "email": "Email",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "company": "Company",
+      "phone": "Phone",
+      "plate": "Vehicle plate",
+      "known": "Known visitor: the name and the phone come from the visitor record.",
+      "save": "Save the visit"
+    },
+    "requirements": {
+      "email": "email",
+      "phone": "phone",
+      "company": "company",
+      "vehicle_plate": "vehicle plate"
+    },
+    "visit": {
+      "purpose": "Purpose",
+      "createdBy": "Created by",
+      "cancelledBy": "Cancelled by {name} on {date}",
+      "editTitle": "Edit the visit",
+      "editText": "The visitors with an email are told when the dates, the times or the host change, and the hosts when someone else changes them.",
+      "readOnly": "You can see this visit, but only its editors can change it.",
+      "gateReadOnly": "A gate visit is handled at the gate, in a later step.",
+      "hostFixed": "You are the host of this visit; a site-responsible or the client-admin who created it can change the host.",
+      "participantsTitle": "Participants",
+      "name": "Name",
+      "email": "Email",
+      "company": "Company",
+      "plate": "Vehicle plate",
+      "status": "Status",
+      "statuses": {
+        "expected": "Expected",
+        "checked_out": "Checked out",
+        "refused": "Refused",
+        "cancelled": "Cancelled",
+        "no_show": "No show"
+      },
+      "anonymized": "Anonymized",
+      "addParticipant": "Add a participant",
+      "cancelOpen": "Cancel the visit",
+      "cancelTitle": "Cancel this visit?",
+      "cancelText": "This is final. The expected participants are cancelled, and the visitors with an email and the host are told.",
+      "cancelConfirm": "Cancel the visit",
+      "cancelKeep": "Keep the visit",
+      "participantCancelOpen": "Cancel participation",
+      "participantCancelTitle": "Cancel the participation of {name}?",
+      "participantCancelText": "This is final: {name} cannot be added to this visit again. A visitor with an email is told.",
+      "participantCancelConfirm": "Cancel participation",
+      "participantCancelKeep": "Keep"
+    },
+    "newParticipant": {
+      "title": "Add a participant",
+      "intro": "A visitor with an email gets the invitation. A cancelled participant cannot be added to the same visit again.",
+      "submit": "Add the participant"
+    }
+  },
+  "mail": {
+    "visitor": {
+      "hello": "Hello {name},",
+      "invitation": {
+        "subject": "Your visit to {site} ({client})",
+        "intro": "You are expected at {site} of {client}."
+      },
+      "update": {
+        "subject": "Your visit to {site} has changed",
+        "intro": "Your visit to {site} of {client} has changed. These are its details now."
+      },
+      "cancelled": {
+        "subject": "Your visit to {site} is cancelled",
+        "intro": "Your visit to {site} of {client} is cancelled."
+      },
+      "privacy": "At reception you will be asked to accept the privacy notice of {client}."
+    },
+    "host": {
+      "created": {
+        "subject": "{actor} created a visit for you at {site}",
+        "intro": "{actor} created a visit at {site} with you as its host."
+      },
+      "assigned": {
+        "subject": "{actor} made you the host of a visit at {site}",
+        "intro": "{actor} made you the host of a visit at {site}."
+      },
+      "removed": {
+        "subject": "You are no longer the host of a visit at {site}",
+        "intro": "{actor} made someone else the host of this visit at {site}."
+      },
+      "updated": {
+        "subject": "{actor} changed your visit at {site}",
+        "intro": "{actor} changed the dates or the times of your visit at {site}."
+      },
+      "cancelled": {
+        "subject": "{actor} cancelled your visit at {site}",
+        "intro": "{actor} cancelled your visit at {site}."
+      }
+    },
+    "hostField": "Host: {value}",
+    "address": "Address: {value}",
+    "dates": "Dates: {value}",
+    "times": "Times: {value}",
+    "type": "Visit type: {value}",
+    "participants": "Participants: {count}",
+    "noTimes": "No set times",
+    "dateRange": "{start} to {end}",
+    "timeRange": "{start} to {end} (site time)",
+    "footer": "This message was sent by ATRIUM. Do not reply to it."
   }
 }

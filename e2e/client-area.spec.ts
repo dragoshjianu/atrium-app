@@ -49,7 +49,7 @@ test("the client-admin lands on the accounts list of the client", async ({ brows
   await expect(page).toHaveURL(/\/client\/accounts$/);
   await expect(page.getByRole("heading", { level: 1, name: "Accounts" })).toBeVisible();
   await expect(page.getByTestId("shell-context")).toHaveText(`Client: ${CLIENT}`);
-  await expect(page.locator("a[data-sidebar=menu-button]")).toHaveText(["Accounts", "Sites", "Visit types", "Refusal reasons", "Settings"]);
+  await expect(page.locator("a[data-sidebar=menu-button]")).toHaveText(["Visits", "Accounts", "Sites", "Visit types", "Refusal reasons", "Settings"]);
   const me = row(page, "E2E client admin");
   await expect(me).toContainText(address("ca"));
   await expect(me).toContainText("No site");
@@ -155,10 +155,10 @@ test("the client-admin invites a host to a site", async ({ page }) => {
   await expect(host).toContainText("Host");
 });
 
-test("the host and the reception account keep the actor page, without the client area", async ({ browser }) => {
+test("the host lands on the visits (Y4) and the reception account keeps the actor page, without the client area", async ({ browser }) => {
   const host = await acceptInvitation(browser, address("host"), PASSWORD);
-  await expect(host).toHaveURL(/\/$/);
-  await expect(host.getByText("Individual account", { exact: true })).toBeVisible();
+  await expect(host).toHaveURL(/\/visits$/);
+  await expect(host.locator("a[data-sidebar=menu-button]")).toHaveText(["Visits"]);
   expect((await host.goto("/client/accounts"))?.status()).toBe(404);
   await host.context().close();
 
