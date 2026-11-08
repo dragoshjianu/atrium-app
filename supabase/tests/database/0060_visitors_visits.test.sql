@@ -99,8 +99,11 @@ insert into public.visit_types (id, client_id, code, label, zone) values
 insert into public.host_refusal_reasons (id, client_id, code, label, is_active) values
   (pg_temp.id('2a01'), pg_temp.id('c001'), 'busy', 'Busy', true),
   (pg_temp.id('2a02'), pg_temp.id('c001'), 'old', 'Old', false);
-insert into public.visitors (id, client_id, first_name, last_name, last_activity_at)
-select pg_temp.id('aa0' || n), pg_temp.id('c001'), 'First ' || n, 'Last ' || n, '2020-01-01' from generate_series(1, 7) n;
+insert into public.visitor_privacy_notices (client_id, body, created_by) values (pg_temp.id('c001'), 'Notice 60', pg_temp.id('e006'));
+insert into public.visitors (id, client_id, first_name, last_name, last_activity_at, gdpr_consent_version,
+                             gdpr_consent_at, gdpr_accepted_via)
+select pg_temp.id('aa0' || n), pg_temp.id('c001'), 'First ' || n, 'Last ' || n, '2020-01-01', 1, now(), 'agent'
+  from generate_series(1, 7) n;
 insert into public.visitor_contacts (visitor_id, client_id, email) values
   (pg_temp.id('aa01'), pg_temp.id('c001'), 'v1@test.invalid'), (pg_temp.id('aa04'), pg_temp.id('c001'), 'v4@test.invalid');
 

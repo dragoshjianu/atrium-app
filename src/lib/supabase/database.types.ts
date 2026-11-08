@@ -479,6 +479,32 @@ isOneToOne: false
       referencedColumns: ["id","client_id"]
     }
                   ]
+                },"visitor_privacy_notices": {
+                  Row: {
+                    "body": string,"client_id": string,"created_at": string,"created_by": string,"id": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"client_id": string,"created_at"?: string,"created_by": string,"id"?: string,"version": number
+                  }
+                  Update: {
+                    "body"?: string,"client_id"?: string,"created_at"?: string,"created_by"?: string,"id"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visitor_privacy_notices_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visitor_privacy_notices_created_by_client_id_fkey"
+      columns: ["created_by","client_id"]
+isOneToOne: false
+      referencedRelation: "users"
+      referencedColumns: ["id","client_id"]
+    }
+                  ]
                 },"visitor_site_settings": {
                   Row: {
                     "auto_checkout_time": string | null,"client_id": string,"created_at": string,"host_wait_minutes": number | null,"number_retention_months": number | null,"retention_months": number | null,"site_id": string,"working_hours_end": string | null,"working_hours_start": string | null
@@ -501,14 +527,14 @@ isOneToOne: false
                   ]
                 },"visitors": {
                   Row: {
-                    "anonymized_at": string | null,"client_id": string,"company_name": string | null,"created_at": string,"first_name": string | null,"gdpr_accepted_via": string | null,"gdpr_consent_at": string | null,"gdpr_consent_version": string | null,"id": string,"last_activity_at": string,"last_name": string | null,"preferred_language": string | null,"updated_at": string
+                    "anonymized_at": string | null,"client_id": string,"company_name": string | null,"created_at": string,"first_name": string | null,"gdpr_accepted_via": string | null,"gdpr_consent_at": string | null,"gdpr_consent_version": number | null,"id": string,"last_activity_at": string,"last_name": string | null,"preferred_language": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "anonymized_at"?: string | null,"client_id": string,"company_name"?: string | null,"created_at"?: string,"first_name"?: string | null,"gdpr_accepted_via"?: string | null,"gdpr_consent_at"?: string | null,"gdpr_consent_version"?: string | null,"id"?: string,"last_activity_at"?: string,"last_name"?: string | null,"preferred_language"?: string | null,"updated_at"?: string
+                    "anonymized_at"?: string | null,"client_id": string,"company_name"?: string | null,"created_at"?: string,"first_name"?: string | null,"gdpr_accepted_via"?: string | null,"gdpr_consent_at"?: string | null,"gdpr_consent_version"?: number | null,"id"?: string,"last_activity_at"?: string,"last_name"?: string | null,"preferred_language"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "anonymized_at"?: string | null,"client_id"?: string,"company_name"?: string | null,"created_at"?: string,"first_name"?: string | null,"gdpr_accepted_via"?: string | null,"gdpr_consent_at"?: string | null,"gdpr_consent_version"?: string | null,"id"?: string,"last_activity_at"?: string,"last_name"?: string | null,"preferred_language"?: string | null,"updated_at"?: string
+                    "anonymized_at"?: string | null,"client_id"?: string,"company_name"?: string | null,"created_at"?: string,"first_name"?: string | null,"gdpr_accepted_via"?: string | null,"gdpr_consent_at"?: string | null,"gdpr_consent_version"?: number | null,"id"?: string,"last_activity_at"?: string,"last_name"?: string | null,"preferred_language"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -517,6 +543,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "clients"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visitors_gdpr_notice_fkey"
+      columns: ["client_id","gdpr_consent_version"]
+isOneToOne: false
+      referencedRelation: "visitor_privacy_notices"
+      referencedColumns: ["client_id","version"]
     }
                   ]
                 },"visits": {
@@ -575,7 +607,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "account_emails":
+            "accept_privacy_notice":
+{ Args: { "p_participant_id": string,"p_version": number }; Returns: undefined
+                           },
+"account_emails":
 { Args: { "p_user_ids": (string)[] }; Returns: {
               "email": string,"invitation_pending": boolean,"user_id": string
             }[]
@@ -599,6 +634,11 @@ isOneToOne: false
                            },
 "create_visit":
 { Args: { "p_expected_end_date": string,"p_expected_end_time"?: string,"p_expected_start_time"?: string,"p_host_user_id": string,"p_participants": Json,"p_purpose": string,"p_site_id": string,"p_start_date": string,"p_visit_type_id": string }; Returns: string
+                           },
+"notify_host":
+{ Args: { "p_participant_ids": (string)[] }; Returns: {
+              "arrival_id": string,"participant_id": string,"wait_expires_at": string
+            }[]
                            },
 "set_client_feature_active":
 { Args: { "p_client_id": string,"p_feature_code": string,"p_is_active": boolean }; Returns: undefined

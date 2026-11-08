@@ -169,9 +169,10 @@ insert into public.visit_types (id, client_id, code, label, zone, requires_email
 insert into public.host_refusal_reasons (id, client_id, code, label) values
   (pg_temp.id('2a01'), pg_temp.id('c00a'), 'not_expected', 'Not expected'),
   (pg_temp.id('2b01'), pg_temp.id('c00b'), 'not_expected', 'Not expected');
+insert into public.visitor_privacy_notices (client_id, body, created_by) values (pg_temp.id('c00a'), 'Notice 50', pg_temp.id('e011'));
 insert into public.visitors (id, client_id, first_name, last_name, company_name, preferred_language,
                              gdpr_consent_version, gdpr_consent_at, gdpr_accepted_via) values
-  (pg_temp.id('aa01'), pg_temp.id('c00a'), 'Test', 'Person One', 'Example Ltd', 'en', 'v1', now(), 'visitor'),
+  (pg_temp.id('aa01'), pg_temp.id('c00a'), 'Test', 'Person One', 'Example Ltd', 'en', 1, now(), 'visitor'),
   (pg_temp.id('aa02'), pg_temp.id('c00a'), 'Test', 'Person Two', 'Example Ltd', null, null, null, null),
   (pg_temp.id('aa03'), pg_temp.id('c00a'), 'Test', 'Person Three', null, null, null, null, null),
   (pg_temp.id('ab01'), pg_temp.id('c00b'), 'Test', 'Person Four', null, null, null, null, null);
@@ -201,12 +202,12 @@ select throws_ok(
 );
 select throws_ok(
   $$ insert into public.visitors (client_id, first_name, last_name, gdpr_consent_version)
-     values (pg_temp.id('c00a'), 'Test', 'Partial', 'v1') $$,
+     values (pg_temp.id('c00a'), 'Test', 'Partial', 1) $$,
   '23514', null, 'GDPR consent is recorded whole or not at all'
 );
 select throws_ok(
   $$ insert into public.visitors (client_id, first_name, last_name, gdpr_consent_version, gdpr_consent_at, gdpr_accepted_via)
-     values (pg_temp.id('c00a'), 'Test', 'Kiosk', 'v1', now(), 'kiosk') $$,
+     values (pg_temp.id('c00a'), 'Test', 'Kiosk', 1, now(), 'kiosk') $$,
   '23514', null, 'gdpr_accepted_via is visitor or agent'
 );
 select throws_ok(

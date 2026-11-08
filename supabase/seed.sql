@@ -136,11 +136,17 @@ insert into public.host_refusal_reasons (id, client_id, code, label) values
   ('5eed0000-0000-0000-0000-000000002a02', '5eed0000-0000-0000-0000-00000000c00a', 'wrong_day', 'Wrong day'),
   ('5eed0000-0000-0000-0000-000000002b01', '5eed0000-0000-0000-0000-00000000c00b', 'not_expected', 'Not expected');
 
+-- Unit 11 arrival_writes: the privacy notice of each client, version 1 (fictional text), before the visitors who
+-- accepted it (J2: gdpr_consent_version is a version of the notice of the visitor's client).
+insert into public.visitor_privacy_notices (client_id, body, created_by) values
+  ('5eed0000-0000-0000-0000-00000000c00a', 'Seed: the privacy notice of Client A, version 1 (fictional text).', '5eed0000-0000-0000-0000-00000000e011'),
+  ('5eed0000-0000-0000-0000-00000000c00b', 'Seed: the privacy notice of Client B, version 1 (fictional text).', '5eed0000-0000-0000-0000-00000000e041');
+
 insert into public.visitors (id, client_id, first_name, last_name, company_name, preferred_language,
                              gdpr_consent_version, gdpr_consent_at, gdpr_accepted_via) values
-  ('5eed0000-0000-0000-0000-00000000aa01', '5eed0000-0000-0000-0000-00000000c00a', 'Ana', 'Example', 'Example Ltd', 'en', 'v1', now(), 'visitor'),
-  ('5eed0000-0000-0000-0000-00000000aa02', '5eed0000-0000-0000-0000-00000000c00a', 'Bogdan', 'Sample', 'Sample Transport', 'ro', 'v1', now(), 'agent'),
-  ('5eed0000-0000-0000-0000-00000000ab01', '5eed0000-0000-0000-0000-00000000c00b', 'Carla', 'Example', null, null, null, null, null);
+  ('5eed0000-0000-0000-0000-00000000aa01', '5eed0000-0000-0000-0000-00000000c00a', 'Ana', 'Example', 'Example Ltd', 'en', 1, now(), 'visitor'),
+  ('5eed0000-0000-0000-0000-00000000aa02', '5eed0000-0000-0000-0000-00000000c00a', 'Bogdan', 'Sample', 'Sample Transport', 'ro', 1, now(), 'agent'),
+  ('5eed0000-0000-0000-0000-00000000ab01', '5eed0000-0000-0000-0000-00000000c00b', 'Carla', 'Example', null, null, 1, now(), 'agent');
 insert into public.visitors (id, client_id, anonymized_at)
 values ('5eed0000-0000-0000-0000-00000000aa03', '5eed0000-0000-0000-0000-00000000c00a', now());
 
@@ -162,7 +168,7 @@ insert into public.visitor_identity_documents (id, client_id, visitor_id, type, 
 -- time to pass and are left to the tests.
 insert into public.visitors (id, client_id, first_name, last_name, preferred_language,
                              gdpr_consent_version, gdpr_consent_at, gdpr_accepted_via) values
-  ('5eed0000-0000-0000-0000-00000000aa04', '5eed0000-0000-0000-0000-00000000c00a', 'Dana', 'Sample', 'fr', 'v1', now(), 'visitor');
+  ('5eed0000-0000-0000-0000-00000000aa04', '5eed0000-0000-0000-0000-00000000c00a', 'Dana', 'Sample', 'fr', 1, now(), 'visitor');
 insert into public.visitor_contacts (visitor_id, client_id, email, phone) values
   ('5eed0000-0000-0000-0000-00000000aa04', '5eed0000-0000-0000-0000-00000000c00a', 'dana.sample@example.test', null);
 

@@ -36,7 +36,7 @@ Visitor data
 
 - Visitors are unique per client. Email is optional in the database and unique per client when filled.
 - `visitors` also holds preferred language, GDPR consent (version, date, `accepted_via`), `anonymized_at` and `last_activity_at` (decided 2026-10-01, replaces `delete_after`; see Retention and anonymization).
-- The visitor accepts the NDA and the GDPR notice before the visit or at walk-in. The GDPR notice is recorded as consent in `visitors`. The NDA acceptance is recorded in `visitor_compliance_records`.
+- The visitor accepts the NDA and the GDPR notice before the visit or at walk-in. The GDPR notice is recorded as consent in `visitors`. In step 6b `reception` records it after the visitor reads the current version on its screen, and a new version is accepted again at the next arrival (added 2026-11-01, Sprint 6, unit 11, docs/app.md J3, J6). The NDA acceptance is recorded in `visitor_compliance_records`.
 - A visitor who has been to site A has their data reused at site B: the host enters the email, and a server-side lookup on the exact email fills in only name, company, phone and language. On a match the stored names stay, the company becomes the one given (an empty one leaves it; changed 2026-11-01, Sprint 6, unit 10, Z3) and a missing phone or language is filled, never overwritten (changed 2026-10-31, Sprint 6 step 6a, docs/app.md Y6).
 - Visitor data is visible through visits at the user's own site only. Only client-admins see the whole client.
 - Read scope of the site accounts (decided 2026-10-24, Sprint 4, unit 6): `site-responsibles` the visits of their site; hosts their own visits; `reception` the visits of its site whose dates touch today or tomorrow (site-local), gate visits included; `security` today's gate visits and anyone with an arrival today, never contact data. Visitors are read through these visits (docs/schema/visitors.md, `visits`).
@@ -76,7 +76,7 @@ Gate and reception
 
 Check-in order
 
-- Gates run in this order at check-in: blacklist check (Security Management, if active), then the GDPR notice (Visitors, always active: the current version of the client's notice, accepted in one step with the NDA; changed 2026-10-31, Sprint 6 planning, docs/app.md F5), then NDA acceptance (Compliance, if active), then Host approval (Visitors, always active - see below), then HSE induction/certification validity check (HSE, if active), then check-in. Each optional module's gate runs only if that module is active (decided 2026-09-28).
+- Gates run in this order at check-in: blacklist check (Security Management, if active), then the GDPR notice (Visitors, always active: the current version of the client's notice, accepted in one step with the NDA; changed 2026-10-31, Sprint 6 planning, docs/app.md F5), then NDA acceptance (Compliance, if active), then Host approval (Visitors, always active - see below), then HSE induction/certification validity check (HSE, if active), then check-in. Each optional module's gate runs only if that module is active (decided 2026-09-28). The database refuses an arrival sent to the host without the acceptance of the current notice (added 2026-11-01, Sprint 6, unit 11, docs/app.md J5).
 
 Host approval
 
@@ -100,7 +100,7 @@ Known limits and later add-ons (paid, pricing undefined)
 
 Tables
 
-- Visitors owns ten tables (decided 2026-09-30, replaces five; `visitor_contacts` added 2026-10-24, Sprint 3, unit 5): `visitors`, `visitor_contacts`, `visitor_identity_documents`, `visits`, `visit_participants`, `visit_arrivals`, `visit_types`, `host_refusal_reasons`, `participant_refusals`, `participant_access_tokens`. Columns, constraints and the state model: docs/schema/visitors.md. Two settings tables were added 2026-10-03: `visitor_client_settings` and `visitor_site_settings` (docs/schema/visitors.md).
+- Visitors owns ten tables (decided 2026-09-30, replaces five; `visitor_contacts` added 2026-10-24, Sprint 3, unit 5): `visitors`, `visitor_contacts`, `visitor_identity_documents`, `visits`, `visit_participants`, `visit_arrivals`, `visit_types`, `host_refusal_reasons`, `participant_refusals`, `participant_access_tokens`. Columns, constraints and the state model: docs/schema/visitors.md. Two settings tables were added 2026-10-03: `visitor_client_settings` and `visitor_site_settings` (docs/schema/visitors.md). `visitor_privacy_notices`, the privacy notice of the client by version, was added 2026-11-01 (Sprint 6, unit 11, docs/app.md J1).
 - Moved from Proposed on 2026-09-30: access by link with a time-limited token, `badge_code`, the per-site override of the waiting period, and the expiry of a single arrival when the waiting period ends (see docs/schema/visitors.md).
 - The permission matrix in "Groups and permissions" is approved.
 
@@ -155,6 +155,7 @@ Visitor (no account): at reception, enters their own document on the tablet, acc
 | `host_refusal_reasons` | Per-client catalog of refusal reasons | client |
 | `participant_refusals` | The host's refusal of a participant, with its reason; hidden from `reception` and `security` | participant, reason |
 | `participant_access_tokens` | Hashed link tokens for pre-registration and check-out by email | participant |
+| `visitor_privacy_notices` | The privacy notice of the client, one row per version, never changed | client |
 
 Owned by other modules: `visitor_compliance_records` (Compliance), `visitor_hse_records` (HSE), the blacklist (Security Management).
 
@@ -167,6 +168,7 @@ Visitors depends on no other module and can run without any of them. Compliance,
 Built in Sprint 6 in steps, each with its own class 2 list (docs/app.md, F1): 6a scheduled visits, 6b the arrival at reception with host approval, 6c the office walk-in, 6d the gate walk-in; later the link (6e), the tablet (6f) and the jobs (unit 7). Each step records its flow here.
 
 - 6a, scheduled visits (decided 2026-10-31, docs/app.md Y4 to Y12): a host, a site-responsible or a client-admin creates an office visit at `/visits/new` with one to 20 participants, each found or created by exact email (the autofill fills the form); the visitors with an email get the invitation, and the host is told when someone else acts on his visit. Editors change the dates, times, type (within its zone), purpose and, except a host, the host; they add or cancel participants and cancel the visit.
+- 6b, the arrival at reception (decided 2026-11-01, docs/app.md J1 to J14): `reception` (or a site-responsible) shows the privacy notice of the client and records the acceptance of the visitor, then sends the arrived participants of a visit to the host in one step; the host approves, or refuses with a reason, at `/approvals`, from the link of his email; `reception` renews or ends a wait that ran out, and checks visitors in and out. Unit 11 holds the database side; the interface is the second commit of the step.
 
 ## Links
 
