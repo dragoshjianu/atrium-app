@@ -71,7 +71,7 @@ Migrations
 
 Remote project `atrium-dev`
 - The owner runs `supabase login` and `supabase link` in his own terminal. No access token or database password passes through Claude Code.
-- `supabase db push` runs only when the task says so, after a passing local `supabase db reset` and `supabase test db`, the migration committed and pushed to Git, and an owner-approved `supabase db push --dry-run`. Then `supabase migration list`, then a read-only query that confirms no table in `public` has RLS disabled.
+- `supabase db push` runs only when the task says so, after a passing local `supabase db reset` and `supabase test db`, the migration committed and pushed to Git, and an owner-approved `supabase db push --dry-run`. Then `supabase migration list`, then a read-only query that confirms no table in `public` has RLS disabled. Before the dry run the owner checks in the dashboard that `atrium-dev` is active, not paused (rule of 2026-11-09, session 65; BACKLOG.md, Technical notes).
 - `supabase db reset` is local only, never with `--linked` or `--db-url`. Never `--include-seed`.
 
 Tests

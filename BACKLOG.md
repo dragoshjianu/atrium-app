@@ -1,6 +1,6 @@
 # ATRIUM: Backlog
 
-Last updated: 2026-10-31
+Last updated: 2026-11-09
 
 How to read this file:
 - Decided items are approved by the owner. Proposed items are recommendations awaiting the owner's decision. Open items are unanswered questions.
@@ -15,7 +15,8 @@ In intended order of execution.
 2. Add `CLAUDE.md` to the repo, run `supabase init` and link the local project to `atrium-dev`, before the first migration. `CLAUDE.md` done 2026-10-12 (SPRINTS.md, Sprint 3 task 2); `supabase init` and the link done 2026-10-12 (SPRINTS.md, Sprint 3 task 3).
 3. Write the custom skills `supabase-schema-review` and group-based RLS, after open questions 3 to 5 are answered and the first migrations are tested.
 4. Scaffold the Next.js app after the schema is approved. Scheduled 2026-10-24: SPRINTS.md, Sprint 4 task 2. Scaffold committed 2026-10-25 (session 44); C2 and the `atrium-dev` auth settings (B1b) done the same day (session 45); task 2 closed.
-5. Rotate all API keys at the end of the project (owner's rule: no immediate rotation after an accidental exposure).
+5. Parked 2026-11-01 (session 65, owner decision, option B: "merg pe recomandarea ta"; was SPRINTS.md, Sprint 6 task 1): step 5, the auth settings of `atrium-dev` (`otp_expiry` 86400, the invite template with the `token_hash`, the custom SMTP of Resend) and a smoke test of the cascade there (docs/app.md E15). It returns to a sprint when the owner says the sending domain is verified in Resend, or before the first test on `atrium-dev` with anyone other than the owner, the first deployed environment (Vercel or staging) or the first client, whichever comes first (docs/app.md, open question 4).
+6. Rotate all API keys at the end of the project (owner's rule: no immediate rotation after an accidental exposure).
 
 ## TODO / Ideas (not decided)
 
@@ -65,6 +66,7 @@ Rejected ideas stay listed so they are not proposed again.
 - [IDEA-040] Send an email of a visit again (the invitation, an update, a host notification) when it did not go out: in step 6a a failed send only shows an alert (docs/app.md Y12, Y13) | module: visitors | source: 2026-10-31, session 62 | status: proposed
 - [IDEA-041] The dry run of a push cannot be skipped: the dry-run block writes a marker after a successful dry run, and the push block refuses to run without it (session 63: unit 10 was pushed without its dry run, and the confirmation of the CLI was the only guard left) | module: general | source: 2026-11-01, session 63 | status: proposed
 - [IDEA-042] Edit the company and the vehicle plate of a participant of a visit: the column grant and the trigger of Y8 allow it, and a cancelled participant cannot be added again, so a wrong plate stays until then (docs/app.md X12, Y11) | module: visitors | source: 2026-11-01, session 64 | status: proposed
+- [IDEA-043] Dev mail redirect: one inbox for every ATRIUM email in development, the subject prefixed `[TEST <kind>]` | module: general | source: 2026-11-09, session 65 (owner) | status: rejected 2026-11-09 (owner): locally Mailpit (http://127.0.0.1:54324, docs/app.md E5) already shows every email with its real recipient, and on a deployed environment it is no workaround for the sending domain: the emails of Supabase Auth cannot be redirected, and Resend without a verified domain sends only to the address of its own account
 
 ## Open questions
 
@@ -95,6 +97,7 @@ Tags: Fact = verified from documentation or a test. Proposed = recommendation, n
 - Fact: in the schema `storage` the default privileges of `postgres` give `anon`, `authenticated` and `service_role` every privilege on new tables, sequences and functions, on `atrium-dev` and on the local stack (read 2026-10-15, session 29, with the same `pg_default_acl` query). An object that a migration creates in `storage` is therefore open to the API roles until its own revoke, and the seventh invariant checks only `public`. To consider in the NDA/induction storage decision (SPRINTS.md, Planned sprints).
 - Fact: only publishable and secret API keys are in use. The legacy `anon` and `service_role` keys were disabled on 2026-09-20 (the documentation says this is reversible). Connection test after disabling: real key HTTP 200, fake key HTTP 401.
 - Fact: the Free plan pauses inactive projects after one week, allows 2 active projects and offers no downloadable backups.
+- Fact (2026-11-09, session 65): `atrium-dev` was paused after about a week without activity. The session pooler then answered `FATAL: (ENOTFOUND) tenant/user postgres.hgjotebwbnjimaeclkme not found (SQLSTATE XX000)` to the dry run of unit 11, which changed nothing; after the owner restored the project in the dashboard the same host worked. Since then the owner checks in the dashboard that `atrium-dev` is active before any push (CLAUDE.md, Supabase CLI).
 
 ### Supabase CLI and local stack
 

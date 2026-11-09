@@ -1,7 +1,7 @@
 # App: Next.js scaffold
 
 Status: draft
-Last updated: 2026-11-01
+Last updated: 2026-11-09
 
 Decisions for the Next.js app, from its scaffold on (SPRINTS.md, Sprint 4 task 2). The database stays the enforcement: the app reads and writes with the user's JWT, and RLS decides. Schema decisions live in docs/schema/.
 
@@ -253,14 +253,14 @@ Details that change no behavior, access or data, decided during the build:
 
 ## Proposed (unconfirmed)
 
-None.
+- The sending domain (open question 4; advice of session 65, not decided): the domain of the product with a subdomain dedicated to email (for example `mail.<domain>`), chosen once for the site, the app and email, after a check that the name ATRIUM is free as a trademark in the target markets.
 
 ## Open questions
 
 1. The supported interface languages, the locale per user and per visitor, and the languages of the GDPR notice at the gate (BACKLOG.md, open question 8; docs/modules/visitors.md, open question 10).
 2. Password reset and account management (BACKLOG.md, open question 10).
 3. A return URL after sign-in, and a dark theme. The return URL is decided in step 6b (F1). -- Return URL closed 2026-11-01 (J13); the dark theme stays open.
-4. The sending domain for email on `atrium-dev` and later environments (E5).
+4. The sending domain for email on `atrium-dev` and later environments (E5). Sprint 6 task 1 (step 5) waits for it and is parked in BACKLOG.md, Backlog item 5, since 2026-11-01 (session 65, option B).
 
 ## Links
 
