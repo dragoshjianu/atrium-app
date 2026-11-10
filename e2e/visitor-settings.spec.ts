@@ -54,6 +54,7 @@ test("the client of the run: a site and its site responsible", async ({ page, br
     "Visit types",
     "Refusal reasons",
     "Settings",
+    "Privacy notice",
   ]);
   await admin.goto("/client/sites/new");
   await admin.getByLabel("Site name").fill(SITE);
@@ -215,7 +216,7 @@ test("U2, U8: the client-admin overrides the automatic check-out time of the sit
 
 test("U8: the site-responsible overrides his site, and can only shorten a retention", async ({ page }) => {
   await signInResponsible(page);
-  await expect(page.locator("a[data-sidebar=menu-button]")).toHaveText(["Visits", "Accounts", "Settings"]);
+  await expect(page.locator("a[data-sidebar=menu-button]")).toHaveText(["Visits", "Arrivals", "Accounts", "Settings"]);
   await page.getByRole("link", { name: "Settings", exact: true }).click();
   await expect(page).toHaveURL(/\/site\/settings$/);
   await expect(page.getByLabel("Automatic check-out time")).toHaveValue("20:00");

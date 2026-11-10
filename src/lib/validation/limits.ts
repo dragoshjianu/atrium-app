@@ -13,3 +13,4 @@ export const PURPOSE_MAX = 500; // the purpose of a visit (docs/app.md, Y10)
 export const PARTICIPANTS_MAX = 20; // participants in one form (Y10, Z2)
 export const PHONE_MAX = 40;
 export const PLATE_MAX = 20;
+export const NOTICE_MAX = 20000; // the privacy notice of a client (docs/app.md, J1)

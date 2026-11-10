@@ -49,7 +49,15 @@ test("the client-admin lands on the accounts list of the client", async ({ brows
   await expect(page).toHaveURL(/\/client\/accounts$/);
   await expect(page.getByRole("heading", { level: 1, name: "Accounts" })).toBeVisible();
   await expect(page.getByTestId("shell-context")).toHaveText(`Client: ${CLIENT}`);
-  await expect(page.locator("a[data-sidebar=menu-button]")).toHaveText(["Visits", "Accounts", "Sites", "Visit types", "Refusal reasons", "Settings"]);
+  await expect(page.locator("a[data-sidebar=menu-button]")).toHaveText([
+    "Visits",
+    "Accounts",
+    "Sites",
+    "Visit types",
+    "Refusal reasons",
+    "Settings",
+    "Privacy notice",
+  ]);
   const me = row(page, "E2E client admin");
   await expect(me).toContainText(address("ca"));
   await expect(me).toContainText("No site");
@@ -155,17 +163,17 @@ test("the client-admin invites a host to a site", async ({ page }) => {
   await expect(host).toContainText("Host");
 });
 
-test("the host lands on the visits (Y4) and the reception account keeps the actor page, without the client area", async ({ browser }) => {
+test("the host lands on the visits (Y4) and reception on the board of the day (J8), without the client area", async ({ browser }) => {
   const host = await acceptInvitation(browser, address("host"), PASSWORD);
   await expect(host).toHaveURL(/\/visits$/);
-  await expect(host.locator("a[data-sidebar=menu-button]")).toHaveText(["Visits"]);
+  await expect(host.locator("a[data-sidebar=menu-button]")).toHaveText(["Visits", "Approvals"]);
   expect((await host.goto("/client/accounts"))?.status()).toBe(404);
   await host.context().close();
 
   const reception = await acceptInvitation(browser, address("rec1"), PASSWORD);
-  await expect(reception).toHaveURL(/\/$/);
-  await expect(reception.getByText("Shared account", { exact: true })).toBeVisible();
-  await expect(reception.getByText("Reception", { exact: true })).toBeVisible();
+  await expect(reception).toHaveURL(/\/arrivals$/);
+  await expect(reception.getByRole("heading", { level: 1, name: "Arrivals today" })).toBeVisible();
+  await expect(reception.locator("a[data-sidebar=menu-button]")).toHaveText(["Arrivals"]);
   expect((await reception.goto("/client/sites"))?.status()).toBe(404);
   await reception.context().close();
 });

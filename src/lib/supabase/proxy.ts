@@ -1,7 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { accessRedirect } from "@/lib/auth/redirect";
+import { signInQuery } from "@/lib/auth/next";
+import { accessRedirect, SIGN_IN_PATH } from "@/lib/auth/redirect";
 
 import type { Database } from "./database.types";
 import { supabaseEnv } from "./env";
@@ -44,7 +45,8 @@ export async function updateSession(request: NextRequest) {
   }
   const destination = request.nextUrl.clone();
   destination.pathname = target;
-  destination.search = "";
+  // A request without a session keeps its path and query as the return URL (docs/app.md, J13).
+  destination.search = target === SIGN_IN_PATH ? signInQuery(request.nextUrl.pathname, request.nextUrl.search) : "";
   const redirect = NextResponse.redirect(destination);
   // Keep the cookies and cache headers of a refresh that happened in this request.
   for (const cookie of response.cookies.getAll()) {

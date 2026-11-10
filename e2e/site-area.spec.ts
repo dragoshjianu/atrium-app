@@ -79,7 +79,7 @@ test("the site-responsible lands on the accounts of his site, without the other 
   await expect(page).toHaveURL(/\/site\/accounts$/);
   await expect(page.getByRole("heading", { level: 1, name: "Accounts" })).toBeVisible();
   await expect(page.getByTestId("shell-context")).toHaveText(`Site: ${SITE}`);
-  await expect(page.locator("a[data-sidebar=menu-button]")).toHaveText(["Visits", "Accounts", "Settings"]);
+  await expect(page.locator("a[data-sidebar=menu-button]")).toHaveText(["Visits", "Arrivals", "Accounts", "Settings"]);
   await page.goto("/");
   await expect(page).toHaveURL(/\/site\/accounts$/);
   expect((await page.goto("/client/accounts"))?.status()).toBe(404);

@@ -22,6 +22,15 @@ export const E = {
   participantArriving: "errors.participantArriving",
   participantFinal: "errors.participantFinal",
   participantsCount: "errors.participantsCount",
+  noNotice: "errors.noNotice",
+  noticeMissing: "errors.noticeMissing",
+  noticeChanged: "errors.noticeChanged",
+  noticeSame: "errors.noticeSame",
+  idDocument: "errors.idDocument",
+  waitEnded: "errors.waitEnded",
+  waitRunning: "errors.waitRunning",
+  arrivalState: "errors.arrivalState",
+  notifyCount: "errors.notifyCount",
 } as const;
 
 export type ErrorKey = (typeof E)[keyof typeof E];
@@ -100,4 +109,28 @@ export function visitErrorKey(code: string | null | undefined, message: string |
     return rule === undefined ? { field: null, key: E.visitRule, missing: [] } : { ...rule, missing: [] };
   }
   return { field: null, key: sqlstateKey(code), missing: [] };
+}
+
+// An arrival write (accept_privacy_notice, notify_host, the status updates of visit_arrivals, participant_refusals and
+// a new version of the privacy notice; docs/app.md, J4 to J7, J10 to J12, K7): the 23514 of the triggers of units 6
+// and 11 are matched by their exact text, which the pgTAP tests pin with throws_ok. Any other 23514 is a transition
+// the state of the arrival does not allow.
+const ARRIVAL_RULES: ReadonlyMap<string, ErrorKey> = new Map([
+  ["the client has no privacy notice", E.noNotice],
+  ["the visitor has not accepted the current privacy notice", E.noticeMissing],
+  ["the notice accepted is not the current version", E.noticeChanged],
+  ["the notice is the same as the current version", E.noticeSame],
+  ["the visit type requires an identity document entered today", E.idDocument],
+  ["the waiting period has ended", E.waitEnded],
+  ["the waiting period has not ended", E.waitRunning],
+  ["the participant is no longer expected or the visit is cancelled", E.participantFinal],
+  ["only an expected participant of an active visit accepts the notice, on a day of the visit", E.participantFinal],
+  ["the host is notified for 1 to 20 distinct participants", E.notifyCount],
+]);
+
+export function arrivalErrorKey(code: string | null | undefined, message: string | null | undefined): ErrorKey {
+  const rule = ARRIVAL_RULES.get(message ?? "");
+  if (rule !== undefined) return rule;
+  if (code === "23514") return E.arrivalState;
+  return sqlstateKey(code);
 }

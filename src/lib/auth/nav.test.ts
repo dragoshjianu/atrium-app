@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
 
 import type { Actor } from "./actor";
-import { canScheduleVisits, homeFor, isActive, isClientAdmin, isSiteResponsible, navFor } from "./nav";
+import {
+  canApprove,
+  canScheduleVisits,
+  canUseArrivals,
+  homeFor,
+  isActive,
+  isClientAdmin,
+  isReception,
+  isSiteResponsible,
+  navFor,
+} from "./nav";
 
 const platformAdmin: Actor = { kind: "platform_admin", userId: "u1" };
 const clientAdmin: Actor = {
@@ -29,6 +39,9 @@ const reception: Actor = {
 };
 const unresolved: Actor = { kind: "unresolved", userId: "u4", reason: "no_rows" };
 const hse: Actor = { ...responsible, userId: "u8", site: { siteId: "s1", isResponsible: false, isHost: false, isHse: true } };
+const responsibleHost: Actor = { ...responsible, userId: "u9", site: { siteId: "s1", isResponsible: true, isHost: true, isHse: false } };
+const adminHost: Actor = { ...clientAdmin, userId: "u10", site: { siteId: "s1", isResponsible: false, isHost: true, isHse: false } };
+const security: Actor = { ...reception, userId: "u11", displayName: "Security", sharedKind: "security" };
 
 describe("isClientAdmin", () => {
   it("is true only for an individual account with the flag", () => {
@@ -60,38 +73,85 @@ describe("canScheduleVisits", () => {
   });
 });
 
+describe("the step 6b areas (J8, J12)", () => {
+  it("opens the board to reception and to site-responsibles who are not client-admins", () => {
+    expect(isReception(reception)).toBe(true);
+    expect(isReception(security)).toBe(false);
+    for (const actor of [reception, responsible, responsibleHost]) {
+      expect(canUseArrivals(actor)).toBe(true);
+    }
+    for (const actor of [platformAdmin, clientAdmin, adminAndResponsible, adminHost, host, hse, security, unresolved]) {
+      expect(canUseArrivals(actor)).toBe(false);
+    }
+  });
+
+  it("opens the approvals to individual accounts with is_host, client-admins included", () => {
+    for (const actor of [host, responsibleHost, adminHost]) {
+      expect(canApprove(actor)).toBe(true);
+    }
+    for (const actor of [platformAdmin, clientAdmin, adminAndResponsible, responsible, hse, reception, security, unresolved]) {
+      expect(canApprove(actor)).toBe(false);
+    }
+  });
+});
+
 describe("navFor", () => {
   it("gives a platform admin the clients of the platform", () => {
     expect(navFor(platformAdmin)).toEqual([{ href: "/platform/clients", label: "clients" }]);
   });
 
-  it("gives a client-admin the visits, the accounts, the sites, the two catalogs and the settings of the client", () => {
+  const clientItems = [
+    { href: "/visits", label: "visits" },
+    { href: "/client/accounts", label: "accounts" },
+    { href: "/client/sites", label: "sites" },
+    { href: "/client/visit-types", label: "visitTypes" },
+    { href: "/client/refusal-reasons", label: "refusalReasons" },
+    { href: "/client/settings", label: "settings" },
+    { href: "/client/privacy-notice", label: "privacyNotice" },
+  ];
+
+  it("gives a client-admin the visits, the accounts, the sites, the two catalogs, the settings and the privacy notice of the client", () => {
     for (const actor of [clientAdmin, adminAndResponsible]) {
-      expect(navFor(actor)).toEqual([
-        { href: "/visits", label: "visits" },
-        { href: "/client/accounts", label: "accounts" },
-        { href: "/client/sites", label: "sites" },
-        { href: "/client/visit-types", label: "visitTypes" },
-        { href: "/client/refusal-reasons", label: "refusalReasons" },
-        { href: "/client/settings", label: "settings" },
-      ]);
+      expect(navFor(actor)).toEqual(clientItems);
     }
   });
 
-  it("gives a site-responsible the visits, the accounts and the settings of his site", () => {
+  it("adds the approvals at the end for a client-admin who is a host of a site (K10)", () => {
+    expect(navFor(adminHost)).toEqual([...clientItems, { href: "/approvals", label: "approvals" }]);
+  });
+
+  it("gives a site-responsible the visits, the board, the accounts and the settings of his site", () => {
     expect(navFor(responsible)).toEqual([
       { href: "/visits", label: "visits" },
+      { href: "/arrivals", label: "arrivals" },
       { href: "/site/accounts", label: "accounts" },
       { href: "/site/settings", label: "settings" },
     ]);
   });
 
-  it("gives a host the visits only (Y4)", () => {
-    expect(navFor(host)).toEqual([{ href: "/visits", label: "visits" }]);
+  it("adds the approvals after the board for a site-responsible who is a host", () => {
+    expect(navFor(responsibleHost)).toEqual([
+      { href: "/visits", label: "visits" },
+      { href: "/arrivals", label: "arrivals" },
+      { href: "/approvals", label: "approvals" },
+      { href: "/site/accounts", label: "accounts" },
+      { href: "/site/settings", label: "settings" },
+    ]);
+  });
+
+  it("gives a host the visits and the approvals (Y4, J12)", () => {
+    expect(navFor(host)).toEqual([
+      { href: "/visits", label: "visits" },
+      { href: "/approvals", label: "approvals" },
+    ]);
+  });
+
+  it("gives reception the board of the day (J8)", () => {
+    expect(navFor(reception)).toEqual([{ href: "/arrivals", label: "arrivals" }]);
   });
 
   it("gives every other actor the home page", () => {
-    for (const actor of [reception, unresolved, hse]) {
+    for (const actor of [security, unresolved, hse]) {
       expect(navFor(actor)).toEqual([{ href: "/", label: "home" }]);
     }
   });
@@ -111,13 +171,17 @@ describe("homeFor", () => {
     expect(homeFor(responsible)).toBe("/site/accounts");
   });
 
-  it("sends a host who is neither site-responsible nor client-admin to the visits (Y4)", () => {
+  it("sends a host who is neither site-responsible nor client-admin to the visits (Y4, J12)", () => {
     expect(homeFor(host)).toBe("/visits");
+  });
+
+  it("sends reception to the board of the day (J8)", () => {
+    expect(homeFor(reception)).toBe("/arrivals");
   });
 
   it("keeps every other actor on the actor page", () => {
     expect(homeFor(hse)).toBeNull();
-    expect(homeFor(reception)).toBeNull();
+    expect(homeFor(security)).toBeNull();
     expect(homeFor(unresolved)).toBeNull();
   });
 });

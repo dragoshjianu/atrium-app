@@ -38,6 +38,7 @@ export const V = {
   typeParticipants: "validation.typeParticipants",
   datesArrivals: "validation.datesArrivals",
   hostNotOnSite: "validation.hostNotOnSite",
+  noticeSame: "validation.noticeSame",
 } as const;
 
 export type ValidationKey = (typeof V)[keyof typeof V];

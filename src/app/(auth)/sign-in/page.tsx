@@ -1,5 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
+import { safeNext } from "@/lib/auth/next";
+
 import { signIn } from "./actions";
 
 const ERRORS = ["missing", "failed", "link"] as const;
@@ -11,7 +13,9 @@ function asError(value: string | string[] | undefined): SignInError | null {
 
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   const t = await getTranslations("signIn");
-  const error = asError((await searchParams).error);
+  const params = await searchParams;
+  const error = asError(params.error);
+  const next = safeNext(params.next);
   return (
     <main className="flex flex-1 items-center justify-center p-6">
       <form action={signIn} className="flex w-full max-w-sm flex-col gap-4 rounded-lg border p-6">
@@ -21,6 +25,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
             {t(`errors.${error}`)}
           </p>
         )}
+        {next !== "/" && <input type="hidden" name="next" value={next} />}
         <label className="flex flex-col gap-1 text-sm">
           {t("email")}
           <input

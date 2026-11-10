@@ -53,7 +53,8 @@
     "typeInactive": "This visit type is no longer active. Choose another one.",
     "typeParticipants": "Some participants lack a field this visit type requires.",
     "datesArrivals": "The dates must keep every arrival of the visit within them.",
-    "hostNotOnSite": "This account is not a host of the site."
+    "hostNotOnSite": "This account is not a host of the site.",
+    "noticeSame": "The text is the same as the current version."
   },
   "errors": {
     "generic": "Something went wrong. Try again.",
@@ -73,7 +74,16 @@
     "visitCheckedIn": "A participant is checked in, so the visit cannot be cancelled.",
     "participantArriving": "This participant is arriving or on site, so the participation cannot be cancelled.",
     "participantFinal": "Only an expected participant of an active visit can change.",
-    "participantsCount": "Add 1 to 20 participants."
+    "participantsCount": "Add 1 to 20 participants.",
+    "noNotice": "The client has no privacy notice, so no visitor can be sent to a host.",
+    "noticeMissing": "The visitor has not accepted the current privacy notice. Show it first.",
+    "noticeChanged": "The privacy notice has a new version. Close this window and show it again.",
+    "noticeSame": "The text is the same as the current version.",
+    "idDocument": "This visit type needs an identity document entered today, which this desk cannot enter yet.",
+    "waitEnded": "The waiting time has ended. Reception can notify the host again.",
+    "waitRunning": "The host can still answer: the waiting time has not ended.",
+    "arrivalState": "The state of this arrival has changed. Check the board and try again.",
+    "notifyCount": "Choose 1 to 20 participants of one visit."
   },
   "common": {
     "cancel": "Cancel",
@@ -92,12 +102,15 @@
     "nav": {
       "label": "Navigation",
       "visits": "Visits",
+      "arrivals": "Arrivals",
+      "approvals": "Approvals",
       "clients": "Clients",
       "accounts": "Accounts",
       "sites": "Sites",
       "visitTypes": "Visit types",
       "refusalReasons": "Refusal reasons",
       "settings": "Settings",
+      "privacyNotice": "Privacy notice",
       "home": "Home"
     },
     "account": "Account",
@@ -619,6 +632,136 @@
     "noTimes": "No set times",
     "dateRange": "{start} to {end}",
     "timeRange": "{start} to {end} (site time)",
-    "footer": "This message was sent by ATRIUM. Do not reply to it."
+    "footer": "This message was sent by ATRIUM. Do not reply to it.",
+    "arrival": {
+      "subject": "Visitors are waiting for your approval at {site}",
+      "hello": "Hello {name},",
+      "intro": "{count, plural, one {# visitor of your visit at {site} has arrived and waits} other {# visitors of your visit at {site} have arrived and wait}} for your approval until {until} (site time).",
+      "link": "Approve or refuse: {link}"
+    }
+  },
+  "arrivals": {
+    "title": "Arrivals today",
+    "subtitle": "{site}, {date}",
+    "updated": "Updated {time}",
+    "counters": "Today",
+    "counter": {
+      "expected": "Expected",
+      "waiting": "Waiting",
+      "onSite": "On site"
+    },
+    "noNotice": "This client has no privacy notice yet, so no visitor can be sent to a host. A client-admin publishes it under Privacy notice.",
+    "noNoticeResponsible": "This client has no privacy notice yet, so no visitor can be sent to a host. Ask a client-admin to publish it.",
+    "emptyTitle": "No office visits today",
+    "emptyText": "The office visits of today at this site show here.",
+    "allDay": "No set times",
+    "timeRange": "{start} to {end}",
+    "host": "Host: {name}",
+    "select": "Select {name}",
+    "more": "More actions for {name}",
+    "chosen": "{count} chosen",
+    "column": {
+      "name": "Name",
+      "company": "Company",
+      "plate": "Vehicle plate",
+      "state": "State",
+      "actions": "Actions"
+    },
+    "state": {
+      "expected": "Expected",
+      "waiting": "Waiting for the host until {until}",
+      "noAnswer": "No answer",
+      "approved": "Approved",
+      "onSite": "On site since {since}",
+      "checkedOut": "Checked out",
+      "refused": "Refused",
+      "sentAway": "Sent away",
+      "blocked": "Blocked"
+    },
+    "mark": {
+      "notice": "Needs privacy notice",
+      "document": "Identity document required: not at this desk yet",
+      "overdue": "Overdue"
+    },
+    "action": {
+      "notice": "Show the notice",
+      "notify": "Notify the host",
+      "notifyAgain": "Notify again",
+      "sendAway": "Send away",
+      "checkIn": "Check in",
+      "checkOut": "Check out"
+    },
+    "bar": {
+      "notify": "Notify the host ({count})",
+      "checkIn": "Check in ({count})",
+      "checkOut": "Check out ({count})"
+    },
+    "notice": {
+      "title": "Privacy notice, version {version}",
+      "text": "Let the visitor read the whole text on this screen. Accept only when the visitor has read it.",
+      "accept": "The visitor has read and accepted it",
+      "cancel": "Cancel"
+    },
+    "earlier": {
+      "title": "Still checked in from an earlier day",
+      "text": "These visitors were not checked out. Check them out when they have left.",
+      "visit": "Visit",
+      "visitText": "{type}, host {host}",
+      "since": "Checked in {date} at {time}"
+    },
+    "done": {
+      "accepted": "The privacy notice is accepted.",
+      "notified": "The host is notified.",
+      "notifiedUntil": "The host is notified. The visitors wait until {until}.",
+      "checkedIn": "Checked in.",
+      "checkedOut": "Checked out.",
+      "sentAway": "Sent away.",
+      "approved": "Approved.",
+      "refused": "Refused."
+    },
+    "mailFailed": "The email to the host did not go out. Call the host."
+  },
+  "approvals": {
+    "title": "Approvals",
+    "waiting": "Waiting for you",
+    "waitingText": "Approve or refuse the visitors who arrived. After the waiting time only Refuse stays.",
+    "decided": "Decided today",
+    "emptyTitle": "Nobody is waiting",
+    "emptyText": "When reception tells you that visitors arrived, they show here.",
+    "noAnswer": "No answer: reception can notify you again",
+    "approveAll": "Approve all waiting ({count})",
+    "refuse": {
+      "open": "Refuse {name}",
+      "title": "Refuse {name}",
+      "text": "The refusal covers every day of this visit. Reception sees that the visitor is refused, not the reason.",
+      "reason": "Reason",
+      "none": "A refusal is not possible: the client has no active refusal reason. A client-admin adds them under Refusal reasons.",
+      "confirm": "Refuse",
+      "cancel": "Cancel"
+    }
+  },
+  "privacyNotice": {
+    "title": "Privacy notice",
+    "intro": "Reception shows this text to every visitor before the host is told of the arrival. Each publication is a new version, and every visitor accepts it again at the next arrival.",
+    "emptyTitle": "No privacy notice yet",
+    "emptyText": "Until the first version is published, no visitor can be sent to a host at any site of the client.",
+    "currentTitle": "Current version: {version}",
+    "versionTitle": "Version {version}",
+    "publishedBy": "Published {date} UTC by {name}",
+    "newTitle": "New version",
+    "body": "Text",
+    "publish": "Publish version {version}",
+    "confirmTitle": "Publish version {version}?",
+    "confirmText": "Every visitor accepts the new version again at the next arrival. A published version cannot be changed or deleted.",
+    "confirm": "Publish",
+    "cancel": "Cancel",
+    "published": "Version {version} is published.",
+    "versions": "Versions",
+    "versionLink": "Version {version}",
+    "column": {
+      "version": "Version",
+      "published": "Published (UTC)",
+      "author": "By"
+    }
   }
 }
