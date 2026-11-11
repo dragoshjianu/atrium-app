@@ -421,14 +421,14 @@ isOneToOne: false
                   ]
                 },"visitor_client_settings": {
                   Row: {
-                    "auto_checkout_time": string,"client_id": string,"created_at": string,"host_wait_minutes": number,"number_retention_months": number,"retention_months": number,"working_hours_end": string,"working_hours_start": string
+                    "auto_checkout_time": string,"client_id": string,"created_at": string,"host_wait_minutes": number,"number_retention_months": number,"office_walk_ins_allowed": boolean,"retention_months": number,"working_hours_end": string,"working_hours_start": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "auto_checkout_time"?: string,"client_id": string,"created_at"?: string,"host_wait_minutes"?: number,"number_retention_months"?: number,"retention_months"?: number,"working_hours_end"?: string,"working_hours_start"?: string
+                    "auto_checkout_time"?: string,"client_id": string,"created_at"?: string,"host_wait_minutes"?: number,"number_retention_months"?: number,"office_walk_ins_allowed"?: boolean,"retention_months"?: number,"working_hours_end"?: string,"working_hours_start"?: string
                   }
                   Update: {
-                    "auto_checkout_time"?: string,"client_id"?: string,"created_at"?: string,"host_wait_minutes"?: number,"number_retention_months"?: number,"retention_months"?: number,"working_hours_end"?: string,"working_hours_start"?: string
+                    "auto_checkout_time"?: string,"client_id"?: string,"created_at"?: string,"host_wait_minutes"?: number,"number_retention_months"?: number,"office_walk_ins_allowed"?: boolean,"retention_months"?: number,"working_hours_end"?: string,"working_hours_start"?: string
                   }
                   Relationships: [
                     {
@@ -507,14 +507,14 @@ isOneToOne: false
                   ]
                 },"visitor_site_settings": {
                   Row: {
-                    "auto_checkout_time": string | null,"client_id": string,"created_at": string,"host_wait_minutes": number | null,"number_retention_months": number | null,"retention_months": number | null,"site_id": string,"working_hours_end": string | null,"working_hours_start": string | null
+                    "auto_checkout_time": string | null,"client_id": string,"created_at": string,"host_wait_minutes": number | null,"number_retention_months": number | null,"office_walk_ins_allowed": boolean | null,"retention_months": number | null,"site_id": string,"working_hours_end": string | null,"working_hours_start": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "auto_checkout_time"?: string | null,"client_id": string,"created_at"?: string,"host_wait_minutes"?: number | null,"number_retention_months"?: number | null,"retention_months"?: number | null,"site_id": string,"working_hours_end"?: string | null,"working_hours_start"?: string | null
+                    "auto_checkout_time"?: string | null,"client_id": string,"created_at"?: string,"host_wait_minutes"?: number | null,"number_retention_months"?: number | null,"office_walk_ins_allowed"?: boolean | null,"retention_months"?: number | null,"site_id": string,"working_hours_end"?: string | null,"working_hours_start"?: string | null
                   }
                   Update: {
-                    "auto_checkout_time"?: string | null,"client_id"?: string,"created_at"?: string,"host_wait_minutes"?: number | null,"number_retention_months"?: number | null,"retention_months"?: number | null,"site_id"?: string,"working_hours_end"?: string | null,"working_hours_start"?: string | null
+                    "auto_checkout_time"?: string | null,"client_id"?: string,"created_at"?: string,"host_wait_minutes"?: number | null,"number_retention_months"?: number | null,"office_walk_ins_allowed"?: boolean | null,"retention_months"?: number | null,"site_id"?: string,"working_hours_end"?: string | null,"working_hours_start"?: string | null
                   }
                   Relationships: [
                     {
@@ -653,7 +653,7 @@ isOneToOne: false
                            },
 "visitor_site_effective_settings":
 { Args: { "p_site_id": string }; Returns: {
-              "auto_checkout_time": string,"client_id": string,"host_wait_minutes": number,"number_retention_months": number,"retention_months": number,"site_id": string,"working_hours_end": string,"working_hours_start": string
+              "auto_checkout_time": string,"client_id": string,"host_wait_minutes": number,"number_retention_months": number,"office_walk_ins_allowed": boolean,"retention_months": number,"site_id": string,"working_hours_end": string,"working_hours_start": string
             }[]
                            }
           }

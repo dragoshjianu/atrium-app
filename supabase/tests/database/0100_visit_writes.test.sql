@@ -210,10 +210,10 @@ select tests.clear_auth();
 select throws_ok($$ update public.visitors set first_name = ' ' where id = pg_temp.id('aa01') $$, '23514', null,
   'the names of a visitor cannot become blank, even by direct SQL (Z4)');
 
--- Who calls the RPCs (Z1)
+-- Who calls the RPCs (Z1; reception from step 6c, AA4 and AA5, in 0120)
 select tests.authenticate_as(pg_temp.id('e003'));
-select throws_ok($$ select pg_temp.cv('bad9', '1a01', 'e001', 1, 1, '[{"first_name": "R", "last_name": "C"}]') $$,
-  '42501', null, 'reception cannot use create_visit in step 6a');
+select throws_ok($$ select pg_temp.cv('bad9', '1b01', 'e001', 0, 0, '[{"first_name": "R", "last_name": "C"}]') $$,
+  '42501', null, 'reception cannot use create_visit for a gate visit until step 6d (AA4)');
 select tests.authenticate_as(pg_temp.id('e004'));
 select throws_ok($$ select pg_temp.cv('bad10', '1b01', 'e001', 0, 0, '[{"first_name": "S", "last_name": "C"}]') $$,
   '42501', null, 'security cannot use create_visit in step 6a');
@@ -278,9 +278,9 @@ select throws_ok($$ select pg_temp.add('v1', '{"first_name": "Ed", "last_name": 
 select tests.authenticate_as(pg_temp.id('e008'));
 select throws_ok($$ select pg_temp.add('v1', '{"first_name": "Ed", "last_name": "X"}') $$, '42501', null,
   'the client-admin of another client cannot add a participant');
-select tests.authenticate_as(pg_temp.id('e003'));
+select tests.authenticate_as(pg_temp.id('e004'));
 select throws_ok($$ select pg_temp.add('v1', '{"first_name": "Ed", "last_name": "X"}') $$, '42501', null,
-  'reception cannot use add_visit_participant in step 6a');
+  'security cannot add a participant to an office visit (AA4)');
 select tests.authenticate_as(pg_temp.id('e005'));
 select lives_ok($$ select pg_temp.add('v1', '{"email": "gus@test.invalid", "first_name": "Gus", "last_name": "Resp"}') $$,
   'a site-responsible adds a participant to a visit of the site');
@@ -311,8 +311,8 @@ select tests.authenticate_as(pg_temp.id('e008'));
 select results_eq($$ select * from public.visitor_autofill('ana@test.invalid') $$,
   $$ values ('Ana', 'Other', 'B Co', null::text, null::text) $$, 'the autofill stays within the caller''s client');
 select tests.authenticate_as(pg_temp.id('e003'));
-select throws_ok($$ select * from public.visitor_autofill('ana@test.invalid') $$, '42501', null,
-  'reception cannot use the autofill in step 6a');
+select results_eq($$ select * from public.visitor_autofill('ana@test.invalid') $$,
+  $$ values ('Ana', 'Example', 'New Co', null::text, 'en') $$, 'reception gets them without the phone (step 6c, AA5)');
 select tests.authenticate_as(pg_temp.id('e004'));
 select throws_ok($$ select * from public.visitor_autofill('ana@test.invalid') $$, '42501', null,
   'security never uses the autofill');

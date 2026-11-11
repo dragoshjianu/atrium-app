@@ -53,9 +53,9 @@ select is(
      from unnest(array['visitor_client_settings', 'visitor_site_settings']) as t
     cross join unnest(array['INSERT', 'UPDATE']) as p),
   '{"visitor_client_settings INSERT": [],
-    "visitor_client_settings UPDATE": ["auto_checkout_time", "host_wait_minutes", "number_retention_months", "retention_months", "working_hours_end", "working_hours_start"],
-    "visitor_site_settings INSERT": ["auto_checkout_time", "client_id", "host_wait_minutes", "number_retention_months", "retention_months", "site_id", "working_hours_end", "working_hours_start"],
-    "visitor_site_settings UPDATE": ["auto_checkout_time", "host_wait_minutes", "number_retention_months", "retention_months", "working_hours_end", "working_hours_start"]}'::jsonb,
+    "visitor_client_settings UPDATE": ["auto_checkout_time", "host_wait_minutes", "number_retention_months", "office_walk_ins_allowed", "retention_months", "working_hours_end", "working_hours_start"],
+    "visitor_site_settings INSERT": ["auto_checkout_time", "client_id", "host_wait_minutes", "number_retention_months", "office_walk_ins_allowed", "retention_months", "site_id", "working_hours_end", "working_hours_start"],
+    "visitor_site_settings UPDATE": ["auto_checkout_time", "host_wait_minutes", "number_retention_months", "office_walk_ins_allowed", "retention_months", "working_hours_end", "working_hours_start"]}'::jsonb,
   'authenticated inserts and updates only the setting columns (and the keys of a new site row)'
 );
 select is_empty(

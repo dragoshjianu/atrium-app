@@ -115,11 +115,11 @@ update public.client_modules set is_active = false
 
 -- Unit 4 visitor_settings: every client has its settings row from the clients trigger, with the platform
 -- defaults. Client A overrides the working hours and the waiting period of the Brussels office and shortens the
--- retention of the Bucharest plant.
+-- retention of the Bucharest plant, where office walk-ins are not allowed (unit 12, docs/app.md AA12).
 insert into public.visitor_site_settings (site_id, client_id, working_hours_start, working_hours_end, host_wait_minutes)
 values ('5eed0000-0000-0000-0000-00000000d0a1', '5eed0000-0000-0000-0000-00000000c00a', '07:30', '16:30', 15);
-insert into public.visitor_site_settings (site_id, client_id, retention_months)
-values ('5eed0000-0000-0000-0000-00000000d0a2', '5eed0000-0000-0000-0000-00000000c00a', 6);
+insert into public.visitor_site_settings (site_id, client_id, retention_months, office_walk_ins_allowed)
+values ('5eed0000-0000-0000-0000-00000000d0a2', '5eed0000-0000-0000-0000-00000000c00a', 6, false);
 
 -- Unit 5 visitors_people: dev catalogs (a new client gets no default types), visitors with contacts, one anonymized
 -- visitor and one identity document per client. The number_hmac values are fixed fake bytes, not the hash of any
