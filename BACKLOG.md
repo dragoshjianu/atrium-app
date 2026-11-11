@@ -1,6 +1,6 @@
 # ATRIUM: Backlog
 
-Last updated: 2026-11-09
+Last updated: 2026-11-11
 
 How to read this file:
 - Decided items are approved by the owner. Proposed items are recommendations awaiting the owner's decision. Open items are unanswered questions.
@@ -135,6 +135,11 @@ Tags: Fact = verified from documentation or a test. Proposed = recommendation, n
 - Fact: `.claude/settings.json` also sets `attribution.commit` and `attribution.pr` to empty strings (no commit trailer or PR attribution line from Claude Code) and `autoMemoryEnabled` to false (no Claude Code auto memory for this project), added 2026-10-12. The attribution setting is not the guarantee: a report on Claude Code v2.1.85 shows the trailer still added with it, so the commit gates keep checking `%b` and `%(trailers)`. After the change the Read tool still refused a `.env.*` test file and read `.env.example` (2026-10-12).
 - Fact: 20 skills are installed in `.claude/skills/`: 18 from Jeffallan/claude-skills (main), copied on 2026-09-19, and two from supabase/agent-skills, both from the archive `agent-skills-main.zip` whose zip comment names commit `8331f91` (2026-08-12): `supabase-postgres-best-practices`, copied on 2026-09-19, and `supabase`, copied byte for byte on 2026-10-12 (four files, checked by sha256 against that commit). None is pinned or updated automatically. The `supabase` skill's frontmatter says version 0.1.2 while its CHANGELOG reaches 0.1.7, so the commit is the reference. `architecture-designer` includes an ADR template in `references/adr-template.md`.
 - Fact: `CLAUDE.md` at the repo root (added 2026-10-12) holds the working rules for Claude Code and the build rules in short form; SPRINTS.md, Sprint 3, stays the source of the build rules. It overrides the `supabase` skill where the skill conflicts with the build rules: its migration workflow (`supabase db pull`, `apply_migration`) and its MCP server setup.
+
+### Claude desktop app
+
+- Fact (2026-11-10, session 66): in the Claude desktop app on Windows (4.23118.1, Electron 44) a file sent in the chat whose extension is on the ALLOW_ON_USER_GESTURE list of Chromium (`.ps1`, `.py`, `.js`, `.bat` and others) does not download: the app shows "Unable to open file.", writes nothing and offers no Keep or Delete. `.md` and `.zip` download normally. A public issue reports it, closed as not planned.
+- Rule (owner decision 2026-11-10, session 66, option A: "mergem pe A"): the PowerShell scripts the owner runs (`.ps1`, and any other type the desktop app cannot download) are written by Claude directly into the owner's download folder (`C:\Dev Hub\Projects\ATRIUM\download`) through the app's connection to his computer, then read back and checked by sha256; they are not sent as chat downloads. Not decided: fallback B, the `.ps1` inside the task zip with its sha256 checked by the preparation block, for a session without the connection.
 
 ### Product and platform
 
