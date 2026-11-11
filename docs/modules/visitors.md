@@ -1,7 +1,7 @@
 # Module: Visitors
 
 Status: draft
-Last updated: 2026-11-01
+Last updated: 2026-11-11
 
 ## Purpose
 
@@ -169,6 +169,7 @@ Built in Sprint 6 in steps, each with its own class 2 list (docs/app.md, F1): 6a
 
 - 6a, scheduled visits (decided 2026-10-31, docs/app.md Y4 to Y12): a host, a site-responsible or a client-admin creates an office visit at `/visits/new` with one to 20 participants, each found or created by exact email (the autofill fills the form); the visitors with an email get the invitation, and the host is told when someone else acts on his visit. Editors change the dates, times, type (within its zone), purpose and, except a host, the host; they add or cancel participants and cancel the visit.
 - 6b, the arrival at reception (decided 2026-11-01, docs/app.md J1 to J14): `reception` (or a site-responsible) shows the privacy notice of the client and records the acceptance of the visitor, then sends the arrived participants of a visit to the host in one step; the host approves, or refuses with a reason, at `/approvals`, from the link of his email; `reception` renews or ends a wait that ran out, and checks visitors in and out. Unit 11 holds the database side; the interface is the second commit of the step.
+- 6c, the office walk-in (decided 2026-11-11, docs/app.md AA1 to AA13): `reception` registers an office visit at `/arrivals/new`, for today (a walk-in) or a later day, with the host among the hosts of the site and one to 20 participants (the autofill without the phone). The database refuses a walk-in where `office_walk_ins_allowed` is false. A walk-in sends no email at its creation: its participants start on the board with the notice, then the host is notified as in 6b. The board also shows tomorrow, read only. Unit 12 holds the database side; the interface is the second commit of the step.
 
 ## Links
 

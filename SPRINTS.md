@@ -10,7 +10,7 @@ Conventions:
 
 ## Current sprint
 
-Sprint 6, Visitor flows (see the Sprint log).
+Sprint 7, Walk-ins (see the Sprint log).
 
 ## Planned sprints
 
@@ -19,7 +19,7 @@ Sprint 6, Visitor flows (see the Sprint log).
 - Re-planned from Sprint 2: NDA/induction text and version storage (compliance.md open question 4, hse.md open question 7, docs/schema/visitors.md open question 3 for BACKLOG.md IDEA-014), before the Compliance/HSE migration.
 - Moved from Sprint 3 task 10 (owner decision 2026-10-24, session 37): unit 7 `jobs` (pg_cron jobs for audit log retention, Visitors retention and anonymization, and the automatic check-out), after the Next.js scaffold and before any environment other than dev holds real data (BACKLOG.md, open question 7).
 - Moved from Sprint 4 task 4 (owner decision 2026-10-30, session 56): the visitor flows, after Sprint 5 (a candidate for Sprint 6): the database operations of the first visitor flows, including those that see more than the caller, and the path for email links without a signed-in account (docs/schema/visitors.md), with their class 2 list decided before any code. That list also decides the first features (docs/schema/activation.md, V4). Scheduled 2026-10-31 (session 61, docs/app.md F0 and F1): Sprint 6, with F0 to F7 as its class 2 list at sprint level.
-- After Sprint 6 (candidates, docs/app.md F1): step 6e, pre-registration by link (BACKLOG.md, IDEA-013, a feature, F3); step 6f, the reception tablet (the document entered by the visitor, check-out by the badge QR, IDEA-017); unit 7 `jobs` with Inngest, which enters the stack with the first scheduled message (F2), and IDEA-035.
+- After Sprint 7 (candidates, docs/app.md F1; after Sprint 6 until 2026-11-11): step 6e, pre-registration by link (BACKLOG.md, IDEA-013, a feature, F3); step 6f, the reception tablet (the document entered by the visitor, check-out by the badge QR, IDEA-017); unit 7 `jobs` with Inngest, which enters the stack with the first scheduled message (F2), and IDEA-035.
 
 ## Sprint log
 
@@ -198,6 +198,7 @@ Retro:
 
 Goal: the base chain of a visit, locally and end to end (docs/app.md F1): step 6a scheduled visits, step 6b the arrival at reception with host approval, step 6c the office walk-in with IDEA-036; step 6d, the gate walk-in, if the sprint allows. Each step decides its own class 2 list before its code and has its Playwright spec and the owner's own test. Step 5 of Sprint 5 runs when the sending domain is verified (F0).
 Started: 2026-10-31
+Closed: 2026-11-11
 Planned: session 61, 2026-10-31 (owner decisions F0 to F7, "aprob tot", docs/app.md: Sprint 5 closed, this goal and its steps, the email adapter, the first features, IDEA-036, the GDPR notice gate, no Realtime, one unit per step that needs SQL).
 
 Build rules: those of Sprint 3, and the decisions of docs/app.md for the app (L1 to L13, M1, M2, Q1 to Q4), unchanged; F0 to F7 for this sprint.
@@ -220,4 +221,24 @@ Build rules: those of Sprint 3, and the decisions of docs/app.md for the app (L1
   - Done 2026-11-10 (session 66, commit 2 of 2): the board `/arrivals`, the approvals `/approvals`, the privacy notice `/client/privacy-notice`, the email to the host with `APP_URL` and the return URL after sign-in, with `e2e/arrivals.spec.ts`. In the Claude workspace (R3) lint, build, 191 Vitest tests in 27 files and the 63 Playwright tests of the seven specs passed, and eight mutations each failed the new spec. On the owner's machine lint, build and test passed, and his block ran the seven specs (63 tests) with the local SMTP values and `APP_URL`.
   - Owner's own test passed 2026-11-11 (session 66): on `next dev` with the seed accounts of Client A, Brussels office (`s66-dev.ps1`, gated on tree `a892afaf`), the nine steps of his checklist passed, and Mailpit showed the three expected emails: two visitor invitations and one email to `host-a1` with no visitor names and the link `http://127.0.0.1:3000/approvals`. Version 2 of the privacy notice was published with a multi-paragraph test text. Step 6b is closed.
 - [ ] 4. Step 6c, the office walk-in at reception, with `office_walk_ins_allowed` (F4; BACKLOG.md, IDEA-036). Its class 2 list is decided before any SQL.
+  - Moved out 2026-11-11 (session 67; owner decision, option A: "Aprob A"): Sprint 6 closed that day with steps 6a and 6b of its goal done; re-planned as Sprint 7 task 1.
 - [ ] 5. Step 6d, if the sprint allows: the gate walk-in at security, with the document number (its keyed hash, the key in the server environment) and the search by hash for client-admins (F1). Its class 2 list is decided before any SQL.
+  - Moved out 2026-11-11 (session 67, option A): re-planned as Sprint 7 task 2, a full task.
+
+Retro:
+- Worked: each step decided its class 2 list before its code (Y1 to Y15, Z1 to Z6 and X1 to X12 for 6a; J1 to J14 and K2 to K13 for 6b) and was rehearsed in the Claude workspace before the owner's run; the owner's own test of step 6b passed at its first run.
+- Worked: the console of `next dev`, collected in the Claude workspace before the owner's test (the change of the Sprint 5 retro), caught a `FORMATTING_ERROR` of `t()` that only `next dev` logs (session 66).
+- Change: the goal held three steps, each with a unit and an interface, and two were done in two weeks. A step with a unit and an interface takes about two sessions; Sprint 7 is planned at that pace, with two steps.
+- Change: a task that waits on a trigger outside the repo (the sending domain in Resend) enters a sprint only once the trigger is met: step 5 was planned in Sprints 5 and 6 and moved out of both.
+
+### Sprint 7, Walk-ins
+
+Goal: the walk-in flows, locally and end to end (docs/app.md F1, F4): step 6c, the office walk-in at reception with `office_walk_ins_allowed` (BACKLOG.md, IDEA-036), and step 6d, the gate walk-in at security. Each step decides its own class 2 list before its code and has its unit, its push to `atrium-dev`, its Playwright spec and the owner's own test.
+Started: 2026-11-11
+Planned: session 67, 2026-11-11 (owner decision, option A: "Aprob A": Sprint 6 closed, this goal with steps 6c and 6d as full tasks, the retro of Sprint 6; Sprint 6 task 1 stays parked in BACKLOG.md, Backlog item 5).
+
+Build rules: those of Sprint 3, and the decisions of docs/app.md for the app (L1 to L13, M1, M2, Q1 to Q4), unchanged; F2 to F7 of Sprint 6 stay in force.
+
+- [ ] 1. Step 6c, the office walk-in at reception (was Sprint 6 task 4; docs/app.md F4; BACKLOG.md, IDEA-036): `reception` registers office visits at its site for today or a later day, the setting `office_walk_ins_allowed` with its forms, and the Tomorrow view of the board.
+  - Class 2 decided 2026-11-11 (session 67; owner: "aprob recomandarile tale"), items AA1 to AA13 (docs/app.md): the scope, the walk-in refused by a trigger where the effective value is false, the storage of the setting, `reception` in the RPCs of unit 10 with a participant added beyond tomorrow, the autofill without the phone, `/arrivals/new`, no email at the creation of a walk-in (changes X9), the return to the board, the Tomorrow view, the settings forms, the errors, the tests, two commits.
+- [ ] 2. Step 6d, the gate walk-in at security (was Sprint 6 task 5; docs/app.md F1): the document number (its keyed hash, the key in the server environment) and the search by hash for client-admins. Its class 2 list is decided before any SQL.
